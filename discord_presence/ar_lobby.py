@@ -30,6 +30,25 @@ def _clean(s, n=24):
     return s[:n] or "Player"
 
 
+def _card(values):
+    """(icon key, title number, colour number, greeting, background, art), safe to store whatever another player sends."""
+    v = list(values or ()) + [""] * 6
+    icon = re.sub(r"[^a-z0-9_]", "", str(v[0]).lower())[:40]
+    nums = []
+    for raw, default in ((v[1], 1), (v[2], 3)):
+        try:
+            nums.append(max(1, min(999, int(raw))))
+        except (TypeError, ValueError, OverflowError):
+            nums.append(default)
+    msg = re.sub(r"[\t\r\n\\]", " ", str(v[3])).strip()[:40]
+    try:
+        bg = max(0, min(99, int(v[4])))
+    except (TypeError, ValueError, OverflowError):
+        bg = 0
+    art = re.sub(r"[^a-z0-9_]", "", str(v[5]).lower())[:40]
+    return (icon, nums[0], nums[1], msg, bg, art)
+
+
 class Lobby(threading.Thread):
     def __init__(self, root, name, log, port=7510, send_port=None):
         super().__init__(daemon=True)
@@ -98,18 +117,20 @@ class Lobby(threading.Thread):
             with open(self.board_file, encoding="utf-8") as f:
                 for line in f:
                     p = line.rstrip("\n").split("\t")
-                    if len(p) == 5:
-                        board[p[0]] = (p[1], int(p[2]), int(p[3]), int(p[4]))
+                    if len(p) in (5, 9, 10, 11):
+                        board[p[0]] = (p[1], int(p[2]), int(p[3]), int(p[4]), *_card(p[5:]))
         except (OSError, ValueError):
             pass
         return board
 
-    def record(self, uid, name, rating, wins, losses):
+    def record(self, uid, name, rating, wins, losses, card=None):
         """Add or update one player; players with no finished ranked match are left off."""
         if not re.fullmatch(r"[0-9a-f]{16}", str(uid)):
             return
         try:
-            row = (_clean(name, 20), *(max(0, min(99999, int(v))) for v in (rating, wins, losses)))
+            old = self.board.get(uid)
+            card = _card(card) if card else (old[4:] if old else _card(()))   # older builds send no card
+            row = (_clean(name, 20), *(max(0, min(99999, int(v))) for v in (rating, wins, losses)), *card)
         except (TypeError, ValueError, OverflowError):
             return
         if row[2] + row[3] == 0 or self.board.get(uid) == row or (uid not in self.board and len(self.board) >= 200):
@@ -119,7 +140,7 @@ class Lobby(threading.Thread):
         try:
             with open(tmp, "w", encoding="utf-8", newline="\n") as f:
                 for k, r in sorted(self.board.items(), key=lambda kv: -kv[1][1]):
-                    f.write("\t".join([k, r[0], str(r[1]), str(r[2]), str(r[3])]) + "\n")
+                    f.write("\t".join([k, *(str(v) for v in r)]) + "\n")
             os.replace(tmp, self.board_file)
         except OSError:
             pass
@@ -133,8 +154,18 @@ class Lobby(threading.Thread):
             d = {}
         info = {"uid": self.uid, "rating": int(d.get("rating", 1000)), "wins": int(d.get("wins", 0)),
                 "losses": int(d.get("losses", 0))}
-        self.record(self.uid, self.name, info["rating"], info["wins"], info["losses"])
+        info["card"] = list(self.my_card())
+        self.record(self.uid, self.name, info["rating"], info["wins"], info["losses"], info["card"])
         return info
+
+    def my_card(self):
+        """Our player card from save/ar_profile.txt: icon, title, colour, greeting."""
+        try:
+            with open(os.path.join(self.root, "save", "ar_profile.txt"), encoding="utf-8", errors="ignore") as f:
+                d = dict(re.findall(r"^(icon|title|color|msg|bg|art)=(.*)$", f.read(), re.M))
+        except OSError:
+            d = {}
+        return _card((d.get("icon", ""), d.get("title", 1), d.get("color", 3), d.get("msg", ""), d.get("bg", 0), d.get("art", "")))
 
     # ---------------------------------------------------------------- helpers
     def listen_port_of_game(self):
@@ -336,11 +367,14 @@ class Lobby(threading.Thread):
         if t == "hello":
             r = msg.get("rank")
             if isinstance(r, dict) and r.get("uid") != self.uid:
-                self.record(r.get("uid"), name, r.get("rating"), r.get("wins"), r.get("losses"))
+                self.record(r.get("uid"), name, r.get("rating"), r.get("wins"), r.get("losses"),
+                            r.get("card") if isinstance(r.get("card"), list) else None)
             self.remember(ip)
             new = pid not in self.peers
             p = self.peers.setdefault(pid, {})
             p["hellos"] = p.get("hellos", 0) + 1
+            if isinstance(r, dict):
+                p["rank"] = r
             p.update(name=name, ip=ip, status=str(msg.get("status", "menu")),
                      build=str(msg.get("build", "")), last=now)
             if new:
@@ -539,6 +573,21 @@ class Lobby(threading.Thread):
         self.last_seq = parts[0]
         self.command(parts[1], parts[2] if len(parts) > 2 else "")
 
+    def card_line(self, tag, pid):
+        """tag, name, rating, wins, losses, icon, title, colour, greeting, background of a player heard from."""
+        p = self.peers.get(pid)
+        if not p:
+            return None
+        r = p.get("rank") or {}
+        nums = []
+        for key, default in (("rating", 1000), ("wins", 0), ("losses", 0)):
+            try:
+                nums.append(max(0, min(99999, int(r.get(key, default)))))
+            except (TypeError, ValueError, OverflowError):
+                nums.append(default)
+        card = _card(r.get("card") if isinstance(r.get("card"), list) else ())
+        return "\t".join(str(v) for v in (tag, _clean(p["name"], 20), *nums, *card))
+
     def write_state(self):
         now = time.time()
         lines = [f"me\t{self.name}\t{self.build}"]
@@ -548,6 +597,10 @@ class Lobby(threading.Thread):
         if self.incoming:
             i = self.incoming
             lines.append(f"incoming\t{i['cid']}\t{i['id']}\t{i['name']}\t{int(CHALLENGE_TIMEOUT - (now - i['t']))}")
+        if self.incoming:
+            lines.append(self.card_line("inccard", self.incoming.get("id")) or "nocard")
+        if self.online:
+            lines.append(self.card_line("oppcard", self.online.get("id")) or "nocard")
         if self.joining:
             j = self.joining
             lines.append(f"join\t{j['id']}\t{j['name']}\t{j['state']}")

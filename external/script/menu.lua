@@ -7,6 +7,18 @@ local menu = {}
 -- Associative elements table storing arrays with training menu option names.
 -- Can be appended via external module.
 menu.t_valuename = {
+	damageinfo = {
+		{itemname = 'on', displayname = 'On'},
+		{itemname = 'off', displayname = 'Off'},
+	},
+	liferefill = {
+		{itemname = 'on', displayname = 'On'},
+		{itemname = 'off', displayname = 'Off'},
+	},
+	meter = {
+		{itemname = 'full', displayname = 'Always Full'},
+		{itemname = 'normal', displayname = 'Normal'},
+	},
 	dummycontrol = {
 		{itemname = 'cooperative', displayname = motif.pause_menu.training_pause_menu.menu.valuename.dummycontrol_cooperative},
 		{itemname = 'ai', displayname = motif.pause_menu.training_pause_menu.menu.valuename.dummycontrol_ai},
@@ -208,6 +220,36 @@ menu.t_itemname = {
 		end
 		return true
 	end,
+	--Abstract Reordered: training extras
+	['damageinfo'] = function(t, item, cursorPosY, moveTxt, sec)
+		menu.f_valueChanged(t.items[item], sec)
+		return true
+	end,
+	['liferefill'] = function(t, item, cursorPosY, moveTxt, sec)
+		if menu.f_valueChanged(t.items[item], sec) then
+			for p = 1, 2 do
+				if player(p) then mapSet('_ar_noRefill', menu.liferefill - 1) end
+			end
+		end
+		return true
+	end,
+	['meter'] = function(t, item, cursorPosY, moveTxt, sec)
+		if menu.f_valueChanged(t.items[item], sec) then
+			for p = 1, 2 do
+				if player(p) then mapSet('_ar_meterMode', menu.meter - 1) end
+			end
+		end
+		return true
+	end,
+	['trainreset'] = function(t, item, cursorPosY, moveTxt, sec)
+		if getInput(-1, sec.menu.done.key) then
+			sndPlay(motif.Snd, sec.cursor.done.snd[1], sec.cursor.done.snd[2])
+			if player(1) then mapSet('_ar_trainReset', 1) end
+			main.pauseMenuActive = false
+			return false
+		end
+		return true
+	end,
 	--Round Reset
 	['reset'] = function(t, item, cursorPosY, moveTxt, sec)
 		if getInput(-1, sec.menu.done.key) then
@@ -327,6 +369,15 @@ menu.t_vardisplayPointers = {}
 -- Associative elements table storing functions returning current setting values
 -- rendered alongside menu item name. Can be appended via external module.
 menu.t_vardisplay = {
+	['damageinfo'] = function()
+		return menu.t_valuename.damageinfo[menu.damageinfo or 1].displayname
+	end,
+	['liferefill'] = function()
+		return menu.t_valuename.liferefill[menu.liferefill or 1].displayname
+	end,
+	['meter'] = function()
+		return menu.t_valuename.meter[menu.meter or 1].displayname
+	end,
 	['dummycontrol'] = function()
 		return menu.t_valuename.dummycontrol[menu.dummycontrol or 1].displayname
 	end,
@@ -563,6 +614,12 @@ hook.add('loop#training', 'trainingSettings', function()
 	mapSet('_iksys_trainingFallRecovery', menu.fallrecovery - 1)
 	mapSet('_iksys_trainingDistance', menu.distance - 1)
 	mapSet('_iksys_trainingButtonJam', menu.buttonjam - 1)
+	for p = 1, 2 do
+		if player(p) then
+			mapSet('_ar_noRefill', (menu.liferefill or 1) - 1)
+			mapSet('_ar_meterMode', (menu.meter or 1) - 1)
+		end
+	end
 end)
 
 menu.movelistChar = 1

@@ -15,7 +15,99 @@
 ;   top row. For 2 button characters, we recommend you use a and b.
 ;   For 6 button characters, use abc for kicks and xyz for punches.
 ;
-; Each [Command] section defines a command that you can use for
+; Each ;Abstract Reordered: extra specials
+;Abstract Reordered: extra supers (v3)
+[Command]
+name = "ar_can_a"
+command = ~B, D, DB, a
+time = 20
+
+[Command]
+name = "ar_can_b"
+command = ~B, D, DB, b
+time = 20
+
+[Command]
+name = "ar_can_c"
+command = ~B, D, DB, c
+time = 20
+
+[Command]
+name = "ar_talking"
+command = ~B, D, DB, a+b
+time = 22
+
+[Command]
+name = "ar_talking"
+command = ~B, D, DB, b+c
+time = 22
+
+[Command]
+name = "ar_talking"
+command = ~B, D, DB, a+c
+time = 22
+
+[Command]
+name = "ar_ryuuji"
+command = ~D, D, a+b
+time = 22
+
+[Command]
+name = "ar_ryuuji"
+command = ~D, D, b+c
+time = 22
+
+[Command]
+name = "ar_ryuuji"
+command = ~D, D, a+c
+time = 22
+
+[Command]
+name = "ar_mix_a"
+command = ~30$B, F, a
+time = 10
+
+[Command]
+name = "ar_mix_b"
+command = ~30$B, F, b
+time = 10
+
+[Command]
+name = "ar_mix_c"
+command = ~30$B, F, c
+time = 10
+
+[Command]
+name = "ar_shut_a"
+command = ~F, DF, D, DB, B, a
+time = 24
+
+[Command]
+name = "ar_shut_b"
+command = ~F, DF, D, DB, B, b
+time = 24
+
+[Command]
+name = "ar_shut_c"
+command = ~F, DF, D, DB, B, c
+time = 24
+
+[Command]
+name = "ar_stomp_a"
+command = D, D, a
+time = 15
+
+[Command]
+name = "ar_stomp_b"
+command = D, D, b
+time = 15
+
+[Command]
+name = "ar_stomp_c"
+command = D, D, c
+time = 15
+
+[Command] section defines a command that you can use for
 ; state entry, as well as in the CNS file.
 ; The command section should look like:
 ;
@@ -1251,6 +1343,54 @@ triggerall = command = "ar_parry"
 trigger1 = ctrl
 
 
+[State -1, ar_talking]
+type = ChangeState
+value = 2670
+triggerall = !ishelper
+triggerall = command = "ar_talking"
+triggerall = statetype != A
+triggerall = power >= 1000
+triggerall = numhelper(2665) > 0
+triggerall = helper(2665), stateno = 2665
+trigger1 = ctrl || (stateno = [100,101])
+
+[State -1, ar_ryuuji]
+type = ChangeState
+value = 2680
+triggerall = !ishelper
+triggerall = command = "ar_ryuuji"
+triggerall = statetype != A
+triggerall = power >= 1000
+triggerall = numhelper(2682) = 0
+trigger1 = ctrl || (stateno = [100,101])
+
+[State -1, ar_can_a]
+type = ChangeState
+value = 2660
+triggerall = !ishelper
+triggerall = command = "ar_can_a"
+triggerall = statetype != A
+triggerall = numhelper(2665) = 0
+trigger1 = ctrl || (stateno = [100,101])
+
+[State -1, ar_can_b]
+type = ChangeState
+value = 2661
+triggerall = !ishelper
+triggerall = command = "ar_can_b"
+triggerall = statetype != A
+triggerall = numhelper(2665) = 0
+trigger1 = ctrl || (stateno = [100,101])
+
+[State -1, ar_can_c]
+type = ChangeState
+value = 2662
+triggerall = !ishelper
+triggerall = command = "ar_can_c"
+triggerall = statetype != A
+triggerall = numhelper(2665) = 0
+trigger1 = ctrl || (stateno = [100,101])
+
 [State -1, Curbstomp]
 type = Changestate
 value = 4000
@@ -1481,6 +1621,91 @@ trigger1 = ctrl || (StateNo = [100,101])
 
 ;===========================================================================
 ;---------------------------------------------------------------------------
+
+[State -1, ar_mix a]
+type = ChangeState
+value = 2600
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_mix_a"
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
+trigger3 = var(23)
+
+[State -1, ar_mix b]
+type = ChangeState
+value = 2601
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_mix_b"
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
+trigger3 = var(23)
+
+[State -1, ar_mix c]
+type = ChangeState
+value = 2602
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_mix_c"
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
+trigger3 = var(23)
+
+[State -1, ar_shut a]
+type = ChangeState
+value = 2610
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_shut_a"
+trigger1 = ctrl || (stateno = [100,101])
+trigger2 = stateno = 5120 && time = [4,9]
+
+[State -1, ar_shut b]
+type = ChangeState
+value = 2620
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_shut_b"
+trigger1 = ctrl || (stateno = [100,101])
+
+[State -1, ar_shut c]
+type = ChangeState
+value = 2630
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_shut_c"
+trigger1 = ctrl || (stateno = [100,101])
+
+[State -1, ar_stomp a]
+type = ChangeState
+value = 2640
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_stomp_a"
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
+trigger3 = var(23)
+
+[State -1, ar_stomp b]
+type = ChangeState
+value = 2642
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_stomp_b"
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
+trigger3 = var(23)
+
+[State -1, ar_stomp c]
+type = ChangeState
+value = 2644
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_stomp_c"
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
+trigger3 = var(23)
 
 [State -1, Tiger Upper]
 type = ChangeState

@@ -61,6 +61,28 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 			}
 		}
+		# JOTARO / DIO harsher scaling: from hit 4 each hit loses 6% (floor 45%), and a combo that took 15% of life is cut to 80%
+		if numenemy {
+			if (enemyNear, name = "Jotaro Kujo") || (enemyNear, name = "dio") {
+				if getHitVar(hitcount) > 3 {
+					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.06 * (getHitVar(hitcount) - 3) < 0.45, 0.45, 1 - 0.06 * (getHitVar(hitcount) - 3));
+				}
+				if (map(_ar_comboStartLife) - life) >= lifeMax * 0.15 {
+					map(_ar_scale) := map(_ar_scale) * 0.8;
+				}
+			}
+		}
+		# ERI / AVDOL harsher scaling: from hit 4 each hit loses 7% (floor 40%), and a combo that took 15% of life is cut to 75%
+		if numenemy {
+			if (enemyNear, name = "Eri Hasumi") || (enemyNear, name = "Avdul") {
+				if getHitVar(hitcount) > 3 {
+					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.07 * (getHitVar(hitcount) - 3) < 0.4, 0.4, 1 - 0.07 * (getHitVar(hitcount) - 3));
+				}
+				if (map(_ar_comboStartLife) - life) >= lifeMax * 0.15 {
+					map(_ar_scale) := map(_ar_scale) * 0.75;
+				}
+			}
+		}
 		if map(_ar_lv3) = 1 && map(_ar_scale) < 0.8 {
 			map(_ar_scale) := 0.8;
 		}
@@ -213,8 +235,9 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 }
 
 # ---------------------------------------------------------- air and ground combo physics
-# (not during hit pause, so the pushes don't pile up while frozen)
-if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 {
+# (not during hit pause, so the pushes don't pile up while frozen. StateDef -4 also runs during a super flash
+# or pause, so those are excluded too: without that the pushes slid the defender out of the super)
+if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 && gameVar(pausetime) = 0 && gameVar(superpausetime) = 0 {
 	if moveType = H && !inCustomState {
 		map(_ar_comboTime) := map(_ar_comboTime) + 1;
 		if getHitVar(hitshaketime) <= 0 {

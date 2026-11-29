@@ -17,6 +17,58 @@ command.buffer.time = 1
 
 ;-| CPU|------------------------------
 
+;Abstract Reordered: extra specials
+;Abstract Reordered: extra supers
+[Command]
+name = "ar_variety"
+command = ~D, B, D, B, x
+time = 35
+
+[Command]
+name = "ar_storm"
+command = ~D, F, D, F, y
+time = 35
+
+[Command]
+name = "ar_storm"
+command = ~D, F, D, F, z
+time = 35
+
+[Command]
+name = "ar_rave"
+command = ~F, DF, D, DB, B, x
+time = 24
+
+[Command]
+name = "ar_rave"
+command = ~F, DF, D, DB, B, y
+time = 24
+
+[Command]
+name = "ar_rave"
+command = ~F, DF, D, DB, B, z
+time = 24
+
+[Command]
+name = "ar_swing_x"
+command = ~B, D, DB, x
+time = 20
+
+[Command]
+name = "ar_swing_y"
+command = ~B, D, DB, y
+time = 20
+
+[Command]
+name = "ar_swing_z"
+command = ~B, D, DB, z
+time = 20
+
+[Command]
+name = "ar_kyon"
+command = D, D, c
+time = 20
+
 [Command]
 name = "AI0"
 command = a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a
@@ -482,6 +534,39 @@ command = ~F, B, DB, D, DF, F, z
 time = 35
 
 [Statedef -1]
+
+[State -1, AR Kyon reset calls]
+type = MapSet
+triggerall = !ishelper
+trigger1 = roundstate < 2
+map = "ar_kyoncall"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR Kyon reset wait]
+type = MapSet
+triggerall = !ishelper
+trigger1 = roundstate < 2
+map = "ar_kyoncd"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR Kyon wait]
+type = MapAdd
+triggerall = !ishelper
+trigger1 = map(ar_kyoncd) > 0
+map = "ar_kyoncd"
+value = -1
+
+[State -1, AR Kyon call]
+type = ChangeState
+value = 2390
+triggerall = !ishelper
+triggerall = command = "ar_kyon"
+triggerall = roundstate = 2 && statetype != A
+triggerall = !numhelper(2300) && map(ar_kyoncd) <= 0
+trigger1 = ctrl
+
 
 ;---------------------------------------------------------------------------
 ;Abstract Reordered: burst (Kamijo's) - X+Y+Z (her attack buttons) while being hit, recharges in 75 s (var(30))
@@ -2265,7 +2350,8 @@ trigger3 = stateno = [1000,1499]
 trigger3 = movehit
 
 ;------------------------------------------------------------------------------
-;Flame Haze super is a random pick: Shana 50% (1 bar) / Misaka 30% (2 bars) / Goku 20% (3 bars).
+;Flame Haze super is a random pick for 1 bar: Shana / Misaka / Accelerator; Goku 20% (3 bars, half life).
+;var(15): 0 Shana, 1 Misaka, 2 Goku, 3 Accelerator
 ;Goku is only in the wheel when Haruhi is at half life or less. Not enough meter for a pick: the odds are shared among the ones you can afford. var(15): 0 Shana, 1 Misaka, 2 Goku
 [State -1, Summon roll]
 type = VarRandom
@@ -2276,6 +2362,7 @@ triggerall = numhelper(3302) = 0
 triggerall = numhelper(3300) = 0
 triggerall = numhelper(3860) = 0
 triggerall = numhelper(3870) = 0
+triggerall = numhelper(3890) = 0
 triggerall = power >= 1000
 triggerall = statetype != A
 triggerall = var(59) = 0
@@ -2293,6 +2380,7 @@ triggerall = numhelper(3302) = 0
 triggerall = numhelper(3300) = 0
 triggerall = numhelper(3860) = 0
 triggerall = numhelper(3870) = 0
+triggerall = numhelper(3890) = 0
 triggerall = power >= 1000
 triggerall = statetype != A
 triggerall = var(59) = 0
@@ -2302,7 +2390,7 @@ trigger2 = (stateno = [200,299]) || (stateno = [400,499])
 trigger2 = movecontact
 trigger3 = stateno = [1000,1499]
 trigger3 = movehit
-var(15) = ifelse(power >= 3000 && Life <= LifeMax / 2, ifelse(var(15) < 500, 0, ifelse(var(15) < 800, 1, 2)), ifelse(power >= 2000, var(15) >= 625, 0))
+var(15) = ifelse(power >= 3000 && Life <= LifeMax / 2 && var(15) >= 800, 2, ifelse(var(15) % 3 = 0, 0, ifelse(var(15) % 3 = 1, 1, 3)))
 
 [State -1, Sammon Flame Haze]
 type = ChangeState
@@ -2312,6 +2400,7 @@ triggerall = numhelper(3302) = 0
 triggerall = numhelper(3300) = 0
 triggerall = numhelper(3860) = 0
 triggerall = numhelper(3870) = 0
+triggerall = numhelper(3890) = 0
 triggerall = power >= 1000
 triggerall = statetype != A
 triggerall = var(59) = 0
@@ -2321,6 +2410,31 @@ trigger2 = (stateno = [200,299]) || (stateno = [400,499])
 trigger2 = movecontact
 trigger3 = stateno = [1000,1499]
 trigger3 = movehit
+
+[State -1, SOS Variety]
+type = ChangeState
+value = 4300
+triggerall = !ishelper
+triggerall = var(59) = 0
+triggerall = command = "ar_variety"
+triggerall = power >= 1000
+triggerall = statetype != A
+triggerall = roundstate = 2
+trigger1 = ctrl
+
+[State -1, Cho-Yusha Storm]
+type = ChangeState
+value = 4350
+triggerall = !ishelper
+triggerall = var(59) = 0
+triggerall = command = "ar_storm"
+triggerall = power >= 1000
+triggerall = statetype = A
+triggerall = numhelper(4351) = 0
+trigger1 = ctrl
+trigger2 = hitdefattr = SCA, NA, SA, HA
+trigger2 = stateno != [3500,3699]
+trigger2 = movecontact
 
 [State -1, Cho Yusha Thunder]
 type = ChangeState
@@ -2406,6 +2520,53 @@ trigger1 = stateno = 100
 trigger1 = ctrl
 
 ;------------------------------------------------------------------------------
+
+[State -1, ar_rave]
+type = ChangeState
+value = 2900
+triggerall = !ishelper
+triggerall = var(59) = 0
+triggerall = command = "ar_rave"
+triggerall = movetype != H
+triggerall = statetype != A
+triggerall = stateno != 105
+trigger1 = ctrl
+trigger2 = (stateno = [200,299]) || (stateno = [400,499])
+trigger2 = stateno != 440
+trigger2 = movecontact
+
+[State -1, ar_swing_x]
+type = ChangeState
+value = 2920
+triggerall = !ishelper
+triggerall = var(59) = 0
+triggerall = command = "ar_swing_x"
+triggerall = movetype != H
+triggerall = statetype != A
+triggerall = stateno != 105
+trigger1 = ctrl
+
+[State -1, ar_swing_y]
+type = ChangeState
+value = 2922
+triggerall = !ishelper
+triggerall = var(59) = 0
+triggerall = command = "ar_swing_y"
+triggerall = movetype != H
+triggerall = statetype != A
+triggerall = stateno != 105
+trigger1 = ctrl
+
+[State -1, ar_swing_z]
+type = ChangeState
+value = 2924
+triggerall = !ishelper
+triggerall = var(59) = 0
+triggerall = command = "ar_swing_z"
+triggerall = movetype != H
+triggerall = statetype != A
+triggerall = stateno != 105
+trigger1 = ctrl
 
 [State -1, Strong syoryu-megaphone]
 type = ChangeState
@@ -2637,6 +2798,7 @@ var(28) = 1
 type = ChangeState
 value = 2000
 triggerall = command = "c"
+triggerall = command != "ar_kyon"
 triggerall = !(NumHelper(3870) && command = "shana")
 triggerall = statetype != A
 triggerall = var(59) = 0
@@ -2652,33 +2814,35 @@ trigger2 = movehit
 [State -1, Random Assist roll]
 type = VarSet
 triggerall = command = "c"
+triggerall = command != "ar_kyon"
 ;2424+c while Goku is out = fire his Kamehameha, not an assist
 triggerall = !(NumHelper(3870) && command = "shana")
 triggerall = statetype != A
 triggerall = var(59) = 0
 triggerall = power >= 500
 ;only one assist on screen at a time
-triggerall = numhelper(2000) = 0 && numhelper(2100) = 0 && numhelper(2201) = 0
+triggerall = numhelper(2000) = 0 && numhelper(2100) = 0 && numhelper(2201) = 0 && numhelper(2450) = 0
 trigger1 = ctrl
 trigger2 = (stateno = [200,299]) || (stateno = [400,499])
 trigger2 = movecontact
 trigger3 = (stateno = [1000,1010]) || (stateno = [1300,1320])
 trigger3 = movecontact
-var(13) = Random % 3
+var(13) = Random % 4
 
-;Random Assist (c button): Nagato(2000) 500 / Mikuru(2100) 600 / Konata(2200) 500
+;Random Assist (c button): Nagato(2000) 500 / Mikuru(2100) 600 / Konata(2200) 500 / Itsuki(2150) 500
 ;If the rolled assist is already out (or Mikuru is unaffordable), the next available one comes out
 [State -1, Random Assist]
 type = ChangeState
-value = ifelse(var(13) = 0, ifelse(numhelper(2000) = 0, 2000, ifelse(numhelper(2100) = 0 && power >= 600, 2100, 2200)), ifelse(var(13) = 1, ifelse(numhelper(2100) = 0 && power >= 600, 2100, ifelse(numhelper(2201) = 0, 2200, 2000)), ifelse(numhelper(2201) = 0, 2200, ifelse(numhelper(2000) = 0, 2000, 2100))))
+value = ifelse(var(13) = 3, 2150, ifelse(var(13) = 0, ifelse(numhelper(2000) = 0, 2000, ifelse(numhelper(2100) = 0 && power >= 600, 2100, 2200)), ifelse(var(13) = 1, ifelse(numhelper(2100) = 0 && power >= 600, 2100, ifelse(numhelper(2201) = 0, 2200, 2000)), ifelse(numhelper(2201) = 0, 2200, ifelse(numhelper(2000) = 0, 2000, 2100)))))
 triggerall = command = "c"
+triggerall = command != "ar_kyon"
 ;2424+c while Goku is out = fire his Kamehameha, not an assist
 triggerall = !(NumHelper(3870) && command = "shana")
 triggerall = statetype != A
 triggerall = var(59) = 0
 triggerall = power >= 500
 ;only one assist on screen at a time
-triggerall = numhelper(2000) = 0 && numhelper(2100) = 0 && numhelper(2201) = 0
+triggerall = numhelper(2000) = 0 && numhelper(2100) = 0 && numhelper(2201) = 0 && numhelper(2450) = 0
 trigger1 = ctrl
 trigger2 = (stateno = [200,299]) || (stateno = [400,499])
 trigger2 = movecontact

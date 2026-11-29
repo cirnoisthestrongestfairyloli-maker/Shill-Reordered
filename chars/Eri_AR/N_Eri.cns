@@ -1,0 +1,203 @@
+; Eri Hasumi by Nep Heart
+
+[Data]
+life = 951
+power = 5000
+attack = 90
+defence = 100
+fall.defence_up = 50
+liedown.time = 10
+airjuggle = 15
+sparkno = 2
+guard.sparkno = 40
+KO.echo = 0
+IntPersistIndex = 48
+FloatPersistIndex = 28
+
+[Size]
+xScale = 0.375
+yScale = 0.375
+ground.back = 16
+ground.front = 16
+air.back = 12
+air.front = 12
+height = 60
+attack.dist = 160
+proj.attack.dist = 90
+proj.doScale = 0
+head.pos = 2,-84
+mid.pos = 4,-56
+shadowOffset = 0
+draw.offset = 0,0
+
+[Velocity]
+walk.fwd = 4
+walk.back = -4
+run.fwd = 7.5,-4.75
+run.back = -5.5,-4.75
+jump.neu = 0,-10
+jump.fwd = 4.5
+jump.back = -4.8
+runJump.fwd = 6,-10
+runJump.back = -6,-10 
+airjump.neu = 0,-8.6      
+airjump.back = -5.4    
+airjump.fwd = 4.5   
+air.gethit.groundrecover = -.15,-3.5  
+air.gethit.airrecover.mul = .6,.3     
+air.gethit.airrecover.add = 0,-4.5    
+air.gethit.airrecover.back = -1       
+air.gethit.airrecover.fwd = 0         
+air.gethit.airrecover.up = -2         
+air.gethit.airrecover.down = 1.5      
+
+[Movement]
+airjump.num = 0
+airjump.height = 50   
+yaccel = 0.48          
+stand.friction = 0.85  
+crouch.friction = 0.82 
+stand.friction.threshold = 4          
+crouch.friction.threshold = 3       
+air.gethit.groundlevel = 25           
+air.gethit.groundrecover.ground.threshold = -20 
+air.gethit.groundrecover.groundlevel = 10   
+air.gethit.airrecover.threshold = -1  
+air.gethit.airrecover.yaccel = .35    
+air.gethit.trip.groundlevel = 0
+down.bounce.offset = 0,0
+down.bounce.yaccel = 0.8
+down.bounce.groundlevel = 12
+down.friction.threshold = .05    
+
+[Quotes]
+; Eri Hasumi's victory quotes
+victory1 = "Seeing you in action is a complete joke!"
+victory2 = "No one should see the horrors that I've endured from The Government!"
+victory3 = "I didn't even break a sweat!"
+
+;---------------------------------------------------------------------------
+
+; Var list:
+; var(0) = grab direction
+; var(1) = special variation
+; var(2) = air dash
+; var(3) = wallbounce limiter
+; var(5) = throw escape
+; var(6) = mid-air jump limiter
+; var(8) = spell bonus
+; var(10) = juggle system
+; var(12) = Bead Smash follow-up stage
+; var(13) = spinhit limiter
+; var(14) = super armor
+; var(30) = invalid combo
+; var(48)+var(49) = Blast
+; var(51) = victory signal
+; var(56) = counter hit bonus
+
+;---------------------------------------------------------------------------
+
+; FVar List:
+; fvar(0) = corner push
+; fvar(4)+(5) = damage scaling
+; fvar(6) = hit count
+; fvar(10)+(11) = stun decay
+; fvar(15)+fvar(16) = Supersoldier
+; fvar(20) = guts system
+; fvar(21) = dash acceleration
+; fvar(22) = Gold Blast limiter
+
+;---------------------------------------------------------------------------
+; Continue?
+[Statedef 5500]
+type = S
+ctrl = 0
+velset = 0,0
+anim = 170
+
+[State 5500, FX]
+type = Explod
+trigger1 = AnimElem = 12
+anim = 8340
+pos = 20,2
+postype = p1
+bindtime = 1
+scale = 0.8,0.8
+sprpriority = -1
+ownpal = 1
+removetime = -2
+
+[State 5500, Envshake]
+type = envshake
+trigger1 = animelem = 12
+time = 12
+freq = 100
+phase = 10
+ampl = -5
+
+[State 5500, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 12
+value = S2,2
+ignorehitpause = 1
+persistent = 0
+
+;---------------------------------------------------------------------------
+; Intro Interaction
+[Statedef 1888888]
+type    = A
+movetype= A
+velset = 0,0
+anim = 1888888
+ctrl = 0
+facep2 = 1
+
+[State 1888888, HitOverride]
+type = HitOverride
+trigger1 = 1
+attr = SCA,AA,AP,AT
+stateno = 1888889
+time = -1
+ignorehitpause = 1
+
+[State 18888889, ParentVarSet]
+type = ParentVarSet
+trigger1 = 1 
+var(8) = 0
+ignorehitpause = 1
+
+[State 18888888, VarSet]
+type = VarSet
+trigger1 = 1 
+var(0) = 0
+ignorehitpause = 1
+
+[State 1888888, DestroySelf]
+type = DestroySelf
+trigger1 = roundstate >= 2
+
+;---------------------------------------------------------------------------
+[Statedef 1888889]
+type    = A
+velset = 0,0
+anim = 1
+ctrl = 0
+facep2 = 1
+
+[State 18888889, VarAdd]
+type = VarAdd
+trigger1 = 1 
+var(0) = 1
+ignorehitpause = 1
+
+[State 18888889, ParentVarSet]
+type = ParentVarSet
+trigger1 = 1 
+var(8) = 0
+ignorehitpause = 1
+
+[State 1888889, Changestate]
+type = changestate
+trigger1 = time >= 30
+value = 1888888
+ignorehitpause = 1

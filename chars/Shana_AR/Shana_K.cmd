@@ -15,7 +15,69 @@
 ;   top row. For 2 button characters, we recommend you use a and b.
 ;   For 6 button characters, use abc for kicks and xyz for punches.
 ;
-; Each [Command] section defines a command that you can use for
+; Each ;Abstract Reordered: extra moves
+;Abstract Reordered: extra supers (v3)
+[Command]
+name = "ar_superhien"
+command = ~D, DF, F, a+b
+time = 18
+
+[Command]
+name = "ar_superhien"
+command = ~D, DF, F, b+c
+time = 18
+
+[Command]
+name = "ar_superhien"
+command = ~D, DF, F, a+c
+time = 18
+
+[Command]
+name = "ar_danzai_x"
+command = D, D, a
+time = 15
+
+[Command]
+name = "ar_danzai_y"
+command = D, D, b
+time = 15
+
+[Command]
+name = "ar_danzai_z"
+command = D, D, c
+time = 15
+
+[Command]
+name = "ar_shinku_x"
+command = ~F, DF, D, DB, B, a
+time = 24
+
+[Command]
+name = "ar_shinku_y"
+command = ~F, DF, D, DB, B, b
+time = 24
+
+[Command]
+name = "ar_shinku_z"
+command = ~F, DF, D, DB, B, c
+time = 24
+
+[Command]
+name = "ar_nietono"
+command = ~B, D, DB, a+b
+time = 20
+
+[Command]
+name = "ar_nietono"
+command = ~B, D, DB, b+c
+time = 20
+
+[Command]
+name = "ar_nietono"
+command = ~B, D, DB, a+c
+time = 20
+
+[Command] section defines a command that you can use for
 ; state entry, as well as in the CNS file.
 ; The command section should look like:
 ;
@@ -1345,6 +1407,83 @@ trigger2 = (Stateno = [200,499]) && (movecontact || movereversed)
 trigger3 = (Stateno = [1000,1999]) && (movecontact || movereversed)
 trigger4 = (Stateno = [200,499])
 trigger5 = (Stateno = [1000,1999])
+
+[State -1, ar_superhien]
+type = ChangeState
+value = 2700
+triggerall = !ishelper
+triggerall = command = "ar_superhien"
+triggerall = statetype != A
+triggerall = power >= 1000
+triggerall = numhelper(2702) = 0
+trigger1 = ctrl || (stateno = [100,101])
+
+[State -1, ar_nietono]
+type = ChangeState
+value = 2690
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_nietono"
+triggerall = power >= 1000
+trigger1 = ctrl || (stateno = [100,101])
+trigger2 = stateno = 5120 && time = [4,9]
+
+[State -1, ar_danzai_x]
+type = ChangeState
+value = 2650
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_danzai_x"
+triggerall = numhelper(2660) = 0
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
+
+[State -1, ar_danzai_y]
+type = ChangeState
+value = 2651
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_danzai_y"
+triggerall = numhelper(2660) = 0
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
+
+[State -1, ar_danzai_z]
+type = ChangeState
+value = 2652
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_danzai_z"
+triggerall = numhelper(2660) = 0
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
+
+[State -1, ar_shinku_x]
+type = ChangeState
+value = 2670
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_shinku_x"
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
+
+[State -1, ar_shinku_y]
+type = ChangeState
+value = 2670
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_shinku_y"
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
+
+[State -1, ar_shinku_z]
+type = ChangeState
+value = 2670
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = command = "ar_shinku_z"
+trigger1 = ctrl || stateno = 40 || stateno = 52 || (stateno = [100,101])
+trigger2 = var(20)
 
 [State -1, Odachi EX]
 type = Changestate

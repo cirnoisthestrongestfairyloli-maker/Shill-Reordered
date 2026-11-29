@@ -4231,7 +4231,7 @@ triggerall = stateno != [190190,190199]
 triggerall = StateNo != [1251101,1251133]
 trigger1 = !var(20) && !(time%2) && alive && roundstate = 2 && (stateno != [896,899]) && stateno != [3000,4999]
 trigger1 = movetype != H || AIlevel
-value = ifelse(AIlevel||!AIlevel&&(teammode=single)&&enemynear,AIlevel&&enemynear,teammode=turns,roundno,1)
+value = 2 * ifelse(AIlevel||!AIlevel&&(teammode=single)&&enemynear,AIlevel&&enemynear,teammode=turns,roundno,1)   ;AR: passive gain doubled
 ignorehitpause = 1
 persistent = 1
 

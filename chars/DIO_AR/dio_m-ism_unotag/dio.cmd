@@ -623,7 +623,77 @@ name = "ar_burst"
 command = a+b+c
 time = 1
 
+;Abstract Reordered: buffered A/B/C for the Stand-off chains (a press slightly early still counts)
+[Command]
+name = "ar_chain_b"
+command = b
+time = 1
+buffer.time = 10
+
+[Command]
+name = "ar_chain_c"
+command = c
+time = 1
+buffer.time = 10
+
 [Statedef -1]
+
+;---------------------------------------------------------------------------
+;Abstract Reordered: lenient chains with the Stand OFF. Any time after a normal touches (hit or block):
+;light > medium > heavy, standing and crouching mixing freely, and the same in the air.
+[State -1, AR Stand-off chain heavy low]
+type = ChangeState
+value = 420
+triggerall = !var(59) && !var(49) && !var(24) && roundstate = 2
+triggerall = !var(0) || (var(0) = 1 && var(2)) || (var(0) = 3 && var(2))
+triggerall = command = "ar_chain_c"
+triggerall = command = "holddown" && statetype != A
+trigger1 = movecontact && (stateno = 200 || stateno = 210 || stateno = 230 || stateno = 400 || stateno = 410)
+
+[State -1, AR Stand-off chain heavy]
+type = ChangeState
+value = 220
+triggerall = !var(59) && !var(49) && !var(24) && roundstate = 2
+triggerall = !var(0) || (var(0) = 1 && var(2)) || (var(0) = 3 && var(2))
+triggerall = command = "ar_chain_c"
+triggerall = command != "holddown" && statetype != A
+trigger1 = movecontact && (stateno = 200 || stateno = 210 || stateno = 230 || stateno = 400 || stateno = 410)
+
+[State -1, AR Stand-off chain medium low]
+type = ChangeState
+value = 410
+triggerall = !var(59) && !var(49) && !var(24) && roundstate = 2
+triggerall = !var(0) || (var(0) = 1 && var(2)) || (var(0) = 3 && var(2))
+triggerall = command = "ar_chain_b"
+triggerall = command = "holddown" && statetype != A
+trigger1 = movecontact && (stateno = 200 || stateno = 400)
+
+[State -1, AR Stand-off chain medium]
+type = ChangeState
+value = 210
+triggerall = !var(59) && !var(49) && !var(24) && roundstate = 2
+triggerall = !var(0) || (var(0) = 1 && var(2)) || (var(0) = 3 && var(2))
+triggerall = command = "ar_chain_b"
+triggerall = command != "holddown" && statetype != A
+trigger1 = movecontact && (stateno = 200 || stateno = 400)
+
+[State -1, AR Stand-off chain air heavy]
+type = ChangeState
+value = 620
+triggerall = !var(59) && !var(49) && !var(24) && roundstate = 2
+triggerall = !var(0) || (var(0) = 1 && var(2)) || (var(0) = 3 && var(2))
+triggerall = command = "ar_chain_c"
+triggerall = statetype = A
+trigger1 = movecontact && (stateno = 600 || stateno = 610)
+
+[State -1, AR Stand-off chain air medium]
+type = ChangeState
+value = 610
+triggerall = !var(59) && !var(49) && !var(24) && roundstate = 2
+triggerall = !var(0) || (var(0) = 1 && var(2)) || (var(0) = 3 && var(2))
+triggerall = command = "ar_chain_b"
+triggerall = statetype = A
+trigger1 = movecontact && (stateno = 600)
 
 ;---------------------------------------------------------------------------
 ;Abstract Reordered: burst (Kamijo's) - A+B+C while being hit, recharges in 75 s (fvar(28))

@@ -31,7 +31,11 @@ local function readState()
 	st.running = true
 	for line in text:gmatch('[^\r\n]+') do
 		local p = split(line, '\t')
-		if p[1] == 'me' then
+		if p[1] == 'inccard' or p[1] == 'oppcard' then
+			local f = {}
+			for v in (line .. '\t'):gmatch('([^\t]*)\t') do f[#f + 1] = v end
+			if ARProfile then st[p[1]] = ARProfile.fromFields(f) end
+		elseif p[1] == 'me' then
 			st.me = {name = p[2] or '', build = p[3] or ''}
 		elseif p[1] == 'peer' and #p >= 6 then
 			table.insert(st.peers, {id = p[2], name = p[3], ip = p[4], status = p[5], same = p[6] == '1', rtt = tonumber(p[7]) or 0})
@@ -86,7 +90,7 @@ L.rankedBgm = 'sound/Ranked_Queue_SpatialAwareness.mp3'   -- plays while searchi
 
 -- sprites in lobby.sff: 0,0 background; 10,k button; 11,k highlighted button (k: 0 LOBBIES, 1 MATCHMAKING, 2 BACK,
 -- 3 RANKED). The hub shows them in the order of L.buttons.
-L.buttons = {0, 1, 3, 2}
+L.buttons = {0, 1, 3, 4, 5, 2}
 L.anims = {}
 local function lobbySprite(g, i)
 	local k = g .. ',' .. i
@@ -111,7 +115,7 @@ end
 
 -- same drawing as the game's own text-input screen (title background + dark overlay + text);
 -- withBg = the lobby picture instead of the title background; buttons = {sel = n} draws the hub buttons
-local function drawScreen(text, withBg, buttons)
+local function drawScreen(text, withBg, buttons, extra)
 	local s = sec()
 	local bg = motif[main.background]
 	local art = withBg and lobbyBg() or nil
@@ -121,7 +125,7 @@ local function drawScreen(text, withBg, buttons)
 		if buttons then
 			for i, k in ipairs(L.buttons) do
 				local b = lobbySprite(i == buttons.sel and 11 or 10, k)
-				if b then main.f_animPosDraw(b, 40, 250 + (i - 1) * 90, 1) end
+				if b then main.f_animPosDraw(b, 40, 196 + (i - 1) * 82, 1) end
 			end
 		end
 	else
@@ -144,6 +148,7 @@ local function drawScreen(text, withBg, buttons)
 		textImgDraw(ts)
 	end
 	if not art then bgDraw(bg.BGDef, 1) end
+	if extra then pcall(extra) end
 	refresh()
 end
 
@@ -276,7 +281,7 @@ local challengeable = {menu = true, lobby = true, training = true, arcade = true
 
 -- incoming challenge popup; returns true if accepted (and the netplay session has finished)
 local function challengePopup(inc, withBg)
-	local t = 0
+	local t, card = 0, readState().inccard
 	L.dismissed[inc.cid] = true
 	while true do
 		t = t + 1
@@ -284,9 +289,11 @@ local function challengePopup(inc, withBg)
 		if st and (not st.incoming or st.incoming.cid ~= inc.cid) then
 			return false   -- withdrawn or expired
 		end
-		if st then inc.left = st.incoming.left end
+		if st then inc.left = st.incoming.left; card = st.inccard or card end
 		drawScreen(inc.name .. ' challenges you!  (' .. math.max(0, inc.left) .. ')\\n\\n'
-			.. 'CONFIRM: accept and host the match\\nESC: decline', withBg)
+			.. 'CONFIRM: accept and host the match\\nESC: decline', withBg, nil, function()
+				if card and ARProfile then ARProfile.drawCard(60, 380, card.p, card.rec, 1, 1, 'challenge') end
+			end)
 		if t > 20 then   -- ignore buttons still held
 			if pressed('done') then
 				sound('done')
@@ -932,7 +939,8 @@ function L.leaderboard()
 	end
 end
 
--- hub: LOBBIES / MATCHMAKING / RANKED / BACK buttons over the lobby picture, LEADERBOARD as a text line under them
+-- hub: LOBBIES / MATCHMAKING / RANKED / CUSTOMIZE / LEADERBOARD / BACK buttons over the lobby picture
+-- (button ids are the sprite numbers in lobby.sff; CUSTOMIZE and LEADERBOARD screens live in ar_profile.lua)
 function L.lobby()
 	command('lobby', '1')
 	lobbyMusic(true)
@@ -950,29 +958,31 @@ function L.lobby()
 		local who = st.me and st.me.name or '?'
 		local info = 'You are: ' .. who .. '      Players online: ' .. #st.peers
 		if not st.running then info = 'The lobby helper is not running (needs Python + discord_presence).' end
-		local board = #L.buttons + 1
-		drawScreen(info, true, {sel = sel, extra = (sel == board and '> ' or '   ') .. 'LEADERBOARD'})
+		drawScreen(info, true, {sel = sel})
 		if t > 15 then
 			local n = #L.buttons
+			local id = L.buttons[sel]
 			if pressed('next') then
-				sel = sel % board + 1
+				sel = sel % n + 1
 				sound('move')
 			elseif pressed('previous') then
-				sel = (sel - 2) % board + 1
+				sel = (sel - 2) % n + 1
 				sound('move')
-			elseif pressed('cancel') or (sel == n and pressed('done')) then
+			elseif pressed('cancel') or (id == 2 and pressed('done')) then
 				sound('cancel')
 				command('lobby', '0')
 				return
 			elseif pressed('done') then
 				sound('done')
 				local r
-				if sel == 1 then
+				if id == 0 then
 					r = L.lobbyList()
-				elseif sel == 2 then
+				elseif id == 1 then
 					r = L.matchmaking()
-				elseif sel == board then
-					L.leaderboard()
+				elseif id == 4 then
+					if ARProfile then guarded(ARProfile.customize) end
+				elseif id == 5 then
+					if ARProfile then guarded(ARProfile.leaderboard) else L.leaderboard() end
 				else
 					r = L.ranked()
 					lobbyMusic(true)
@@ -1013,10 +1023,18 @@ end
 function L.setName(n)
 	n = cleanName(n)
 	if n == '' then return false end
-	pcall(os.remove, L.profileFile)
+	local rest = {}
+	local old = io.open(L.profileFile, 'r')
+	if old then
+		for line in (old:read('*a') or ''):gmatch('[^\r\n]+') do
+			if not line:match('^name=') then rest[#rest + 1] = line end
+		end
+		old:close()
+	end
 	local f = io.open(L.profileFile, 'w')
 	if not f then return false end
 	f:write('name=' .. n .. '\n')
+	for _, line in ipairs(rest) do f:write(line .. '\n') end
 	f:close()
 	return true
 end
@@ -1131,6 +1149,12 @@ end
 
 local function fightBanner(inc)
 	pcall(function()
+		if ARProfile then
+			if L.cardCid ~= inc.cid then
+				L.cardCid, L.card = inc.cid, readState().inccard
+			end
+			if L.card then ARProfile.drawCard(40, 76, L.card.p, L.card.rec, 0.6, 2, 'banner') end
+		end
 		local ts = motif.title_info.textinput.TextSpriteData
 		textImgReset(ts)
 		pcall(textImgSetPos, ts, 40, 60)

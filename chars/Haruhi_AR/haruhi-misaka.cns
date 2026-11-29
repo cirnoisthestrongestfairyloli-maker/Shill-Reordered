@@ -662,7 +662,7 @@ time = -1
 type = HitDef
 trigger1 = AnimElem = 2
 attr = S, HP
-damage = 350, 40
+damage = 190, 25
 animtype = Up
 getpower = 0, 0
 givepower = 0, 0
@@ -778,3 +778,1274 @@ trigger1 = Anim = 50181
 trigger1 = AnimElem = 1
 value = 30010, 2
 channel = 0
+
+;===========================================================================
+; Abstract Reordered: Kyon (down, down + X). Takes three calls to arrive, then stays on screen, follows Haruhi
+; and swings his chair overhead every few seconds. He has 125 life of his own (panel under the lifebar); 40 s before he can be called
+; again after he is knocked out. Art, timing and voice from Nep Heart's Haruhi (sprites by otz-kai).
+;===========================================================================
+[Statedef 2390]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+anim = 195
+
+[State 2390, count the call]
+type = MapAdd
+trigger1 = time = 1
+map = "ar_kyoncall"
+value = 1
+
+[State 2390, voice]
+type = PlaySnd
+trigger1 = time = 1
+value = s10, 90
+
+[State 2390, flash]
+type = PalFX
+trigger1 = time = 1
+time = 12
+add = 20 + 40 * map(ar_kyoncall), 20 + 40 * map(ar_kyoncall), 0
+
+[State 2390, he arrives on the third call]
+type = Helper
+trigger1 = time = 2
+trigger1 = map(ar_kyoncall) >= 3
+trigger1 = !numhelper(2300)
+helpertype = normal
+name = "Kyon"
+id = 2300
+stateno = 2300
+postype = p1
+pos = -150, 0
+keyctrl = 0
+ownpal = 1
+size.xscale = const(size.xscale)
+size.yscale = const(size.yscale)
+
+[State 2390, calls spent]
+type = MapSet
+trigger1 = time = 3
+trigger1 = map(ar_kyoncall) >= 3
+map = "ar_kyoncall"
+value = 0
+
+[State 2390, end]
+type = ChangeState
+trigger1 = time >= 22
+value = 0
+ctrl = 1
+
+;--------------------------------------------------------------------------- Kyon walks in
+[Statedef 2300]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+velset = 3.5, 0
+anim = 9220
+sprpriority = -3
+
+[State 2300, life]
+type = VarSet
+trigger1 = time = 0
+fvar(2) = 125
+
+[State 2300, voice]
+type = PlaySnd
+trigger1 = time = 1
+value = s10, 0
+
+[State 2300, HP bar back]
+type = Explod
+trigger1 = !numexplod(9281)
+anim = 9281
+id = 9281
+postype = left
+pos = (gamewidth - 320) / 2 + ifelse(root, teamside = 2, 312, 8), 52
+facing = ifelse(root, teamside = 2, -1, 1)
+scale = .5, .5
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 40
+removeongethit = 0
+supermovetime = 99999
+pausemovetime = 99999
+ignorehitpause = 1
+
+[State 2300, HP bar]
+type = Explod
+trigger1 = !numexplod(9280)
+anim = 9280
+id = 9280
+postype = left
+pos = (gamewidth - 320) / 2 + ifelse(root, teamside = 2, 298, 22), 54.5
+facing = ifelse(root, teamside = 2, -1, 1)
+scale = .5, .5
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 41
+removeongethit = 0
+supermovetime = 99999
+pausemovetime = 99999
+ignorehitpause = 1
+
+[State 2300, HP bar length]
+type = ModifyExplod
+trigger1 = numexplod(9280)
+id = 9280
+scale = .5 * (ifelse(fvar(2) > 0, fvar(2), 0) / 125.0) + .0001, .5
+ignorehitpause = 1
+
+[State 2300, no push]
+type = PlayerPush
+trigger1 = 1
+value = 0
+
+[State 2300, throw immune]
+type = NotHitBy
+trigger1 = 1
+value = ,NT,ST,HT
+time = 1
+
+[State 2300, bar gone with her]
+type = RemoveExplod
+trigger1 = !root, alive
+
+[State 2300, gone with Haruhi]
+type = DestroySelf
+trigger1 = !root, alive
+
+[State 2300, floor]
+type = PosSet
+trigger1 = 1
+y = 0
+[State 2300, can be hit]
+type = HitOverride
+trigger1 = 1
+slot = 0
+attr = SCA, AA, AP
+stateno = 2320
+time = 1
+ignorehitpause = 1
+
+[State 2300, arrived]
+type = ChangeState
+trigger1 = time >= 40
+value = 2310
+
+;--------------------------------------------------------------------------- follows Haruhi
+[Statedef 2310]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 9210
+sprpriority = -3
+
+[State 2310, face the opponent]
+type = Turn
+trigger1 = numenemy
+trigger1 = p2dist x < -10
+
+[State 2310, follow]
+type = VelSet
+trigger1 = 1
+x = ifelse(abs(rootdist x) > 55, ifelse(rootdist x > 0, 2.4, -2.4), 0)
+
+[State 2310, walking]
+type = ChangeAnim
+trigger1 = abs(rootdist x) > 55
+trigger1 = anim != 9220
+value = 9220
+
+[State 2310, standing]
+type = ChangeAnim
+trigger1 = abs(rootdist x) <= 55
+trigger1 = anim != 9210
+value = 9210
+
+[State 2310, HP bar back]
+type = Explod
+trigger1 = !numexplod(9281)
+anim = 9281
+id = 9281
+postype = left
+pos = (gamewidth - 320) / 2 + ifelse(root, teamside = 2, 312, 8), 52
+facing = ifelse(root, teamside = 2, -1, 1)
+scale = .5, .5
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 40
+removeongethit = 0
+supermovetime = 99999
+pausemovetime = 99999
+ignorehitpause = 1
+
+[State 2310, HP bar]
+type = Explod
+trigger1 = !numexplod(9280)
+anim = 9280
+id = 9280
+postype = left
+pos = (gamewidth - 320) / 2 + ifelse(root, teamside = 2, 298, 22), 54.5
+facing = ifelse(root, teamside = 2, -1, 1)
+scale = .5, .5
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 41
+removeongethit = 0
+supermovetime = 99999
+pausemovetime = 99999
+ignorehitpause = 1
+
+[State 2310, HP bar length]
+type = ModifyExplod
+trigger1 = numexplod(9280)
+id = 9280
+scale = .5 * (ifelse(fvar(2) > 0, fvar(2), 0) / 125.0) + .0001, .5
+ignorehitpause = 1
+
+[State 2310, no push]
+type = PlayerPush
+trigger1 = 1
+value = 0
+
+[State 2310, throw immune]
+type = NotHitBy
+trigger1 = 1
+value = ,NT,ST,HT
+time = 1
+
+[State 2310, bar gone with her]
+type = RemoveExplod
+trigger1 = !root, alive
+
+[State 2310, gone with Haruhi]
+type = DestroySelf
+trigger1 = !root, alive
+
+[State 2310, floor]
+type = PosSet
+trigger1 = 1
+y = 0
+[State 2310, can be hit]
+type = HitOverride
+trigger1 = 1
+slot = 0
+attr = SCA, AA, AP
+stateno = 2320
+time = 1
+ignorehitpause = 1
+
+[State 2310, swing]
+type = ChangeState
+trigger1 = roundstate = 2 && numenemy
+trigger1 = time >= 180
+trigger1 = root, movetype != H
+value = 2340
+
+;--------------------------------------------------------------------------- overhead chair swing
+[Statedef 2340]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 9240
+sprpriority = 1
+poweradd = 0
+
+[State 2340, face]
+type = Turn
+trigger1 = time = 0
+trigger1 = numenemy && p2dist x < 0
+
+[State 2340, voice]
+type = PlaySnd
+trigger1 = time = 1
+value = s10, 2
+
+[State 2340, step in]
+type = VelSet
+trigger1 = animelem = 2
+x = ifelse(p2bodydist x > 0, ifelse(p2bodydist x / 6 > 14, 14, p2bodydist x / 6), 0)
+
+[State 2340, plant]
+type = VelSet
+trigger1 = animelemtime(3) >= 0
+x = 0
+
+[State 2340, chair]
+type = HitDef
+trigger1 = animelem = 2
+attr = S, NA
+damage = 45, 8
+animtype = Hard
+guardflag = H
+hitflag = MAF
+priority = 4, Hit
+pausetime = 10, 10
+sparkno = 2
+guard.sparkno = 40
+sparkxy = -10, -50
+hitsound = 5, 3
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 14
+ground.hittime = 22
+guard.ctrltime = 14
+ground.velocity = -5
+air.velocity = -3, -5
+air.fall = 1
+getpower = 40, 20
+
+[State 2340, HP bar back]
+type = Explod
+trigger1 = !numexplod(9281)
+anim = 9281
+id = 9281
+postype = left
+pos = (gamewidth - 320) / 2 + ifelse(root, teamside = 2, 312, 8), 52
+facing = ifelse(root, teamside = 2, -1, 1)
+scale = .5, .5
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 40
+removeongethit = 0
+supermovetime = 99999
+pausemovetime = 99999
+ignorehitpause = 1
+
+[State 2340, HP bar]
+type = Explod
+trigger1 = !numexplod(9280)
+anim = 9280
+id = 9280
+postype = left
+pos = (gamewidth - 320) / 2 + ifelse(root, teamside = 2, 298, 22), 54.5
+facing = ifelse(root, teamside = 2, -1, 1)
+scale = .5, .5
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 41
+removeongethit = 0
+supermovetime = 99999
+pausemovetime = 99999
+ignorehitpause = 1
+
+[State 2340, HP bar length]
+type = ModifyExplod
+trigger1 = numexplod(9280)
+id = 9280
+scale = .5 * (ifelse(fvar(2) > 0, fvar(2), 0) / 125.0) + .0001, .5
+ignorehitpause = 1
+
+[State 2340, no push]
+type = PlayerPush
+trigger1 = 1
+value = 0
+
+[State 2340, throw immune]
+type = NotHitBy
+trigger1 = 1
+value = ,NT,ST,HT
+time = 1
+
+[State 2340, bar gone with her]
+type = RemoveExplod
+trigger1 = !root, alive
+
+[State 2340, gone with Haruhi]
+type = DestroySelf
+trigger1 = !root, alive
+
+[State 2340, floor]
+type = PosSet
+trigger1 = 1
+y = 0
+[State 2340, can be hit]
+type = HitOverride
+trigger1 = 1
+slot = 0
+attr = SCA, AA, AP
+stateno = 2320
+time = 1
+ignorehitpause = 1
+
+[State 2340, done]
+type = ChangeState
+trigger1 = animtime = 0
+value = 2310
+
+;--------------------------------------------------------------------------- hit
+[Statedef 2320]
+type = S
+movetype = H
+physics = N
+ctrl = 0
+velset = -3, 0
+anim = 9230
+sprpriority = -3
+
+[State 2320, lose life]
+type = VarAdd
+trigger1 = time = 0
+fvar(2) = -gethitvar(damage)
+ignorehitpause = 1
+
+[State 2320, voice]
+type = PlaySnd
+trigger1 = time = 1
+value = s10, 1
+
+[State 2320, slow]
+type = VelMul
+trigger1 = 1
+x = 0.85
+
+[State 2320, HP bar back]
+type = Explod
+trigger1 = !numexplod(9281)
+anim = 9281
+id = 9281
+postype = left
+pos = (gamewidth - 320) / 2 + ifelse(root, teamside = 2, 312, 8), 52
+facing = ifelse(root, teamside = 2, -1, 1)
+scale = .5, .5
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 40
+removeongethit = 0
+supermovetime = 99999
+pausemovetime = 99999
+ignorehitpause = 1
+
+[State 2320, HP bar]
+type = Explod
+trigger1 = !numexplod(9280)
+anim = 9280
+id = 9280
+postype = left
+pos = (gamewidth - 320) / 2 + ifelse(root, teamside = 2, 298, 22), 54.5
+facing = ifelse(root, teamside = 2, -1, 1)
+scale = .5, .5
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 41
+removeongethit = 0
+supermovetime = 99999
+pausemovetime = 99999
+ignorehitpause = 1
+
+[State 2320, HP bar length]
+type = ModifyExplod
+trigger1 = numexplod(9280)
+id = 9280
+scale = .5 * (ifelse(fvar(2) > 0, fvar(2), 0) / 125.0) + .0001, .5
+ignorehitpause = 1
+
+[State 2320, no push]
+type = PlayerPush
+trigger1 = 1
+value = 0
+
+[State 2320, throw immune]
+type = NotHitBy
+trigger1 = 1
+value = ,NT,ST,HT
+time = 1
+
+[State 2320, bar gone with her]
+type = RemoveExplod
+trigger1 = !root, alive
+
+[State 2320, gone with Haruhi]
+type = DestroySelf
+trigger1 = !root, alive
+
+[State 2320, floor]
+type = PosSet
+trigger1 = 1
+y = 0
+[State 2320, can be hit]
+type = HitOverride
+trigger1 = 1
+slot = 0
+attr = SCA, AA, AP
+stateno = 2320
+time = 1
+ignorehitpause = 1
+
+[State 2320, knocked out]
+type = ChangeState
+trigger1 = fvar(2) <= 0
+trigger1 = time >= 2
+value = 2350
+
+[State 2320, recover]
+type = ChangeState
+trigger1 = time >= 26
+value = 2310
+
+;--------------------------------------------------------------------------- knocked out
+[Statedef 2350]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = -8, -6
+anim = 9230
+sprpriority = -3
+
+[State 2350, bar gone]
+type = RemoveExplod
+trigger1 = time = 0
+id = 9280
+
+[State 2350, bar back gone]
+type = RemoveExplod
+trigger1 = time = 0
+id = 9281
+
+[State 2350, untouchable]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 2350, fall]
+type = VelAdd
+trigger1 = 1
+y = 0.5
+
+[State 2350, wait before he can be called again]
+type = RootMapSet
+trigger1 = time = 0
+map = "ar_kyoncd"
+value = 2400
+
+[State 2350, gone]
+type = DestroySelf
+trigger1 = time >= 45
+
+;===========================================================================
+; Abstract Reordered: Itsuki, one of the random assists. He appears above Haruhi, throws five esper
+; fireballs (Nep Heart's Esper Blaster; sprites by otz-kai) and leaves.
+;===========================================================================
+[Statedef 2150]
+type = S
+movetype = A
+physics = S
+velset = 0, 0
+ctrl = 0
+anim = 195
+poweradd = -500
+
+[State 2150, call]
+type = PlaySnd
+trigger1 = time = 1
+value = s10, 90
+
+[State 2150, Itsuki]
+type = Helper
+trigger1 = time = 5
+trigger1 = !numhelper(2450)
+helpertype = normal
+name = "Itsuki"
+id = 2450
+stateno = 2450
+postype = p1
+pos = -35, -55
+keyctrl = 0
+ownpal = 1
+size.xscale = const(size.xscale)
+size.yscale = const(size.yscale)
+
+[State 2150, end]
+type = ChangeState
+trigger1 = time >= 24
+value = 0
+ctrl = 1
+
+[Statedef 2450]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 9300
+sprpriority = 1
+
+[State 2450, face]
+type = Turn
+trigger1 = time = 0
+trigger1 = numenemy && p2dist x < 0
+
+[State 2450, untouchable]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 2450, no shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 2450, glow]
+type = Trans
+trigger1 = 1
+trans = addalpha
+alpha = 256, 256
+
+[State 2450, fireball]
+type = Helper
+trigger1 = time = [24, 48]
+trigger1 = time % 6 = 0
+helpertype = normal
+name = "Fireball"
+id = 2455
+stateno = 2455
+postype = p1
+pos = 0, 0
+keyctrl = 0
+ownpal = 1
+size.xscale = const(size.xscale)
+size.yscale = const(size.yscale)
+
+[State 2450, drift]
+type = VelSet
+trigger1 = time = 2
+x = 0.4
+y = -0.2
+
+[State 2450, gone]
+type = DestroySelf
+trigger1 = time >= 75
+
+[Statedef 2455]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+anim = 9330
+sprpriority = 2
+
+[State 2455, aim]
+type = VelSet
+trigger1 = time = 0
+trigger1 = numenemy
+x = 10 * p2dist x / (((p2dist x * p2dist x + (p2dist y - 40) * (p2dist y - 40)) ** 0.5) + .001)
+y = 10 * (p2dist y - 40) / (((p2dist x * p2dist x + (p2dist y - 40) * (p2dist y - 40)) ** 0.5) + .001)
+
+[State 2455, straight ahead]
+type = VelSet
+trigger1 = time = 0
+trigger1 = !numenemy
+x = 10
+
+[State 2455, no shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 2455, glow]
+type = Trans
+trigger1 = 1
+trans = add
+
+[State 2455, untouchable]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 2455, hit]
+type = HitDef
+trigger1 = time = 1
+attr = S, SP
+damage = 12, 2
+animtype = Hard
+guardflag = MA
+hitflag = MAF
+priority = 4, Hit
+pausetime = 2, 8
+sparkno = -1
+guard.sparkno = 40
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 24
+guard.ctrltime = 12
+ground.velocity = -3, -3
+air.velocity = -3, -3
+air.hittime = 28
+fall = 1
+getpower = 0, 0
+
+[State 2455, spark]
+type = Explod
+trigger1 = movecontact
+anim = 3355
+postype = p1
+pos = 20, 0
+sprpriority = 5
+ownpal = 1
+removetime = -2
+ignorehitpause = 1
+persistent = 0
+
+[State 2455, done]
+type = DestroySelf
+trigger1 = movecontact
+trigger2 = time >= 90
+trigger3 = pos y > 0
+trigger4 = frontedgedist < -80 || backedgedist < -80
+
+;===========================================================================
+; Abstract Reordered: Accelerator (1-bar summon): his dust explosion. Art and effects from the Accelerator
+; character in this build.
+;===========================================================================
+[Statedef 3890]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 9520
+sprpriority = 2
+
+[State 3890, face]
+type = Turn
+trigger1 = time = 0
+trigger1 = numenemy && p2dist x < 0
+
+[State 3890, untouchable]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 3890, voice]
+type = PlaySnd
+trigger1 = time = 1
+value = 30510, 2
+channel = 0
+
+[State 3890, voice after the blast]
+type = PlaySnd
+trigger1 = time = 110
+value = 30510, 3
+channel = 0
+
+[State 3890, ground impact]
+type = PlaySnd
+trigger1 = anim = 9520 && animelem = 6
+value = 30510, 4
+
+[State 3890, ground dust]
+type = Explod
+trigger1 = anim = 9520 && animelemno(0) = 5
+anim = 9570
+id = 9570
+postype = p1
+pos = 5, 0
+bindtime = 1
+removetime = -2
+ownpal = 1
+sprpriority = 3
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+persistent = 0
+
+[State 3890, swirl]
+type = Explod
+trigger1 = anim = 9520 && animelemtime(6) = 0
+anim = 9560
+id = 9560
+postype = p1
+pos = 0, -40
+bindtime = 1
+removetime = -2
+ownpal = 1
+sprpriority = 3
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+facing = -1
+scale = .75, .75
+
+[State 3890, gathering]
+type = Explod
+trigger1 = anim = 9520 && animelemtime(6) = 0
+anim = 9561
+id = 9561
+postype = p1
+pos = 0, -80
+bindtime = 1
+removetime = -2
+ownpal = 1
+sprpriority = 3
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+scale = .85, .85
+
+[State 3890, swirl ends]
+type = RemoveExplod
+trigger1 = anim = 9520 && animelemtime(9) = 0
+id = 9560
+
+[State 3890, dust cloud]
+type = Explod
+trigger1 = time = 100
+anim = 9563
+id = 9563
+postype = p1
+pos = 0, 20
+bindtime = 1
+removetime = -2
+ownpal = 1
+sprpriority = 3
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State 3890, dust settles]
+type = Explod
+trigger1 = time = 175
+anim = 9564
+id = 9564
+postype = p1
+pos = 0, 20
+bindtime = 1
+removetime = -2
+ownpal = 1
+sprpriority = 3
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+scale = .75, .75
+
+[State 3890, explosion]
+type = Helper
+trigger1 = animelem = 9
+helpertype = normal
+name = "dust explosion"
+id = 3892
+stateno = 3892
+postype = p1
+pos = 0, 0
+keyctrl = 0
+ownpal = 1
+size.xscale = const(size.xscale)
+size.yscale = const(size.yscale)
+
+[State 3890, after]
+type = ChangeAnim
+trigger1 = anim = 9520 && animtime = 0
+value = 9521
+
+[State 3890, no stage music over his theme]
+type = AssertSpecial
+trigger1 = 1
+flag = nomusic
+ignorehitpause = 1
+
+[State 3890, that was the KO]
+type = ChangeState
+trigger1 = time >= 90
+trigger1 = numenemy && enemy, alive = 0
+value = 3895
+
+[State 3890, dashes off]
+type = ChangeState
+trigger1 = time >= 190
+value = 3894
+
+[State 3890, leaves]
+type = DestroySelf
+trigger1 = !root, alive
+
+[Statedef 3892]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 9525
+sprpriority = -1
+
+[State 3892, no shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 3892, untouchable]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 3892, boom]
+type = PlaySnd
+trigger1 = time = 0
+value = 30510, 0
+
+[State 3892, shake]
+type = EnvShake
+trigger1 = time = 0
+time = 18
+ampl = 6
+freq = 120
+
+[State 3892, blast]
+type = Projectile
+trigger1 = animelemtime(1) = 0
+projid = 3893
+projanim = 9525
+projhits = 10
+projmisstime = 1
+projremovetime = 20
+projpriority = 5
+offset = 0, 0
+postype = p1
+velocity = 0, 0
+attr = S, HA
+damage = 19, 1
+animtype = Up
+guardflag = MA
+hitflag = MAF
+pausetime = 1, 1
+sparkno = 2
+guard.sparkno = 40
+hitsound = -1, -1
+guardsound = 6, 0
+ground.type = Low
+ground.slidetime = 5
+ground.hittime = 25
+ground.velocity = -1, -7.5
+air.velocity = -4, -6
+yaccel = .425
+fall = 1
+fall.recover = 0
+getpower = 0, 0
+palfx.time = 60
+palfx.mul = 168, 50, 20
+palfx.add = 30, 30, 30
+
+[State 3892, blast 0]
+type = Explod
+trigger1 = time = 0
+anim = 9550
+postype = p1
+pos = 0, 0
+ownpal = 1
+sprpriority = 4
+removetime = -2
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State 3892, blast 1]
+type = Explod
+trigger1 = time = 3
+anim = 9541
+postype = p1
+pos = -20, -105
+ownpal = 1
+sprpriority = 4
+removetime = -2
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State 3892, blast 2]
+type = Explod
+trigger1 = time = 3
+anim = 9541
+postype = p1
+pos = 100, -100
+ownpal = 1
+sprpriority = 4
+removetime = -2
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State 3892, blast 3]
+type = Explod
+trigger1 = time = 3
+anim = 9542
+postype = p1
+pos = -80, -20
+ownpal = 1
+sprpriority = 4
+removetime = -2
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State 3892, blast 4]
+type = Explod
+trigger1 = time = 3
+anim = 9542
+postype = p1
+pos = 100, -25
+ownpal = 1
+sprpriority = 4
+removetime = -2
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State 3892, blast 5]
+type = Explod
+trigger1 = time = 3
+anim = 9540
+postype = p1
+pos = 0, 0
+ownpal = 1
+sprpriority = 4
+removetime = -2
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State 3892, blast 6]
+type = Explod
+trigger1 = time = 3
+anim = 9540
+postype = p1
+pos = 100, -20
+ownpal = 1
+sprpriority = 4
+removetime = -2
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State 3892, more blast 0]
+type = Explod
+trigger1 = time = 3
+anim = 9541
+postype = p1
+pos = -150, -100
+ownpal = 1
+sprpriority = 4
+removetime = -2
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State 3892, more blast 1]
+type = Explod
+trigger1 = time = 3
+anim = 9541
+postype = p1
+pos = 150, 0
+ownpal = 1
+sprpriority = 4
+removetime = -2
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State 3892, more blast 2]
+type = Explod
+trigger1 = time = 3
+anim = 9542
+postype = p1
+pos = 80, -50
+ownpal = 1
+sprpriority = 4
+removetime = -2
+ignorehitpause = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State 3892, done]
+type = DestroySelf
+trigger1 = time >= 40
+
+; Accelerator - gone (invisible) until his theme (sound 30501,0) has faded out, like Misaka
+[Statedef 3893]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+
+[State 3893, theme]
+type = AssertSpecial
+trigger1 = 1
+flag = nomusic
+ignorehitpause = 1
+
+[State 3893, hidden]
+type = AssertSpecial
+trigger1 = 1
+flag = invisible
+flag2 = noshadow
+ignorehitpause = 1
+
+[State 3893, untouchable]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+ignorehitpause = 1
+
+[State 3893, done]
+type = DestroySelf
+trigger1 = gametime - root, map(ar_accsong) >= 766
+trigger2 = roundstate >= 4
+
+; Accelerator dashes off the screen, then waits out his theme
+[Statedef 3894]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 9505
+sprpriority = 1
+
+[State 3894, theme]
+type = AssertSpecial
+trigger1 = 1
+flag = nomusic
+ignorehitpause = 1
+
+[State 3894, untouchable]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+ignorehitpause = 1
+
+[State 3894, free of the screen]
+type = ScreenBound
+trigger1 = 1
+value = 0
+movecamera = 0, 0
+
+[State 3894, no pushing]
+type = PlayerPush
+trigger1 = 1
+value = 0
+
+[State 3894, away from the opponent]
+type = Turn
+trigger1 = time = 0
+trigger1 = numenemy && p2dist x > 0
+
+[State 3894, dash]
+type = VelSet
+trigger1 = 1
+x = 9
+
+[State 3894, off screen]
+type = ChangeState
+trigger1 = frontedgedist < -80
+trigger2 = time >= 90
+value = 3893
+
+; Accelerator - the explosion got the KO: run next to Haruhi and pose when she wins
+[Statedef 3895]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 9505
+sprpriority = 1
+
+[State 3895, theme]
+type = AssertSpecial
+trigger1 = 1
+flag = nomusic
+ignorehitpause = 1
+
+[State 3895, untouchable]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+ignorehitpause = 1
+
+[State 3895, free of the screen]
+type = ScreenBound
+trigger1 = 1
+value = 0
+movecamera = 0, 0
+
+[State 3895, no pushing]
+type = PlayerPush
+trigger1 = 1
+value = 0
+
+[State 3895, the spot]
+type = VarSet
+trigger1 = 1
+fvar(0) = root, pos x - 45 * root, facing
+
+[State 3895, face the spot]
+type = Turn
+trigger1 = var(3) = 0
+trigger1 = (fvar(0) - pos x) * facing < 0
+
+[State 3895, run]
+type = VelSet
+trigger1 = var(3) = 0
+x = 6.5
+y = 0
+
+[State 3895, arrived]
+type = VarSet
+trigger1 = var(3) = 0
+trigger1 = abs(fvar(0) - pos x) <= 7
+var(3) = 1
+
+[State 3895, stop]
+type = VelSet
+trigger1 = var(3) = 1
+x = 0
+y = 0
+
+[State 3895, same way as Haruhi]
+type = Turn
+trigger1 = var(3) = 1
+trigger1 = facing != root, facing
+
+[State 3895, stand]
+type = ChangeAnim
+trigger1 = var(3) = 1
+trigger1 = anim = 9505
+value = 9500
+
+[State 3895, win pose]
+type = ChangeAnim
+trigger1 = anim = 9500
+trigger1 = (root, stateno = [180, 189]) || roundstate = 4
+value = 9508
+
+[State 3895, hold the pose]
+type = ChangeAnim
+trigger1 = anim = 9508 && animtime = 0
+value = 9509
+

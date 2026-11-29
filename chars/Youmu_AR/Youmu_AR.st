@@ -493,3 +493,31 @@ value = 52
 ctrl = 1
 
 ;---------------------------------------------------------------------------
+
+;---------------------------------------------------------------------------
+; Abstract Reordered: high jump after a launcher (Spirit Level 2+)
+[Statedef 7770]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 41
+facep2 = 1
+
+[State 7770, Off the ground]
+type = PosAdd
+trigger1 = Time = 0
+y = -4
+
+[State 7770, Leap]
+type = VelSet
+trigger1 = Time = 1
+x = ifelse(numtarget && p2bodydist x > 20, 3.5, 1.5)
+y = -9.2
+
+[State 7770, Go]
+type = ChangeState
+trigger1 = Time = 2
+value = 50
+ctrl = 1

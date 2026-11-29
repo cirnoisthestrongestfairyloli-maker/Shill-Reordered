@@ -905,7 +905,106 @@ name = "ar_burst"
 command = a+b+c
 time = 1
 
+;Abstract Reordered: a fresh press of up (any diagonal) for the air combo double jump
+[Command]
+name = "ar_djump"
+command = $U
+time = 1
+buffer.time = 10
+
 [Statedef -1]
+;---------------------------------------------------------------------------
+;Abstract Reordered: air combo double jump. Once per combo, after an air normal HITS an airborne opponent,
+;press up: she jumps again and can do the whole air chain once more.
+[State -1, AR double jump reset]
+type = MapSet
+triggerall = !ishelper
+trigger1 = statetype != A
+trigger2 = numenemy
+trigger2 = enemynear, movetype != H
+map = "ar_dj"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR double jump]
+type = ChangeState
+value = 45
+triggerall = !ishelper && RoundState = 2 && statetype = A
+triggerall = map(ar_dj) = 0
+triggerall = stateno = [600,699] || stateno = [40600,40699]
+triggerall = movehit && numtarget
+triggerall = (target, statetype = A) && (target, movetype = H)
+trigger1 = AILevel <= 0 && command = "ar_djump"
+trigger2 = AILevel > 0 && Random < 60
+
+[State -1, AR double jump used]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 45 && (prevstateno = [600,699] || prevstateno = [40600,40699])
+trigger2 = stateno = 40045 && prevstateno = 45
+map = "ar_dj"
+value = 1
+
+[State -1, AR double jump refresh var(33)]
+type = VarSet
+triggerall = !ishelper
+trigger1 = stateno = 45 && (prevstateno = [600,699] || prevstateno = [40600,40699])
+trigger2 = stateno = 40045 && prevstateno = 45
+var(33) = var(33) - (var(33) & 768)
+
+[State -1, AR double jump refresh var(34)]
+type = VarSet
+triggerall = !ishelper
+trigger1 = stateno = 45 && (prevstateno = [600,699] || prevstateno = [40600,40699])
+trigger2 = stateno = 40045 && prevstateno = 45
+var(34) = var(34) - (var(34) & 3)
+
+;---------------------------------------------------------------------------
+;Abstract Reordered: Youmu, Spirit Level 2 or higher. 2C launches (see state 420): its hit gives her normals a
+;fresh juggle once per combo, and holding up follows the opponent with a high jump.
+[State -1, AR launcher reset]
+type = MapSet
+triggerall = !ishelper
+trigger1 = numenemy
+trigger1 = enemynear, movetype != H
+map = "ar_launch"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR launcher juggle var(33)]
+type = VarSet
+triggerall = !ishelper
+triggerall = var(53) >= 2 && map(ar_launch) = 0
+trigger1 = stateno = 420 && movehit && numtarget
+var(33) = var(33) & 128   ;only 2C itself stays used, so it cannot loop
+ignorehitpause = 1
+
+[State -1, AR launcher juggle var(34)]
+type = VarSet
+triggerall = !ishelper
+triggerall = var(53) >= 2 && map(ar_launch) = 0
+trigger1 = stateno = 420 && movehit && numtarget
+var(34) = 0
+ignorehitpause = 1
+
+[State -1, AR launcher used]
+type = MapSet
+triggerall = !ishelper
+triggerall = var(53) >= 2
+trigger1 = stateno = 420 && movehit && numtarget
+map = "ar_launch"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR launcher follow]
+type = ChangeState
+value = 7770
+triggerall = !ishelper && RoundState = 2
+triggerall = var(53) >= 2
+triggerall = stateno = 420 && movehit && numtarget
+trigger1 = AILevel <= 0 && command = "holdup"
+trigger2 = AILevel > 0 && Random < 120
+
 ;Abstract Reordered: burst gauge (var(35)) HUD
 ;Abstract Reordered: burst HUD - Touma's BURST gauge, recoloured, just under the lifebar.
 ;var(35) = cooldown ticks (4500 = just used, 0 = ready). Anims 9660-9668, explod IDs = anims.

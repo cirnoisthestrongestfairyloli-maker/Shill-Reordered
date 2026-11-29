@@ -1441,34 +1441,23 @@ value = 5100
 [Statedef 625]
 type     = A
 movetype = A
-physics  = N
+physics  = A ;Abstract Reordered: keeps her jump momentum while charging
 juggle   = 4
 poweradd = 0
 ctrl     = 0
 anim     = 625
 sprpriority = 2
 
-[State 625, Hover]
-type = VelSet
-trigger1 = Time = 0
-x = vel x * 0.3
-y = 0
-
-[State 625, Drift]
-type = VelAdd
-trigger1 = 1
-y = 0.05
-
 [State 625, Charging flash]
 type = PalFX
-trigger1 = Time % 8 = 0
-trigger1 = Time < 25
+trigger1 = Time % 5 = 0
+trigger1 = Time < 14
 time = 4
 add = 60,60,120
 
 [State 625, Fully charged]
 type = PalFX
-trigger1 = Time = 25
+trigger1 = Time = 14
 time = 8
 add = 200,200,255
 
@@ -1482,13 +1471,13 @@ value = 52
 [State 625, Early release]
 type = ChangeState
 trigger1 = command != "hold_z"
-trigger1 = Time < 25
+trigger1 = Time < 14
 value = 620
 
 ;full charge: auto release
 [State 625, Release]
 type = ChangeState
-trigger1 = Time >= 25
+trigger1 = Time >= 14
 value = 626
 
 ;---------------------------------------------------------------------------
@@ -1510,9 +1499,10 @@ value = 620
 elem = 5
 
 [State 626, Vel]
+;Abstract Reordered: sideways momentum is kept; only a small pop if she is rising slower than that
 type = VelSet
 trigger1 = Time = 0
-x = 2
+trigger1 = vel y > -1.5
 y = -1.5
 
 [State 626, Snd]

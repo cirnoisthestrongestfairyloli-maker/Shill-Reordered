@@ -2529,7 +2529,7 @@ fall.recovertime = 120
 [State 800, Hit]
 type = hitdef
 triggerall = time >= 8   ;AR: grab startup
-trigger1 = time = 5 && var(37)
+trigger1 = time = 8 && var(37)
 attr = A, ST
 hitflag = AF
 priority = 4, Hit
@@ -2551,7 +2551,7 @@ fall.recovertime = 120
 [State 800, Hit]
 type = hitdef
 triggerall = time >= 8   ;AR: grab startup
-trigger1 = time = 5 && !var(37) && enemynear, movetype = H && enemynear, stateno != [120,155]
+trigger1 = time = 8 && !var(37) && enemynear, movetype = H && enemynear, stateno != [120,155]
 attr = S, ST
 hitflag = MAF
 priority = 4, Hit

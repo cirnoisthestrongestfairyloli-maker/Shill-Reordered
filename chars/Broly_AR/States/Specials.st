@@ -1804,7 +1804,7 @@ fall.recovertime = 120
 [State 800, Hit]
 type = hitdef
 triggerall = time >= 8   ;AR: grab startup
-trigger1 = time = 5 && var(37)
+trigger1 = time = 8 && var(37)
 trigger1 = !AIlevel && !var(20) ;|| enemynear, stateno != 1111150
 attr = A, ST
 hitflag = AF
@@ -1827,7 +1827,7 @@ fall.recovertime = 120
 [State 800, Hit]
 type = hitdef
 triggerall = time >= 8   ;AR: grab startup
-trigger1 = time = 5 && var(37)
+trigger1 = time = 8 && var(37)
 trigger1 = AIlevel || var(20)
 attr = A, ST
 hitflag = MAF
@@ -1850,7 +1850,7 @@ fall.recovertime = 120
 [State 800, Hit]
 type = hitdef
 triggerall = time >= 8   ;AR: grab startup
-trigger1 = time = 5 && !var(37)
+trigger1 = time = 8 && !var(37)
 trigger1 = var(20)
 attr = S, ST
 hitflag = MAF
@@ -1874,7 +1874,7 @@ fall.recovertime = 120
 type = hitdef
 triggerall = time >= 8   ;AR: grab startup
 trigger1 = time >= 5 && !var(37) && enemynear, movetype = H && enemynear, stateno != [120,155]
-trigger1 = AIlevel && !var(20);|| var(20) || enemynear, stateno != 1111150
+trigger1 = !var(20) && (AIlevel || enemynear, statetype != A)   ;AR: players can grab grounded targets in hitstun too
 attr = S, ST
 hitflag = MAF
 priority = 4, Hit

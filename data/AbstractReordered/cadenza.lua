@@ -7,7 +7,7 @@
 --; keep their own portraits and simply show no art/bio.
 --;===========================================================
 local AR = {}
-AR.vphdLua = true   -- portraits now live in each character's own sff as sprite 9000,25; set true to draw the old 7470/7471 sprites from here
+AR.vphdLua = false  -- 2026-11-29: every roster character carries its own bar portrait as sprite 9000,25; true draws cadenza 7470/7471 over it
 AR.vphd = true   -- V-HD Bars lifebar (data/AbstractReordered/vphd): characters listed with vphd = true in AR.data get the new portrait
 
 
@@ -27,7 +27,6 @@ AR.data = {
 	['jotaro_ar'] = {n = 11, plate_w = 234, bio_w = 1707, q = 3, win = {181, 0}, vphd = true},
 	['ippo_ar'] = {n = 12, plate_w = 236, bio_w = 1531, q = 3, win = {0, 5}, vphd = true},
 	['saber_ar'] = {n = 13, plate_w = 186, bio_w = 1834, q = 3, win = {3, 0}, vphd = true},
-	['reimu_ar'] = {n = 14, plate_w = 189, bio_w = 1739, q = 40, win = {180, 0}, vphd = true},
 	['kamijo_ar'] = {n = 15, plate_w = 193, bio_w = 2122, q = 3, win = {180, 0}, vphd = true},
 	['gokublack_ar'] = {n = 16, plate_w = 317, bio_w = 1889, q = 40, win = {181, 0}, vphd = true},
 	['vegeta_ar'] = {n = 17, plate_w = 184, bio_w = 1798, q = 40, win = {181, 0}, vphd = true},
@@ -66,6 +65,11 @@ AR.data = {
 	['iori_ar'] = {n = 50, plate_w = 146, bio_w = 1920, q = 3, win = {181, 0}, vphd = true},
 	['rose_ar'] = {n = 51, plate_w = 146, bio_w = 1567, q = 3, win = {181, 0}, vphd = true},
 	['kuroyukihime_ar'] = {n = 52, plate_w = 174, bio_w = 2048, q = 3, win = {181, 0}, vphd = true},
+	['mokou_ar'] = {n = 53, plate_w = 247, bio_w = 1530, q = 3, vphd = true},
+	['yuuka_ar'] = {n = 54, plate_w = 192, bio_w = 1685, q = 3, vphd = true},
+	['reimu_ar'] = {n = 14, plate_w = 192, bio_w = 1741, q = 40, vphd = true},
+	['eri_ar'] = {n = 55, plate_w = 192, bio_w = 1325, q = 3, vphd = true},
+	['avdol_ar'] = {n = 56, plate_w = 328, bio_w = 1655, q = 3, vphd = true},
 }
 AR.random = {n = 99, plate_w = 185, bio_w = 758}
 AR.timeW = 169
@@ -167,9 +171,9 @@ function AR.addComingSoon(list)
 				bg.y = motif.select_info.pos[2] + t.y
 				por.anim = AR.comingSoonAnim or anim(7400, 98)
 				AR.comingSoonAnim = por.anim
-				por.scale = {0.85, 0.85}
-				por.x = bg.x + motif.select_info.portrait.offset[1] * 0.85
-				por.y = bg.y + motif.select_info.portrait.offset[2] * 0.85
+				por.scale = {0.785, 0.787}
+				por.x = bg.x + motif.select_info.portrait.offset[1]
+				por.y = bg.y + motif.select_info.portrait.offset[2]
 				table.insert(list, bg)
 				table.insert(list, por)
 			end
@@ -185,7 +189,7 @@ local function swapPortraits()
 			local list = orig(...)
 			for _, item in ipairs(list) do
 				if portraitAnims[item.anim] then
-					item.scale = {0.85, 0.85}
+					item.scale = {0.785, 0.787}   -- same as cell.bg, so the white frame shows on all four sides
 				end
 			end
 			pcall(AR.addComingSoon, list)
@@ -304,7 +308,7 @@ local function scaled(g, i, s)
 end
 
 -- Persona-style main menu: static, stripe panel, a pair of characters per mode, baked labels (p4_select_art.make_menu)
-AR.menuLabels = {['1P VS 2P'] = 0, ['ARCADE'] = 1, ['Audio Settings'] = 2, ['BACK'] = 3, ['BOSS RUSH'] = 36, ['Back'] = 4, ['Button Config'] = 5, ['CHALLENGE'] = 6, ['CPU MATCH'] = 7, ['Character Change'] = 8, ['Command List'] = 9, ['Continue'] = 10, ['Default Values'] = 11, ['EXIT'] = 12, ['Engine Settings'] = 13, ['Exit'] = 14, ['Game Settings'] = 15, ['Input Settings'] = 16, ['Netplay Settings'] = 17, ['ONLINE LOBBY'] = 18, ['OPTIONS'] = 19, ['QUICK MATCH'] = 20, ['REPLAYS'] = 21, ['Return Without Saving'] = 22, ['SINGLE MODE'] = 23, ['SURVIVAL'] = 24, ['SURVIVAL CO-OP'] = 25, ['Save and Return'] = 26, ['TEAM ARCADE'] = 27, ['TEAM CO-OP'] = 28, ['TEAM VERSUS'] = 29, ['TIME ATTACK'] = 30, ['TRAINING'] = 31, ['Training Menu'] = 32, ['VERSUS'] = 33, ['VERSUS CO-OP'] = 34, ['Video Settings'] = 35}
+AR.menuLabels = {['1P VS 2P'] = 0, ['ARCADE'] = 1, ['Audio Settings'] = 2, ['BACK'] = 3, ['BOSS RUSH'] = 36, ['Back'] = 4, ['Button Config'] = 5, ['CHALLENGE'] = 6, ['CPU MATCH'] = 7, ['Character Change'] = 8, ['Command List'] = 9, ['Continue'] = 10, ['Default Values'] = 11, ['EXIT'] = 12, ['Engine Settings'] = 13, ['Exit'] = 14, ['Game Settings'] = 15, ['Input Settings'] = 16, ['Netplay Settings'] = 17, ['ONLINE LOBBY'] = 18, ['PATCH NOTES'] = 37, ['OPTIONS'] = 19, ['QUICK MATCH'] = 20, ['REPLAYS'] = 21, ['Return Without Saving'] = 22, ['SINGLE MODE'] = 23, ['SURVIVAL'] = 24, ['SURVIVAL CO-OP'] = 25, ['Save and Return'] = 26, ['TEAM ARCADE'] = 27, ['TEAM CO-OP'] = 28, ['TEAM VERSUS'] = 29, ['TIME ATTACK'] = 30, ['TRAINING'] = 31, ['Training Menu'] = 32, ['VERSUS'] = 33, ['VERSUS CO-OP'] = 34, ['Video Settings'] = 35}
 AR.menuPairs = {['arlobby'] = 0, ['menuarcade'] = 1, ['menuversus'] = 2, ['training'] = 3, ['menumission'] = 4, ['replay'] = 5, ['options'] = 6, ['exit'] = 7}
 AR.menuTick = 0
 AR.menuPair = 0
@@ -353,7 +357,7 @@ if main ~= nil and main.f_menuCommonDraw ~= nil and not AR.menuWrapped then
 		for i = 1, #t do
 			local x = 48 - (i - 1) * 5
 			if i == item then
-				main.f_animPosDraw(anim(7563, math.min(i - 1, 7)), 0, y, 1)
+				main.f_animPosDraw(anim(7563, math.min(i - 1, 11)), 0, y, 1)
 				if shown[i] ~= nil then
 					main.f_animPosDraw(anim(7562, shown[i]), x + 18, y + 8, 1)
 				end
@@ -1456,7 +1460,7 @@ AR.movelistChars = {['saber_ar'] = true, ['reimu_ar'] = true, ['haruhi_ar'] = tr
 	['meisaku_ar'] = true, ['stocking_ar'] = true, ['sailor_mercury_ar'] = true, ['cureblack_ar'] = true, ['aoko_ar'] = true,
 	['jotaro_ar'] = true, ['ippo_ar'] = true, ['kamijo_ar'] = true, ['gokublack_ar'] = true, ['vegeta_ar'] = true,
 	['madoka_ar'] = true, ['sayaka_ar'] = true, ['sol_ar'] = true, ['kumagawa_ar'] = true, ['shiki_ar'] = true, ['taiga_ar'] = true, ['panty_ar'] = true,
-	['saitama_ar'] = true, ['dio_ar'] = true, ['ryuko_ar'] = true, ['satsuki_ar'] = true, ['sailor_moon_ar'] = true, ['lilith_ar'] = true, ['mitsuru_ar'] = true, ['giorno_ar'] = true, ['weiss_ar'] = true, ['shana_ar'] = true, ['rentaro_ar'] = true, ['batman_ar'] = true, ['yang_ar'] = true, ['johnny_ar'] = true, ['alucard_ar'] = true, ['youmu_ar'] = true, ['iori_ar'] = true, ['rose_ar'] = true, ['kuroyukihime_ar'] = true}
+	['saitama_ar'] = true, ['dio_ar'] = true, ['ryuko_ar'] = true, ['satsuki_ar'] = true, ['sailor_moon_ar'] = true, ['lilith_ar'] = true, ['mitsuru_ar'] = true, ['giorno_ar'] = true, ['weiss_ar'] = true, ['shana_ar'] = true, ['rentaro_ar'] = true, ['batman_ar'] = true, ['yang_ar'] = true, ['johnny_ar'] = true, ['alucard_ar'] = true, ['youmu_ar'] = true, ['iori_ar'] = true, ['rose_ar'] = true, ['kuroyukihime_ar'] = true, ['mokou_ar'] = true, ['yuuka_ar'] = true, ['eri_ar'] = true, ['avdol_ar'] = true}
 AR.movelistArtX = 1040
 AR.movelistArtY = 712
 AR.movelistArtScale = 1.0
@@ -1473,6 +1477,24 @@ function AR.drawMovelistArt(ref)
 	local a = anim(7700, d.n, 2)
 	animSetScale(a, AR.movelistArtScale, AR.movelistArtScale)
 	main.f_animPosDraw(a, AR.movelistArtX, AR.movelistArtY, 1)
+end
+
+-- AR replay screen art: Homura (the time looper) stands at the right of the REPLAYS list
+if main ~= nil and main.f_menuCommonDraw ~= nil and not AR.replayArtWrapped then
+	AR.replayArtWrapped = true
+	local drawNext = main.f_menuCommonDraw
+	main.f_menuCommonDraw = function(t, item, cursorPosY, moveTxt, sec, ...)
+		if active() and sec == motif.replay_info then
+			pcall(function()
+				for _, d in pairs({AR.data['homura_ar']}) do
+					local a = anim(7700, d.n, 1)   -- layer 1: over the background
+					animSetScale(a, 1, 1)
+					main.f_animPosDraw(a, 1100, 712, 1)
+				end
+			end)
+		end
+		return drawNext(t, item, cursorPosY, moveTxt, sec, ...)
+	end
 end
 
 if menu ~= nil and menu.f_commandlistRender ~= nil then

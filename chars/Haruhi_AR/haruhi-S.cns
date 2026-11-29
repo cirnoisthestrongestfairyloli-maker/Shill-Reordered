@@ -375,6 +375,15 @@ poweradd = 126
 juggle = 1
 sprpriority = -1
 
+[State 1400, AR bat reflects]
+type = HitOverride
+trigger1 = time >= 3 && time <= 18
+slot = 1
+time = 1
+attr = SCA, AP
+stateno = 2910
+ignorehitpause = 1
+
 [State 1400, 1]
 type = Explod
 trigger1 = time = 1
@@ -462,6 +471,15 @@ poweradd = 126
 juggle = 1
 sprpriority = -1
 
+[State 1401, AR bat reflects]
+type = HitOverride
+trigger1 = time >= 3 && time <= 18
+slot = 1
+time = 1
+attr = SCA, AP
+stateno = 2910
+ignorehitpause = 1
+
 [State 1400, 1]
 type = Explod
 trigger1 = time = 1
@@ -547,6 +565,15 @@ ctrl = 0
 poweradd = 126
 juggle = 1
 sprpriority = -1
+
+[State 1402, AR bat reflects]
+type = HitOverride
+trigger1 = time >= 3 && time <= 24
+slot = 1
+time = 1
+attr = SCA, AP
+stateno = 2910
+ignorehitpause = 1
 
 [State 14020, 1]
 type = Explod
@@ -2745,3 +2772,814 @@ movecamera=1,0
 type=changeanim
 trigger1=time=0&&enemynear,name="Jedah"
 value=ifelse(enemynear,authorname="Izumo",7780,109050)
+
+;===========================================================================
+; Abstract Reordered: SOS Rave and SOS Swing (Nep Heart Haruhi animations and effects)
+;===========================================================================
+
+; SOS Rave 1: tackle
+[Statedef 2900]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 41000
+sprpriority = 2
+juggle = 1
+poweradd = 40
+
+[State 2900, voice]
+type = PlaySnd
+trigger1 = time = 1
+value = 210, 2
+channel = 0
+
+[State 2900, rush]
+type = VelSet
+trigger1 = animelem = 3
+x = 11
+
+[State 2900, friction]
+type = VelMul
+trigger1 = animelemtime(3) > 2
+x = .82
+
+[State 2900, rush aura]
+type = Explod
+trigger1 = vel x > 0 && numexplod(6400) = 0
+anim = 46400
+postype = p1
+pos = 20, -55
+scale = .33, .33
+ownpal = 1
+sprpriority = 4
+ignorehitpause = 1
+supermovetime = 9999
+pausemovetime = 9999
+removetime = -2
+bindtime = -1
+id = 6400
+
+[State 2900, speed lines]
+type = Explod
+trigger1 = vel x > 0 && numexplod(6322) = 0
+anim = 46322
+postype = p1
+pos = -1, 0
+scale = .75, .75
+ownpal = 1
+sprpriority = 4
+ignorehitpause = 1
+supermovetime = 9999
+pausemovetime = 9999
+removetime = -2
+bindtime = 1
+id = 6322
+
+[State 2900, hit]
+type = HitDef
+trigger1 = time = 0
+attr = S, SA
+damage = 50, 6
+animtype = Hard
+guardflag = MA
+priority = 5, Hit
+getpower = 40
+givepower = 20
+pausetime = 10, 11
+sparkno = s6911
+guard.sparkno = s6950
+hitsound = S5, 2
+guardsound = S6, 0
+fall = 1
+fall.recover = 0
+hitflag = MAF
+ground.type = Low
+ground.slidetime = 12
+ground.hittime = 22
+ground.velocity = -3.5, -4
+air.velocity = -3, -3.5
+yaccel = .4
+guard.velocity = -4
+
+[State 2900, clear]
+type = MapSet
+trigger1 = time = 0
+map = "ar_rave"
+value = 0
+
+[State 2900, next part pressed]
+type = MapSet
+trigger1 = time > 3
+trigger1 = command = "x" || command = "y" || command = "z"
+map = "ar_rave"
+value = 1
+ignorehitpause = 1
+
+[State 2900, next part]
+type = ChangeState
+trigger1 = time >= 22 && map(ar_rave)
+value = 2901
+
+[State 2900, end]
+type = ChangeState
+trigger1 = animtime = 0
+value = 2904
+ctrl = 1
+
+; SOS Rave 1: pulling up
+[Statedef 2904]
+type = C
+movetype = I
+physics = C
+ctrl = 0
+velset = 0, 0
+anim = 40101
+sprpriority = 2
+juggle = 1
+
+[State 2904, end]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+; SOS Rave 2: sliding kick
+[Statedef 2901]
+type = C
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 41010
+sprpriority = 2
+juggle = 1
+poweradd = 30
+
+[State 2901, swish]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 1300, 0
+
+[State 2901, slide]
+type = VelSet
+trigger1 = animelem = 2
+x = 8
+
+[State 2901, friction]
+type = VelMul
+trigger1 = time > 14
+x = .86
+
+[State 2901, rush aura]
+type = Explod
+trigger1 = vel x > 0 && numexplod(6400) = 0
+anim = 46400
+postype = p1
+pos = 20, -15
+scale = .33, .33
+ownpal = 1
+sprpriority = 4
+ignorehitpause = 1
+supermovetime = 9999
+pausemovetime = 9999
+removetime = -2
+bindtime = -1
+id = 6400
+
+[State 2901, speed lines]
+type = Explod
+trigger1 = vel x > 0 && numexplod(6322) = 0
+anim = 46322
+postype = p1
+pos = -1, 0
+scale = .75, .75
+ownpal = 1
+sprpriority = 4
+ignorehitpause = 1
+supermovetime = 9999
+pausemovetime = 9999
+removetime = -2
+bindtime = 1
+id = 6322
+
+[State 2901, dust 9]
+type = Explod
+trigger1 = time = 9
+anim = 6600
+postype = p1
+pos = 0, 3
+scale = .5, .5
+ownpal = 1
+sprpriority = 5
+removetime = 12
+bindtime = 1
+
+[State 2901, dust 16]
+type = Explod
+trigger1 = time = 16
+anim = 6600
+postype = p1
+pos = 0, 3
+scale = .5, .5
+ownpal = 1
+sprpriority = 5
+removetime = 12
+bindtime = 1
+
+[State 2901, dust 23]
+type = Explod
+trigger1 = time = 23
+anim = 6600
+postype = p1
+pos = 0, 3
+scale = .5, .5
+ownpal = 1
+sprpriority = 5
+removetime = 12
+bindtime = 1
+
+[State 2901, hit]
+type = HitDef
+trigger1 = time = 0
+attr = C, SA
+damage = 50, 6
+animtype = Hard
+guardflag = L
+priority = 5, Hit
+getpower = 40
+givepower = 20
+pausetime = 10, 11
+sparkno = s6911
+guard.sparkno = s6950
+hitsound = S5, 2
+guardsound = S6, 0
+fall = 1
+fall.recover = 0
+hitflag = MAFD
+ground.type = Trip
+ground.slidetime = 12
+ground.hittime = 24
+ground.velocity = -2, -6.5
+air.velocity = -2, -6
+down.velocity = -2, -6
+yaccel = .4
+
+[State 2901, clear]
+type = MapSet
+trigger1 = time = 0
+map = "ar_rave"
+value = 0
+
+[State 2901, next part pressed]
+type = MapSet
+trigger1 = time > 3
+trigger1 = command = "x" || command = "y" || command = "z"
+map = "ar_rave"
+value = 1
+ignorehitpause = 1
+
+[State 2901, next part]
+type = ChangeState
+trigger1 = time >= 22 && map(ar_rave)
+value = 2902
+
+[State 2901, end]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+; SOS Rave 3: somersault kick
+[Statedef 2902]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 41020
+sprpriority = 2
+juggle = 1
+poweradd = 20
+
+[State 2902, leap]
+type = VelSet
+trigger1 = time = 0
+x = 5
+y = -5.5
+
+[State 2902, gravity]
+type = VelAdd
+trigger1 = time > 0
+y = .4
+
+[State 2902, speed lines]
+type = Explod
+trigger1 = time = 0
+anim = 46322
+postype = p1
+pos = -1, 0
+scale = .75, .75
+ownpal = 1
+sprpriority = 4
+ignorehitpause = 1
+supermovetime = 9999
+pausemovetime = 9999
+bindtime = 1
+removetime = 16
+
+[State 2902, swing]
+type = PlaySnd
+trigger1 = time = 6
+value = 0, 2
+
+[State 2902, hit]
+type = HitDef
+trigger1 = time = 0
+attr = A, SA
+damage = 75, 6
+animtype = Hard
+guardflag = HA
+priority = 5, Hit
+getpower = 40
+givepower = 20
+pausetime = 10, 11
+sparkno = s6911
+guard.sparkno = s6950
+hitsound = S5, 2
+guardsound = S6, 0
+fall = 1
+fall.recover = 0
+hitflag = MAFD
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 20
+ground.velocity = -3, -3
+air.velocity = -3, 6
+down.velocity = -2, -3
+yaccel = .5
+envshake.time = 10
+envshake.ampl = 4
+
+[State 2902, land]
+type = ChangeState
+trigger1 = time > 5 && vel y > 0 && pos y >= -(vel y)
+value = 2903
+
+; SOS Rave: landing
+[Statedef 2903]
+type = C
+movetype = I
+physics = C
+ctrl = 0
+velset = 0, 0
+anim = 41050
+sprpriority = 2
+juggle = 1
+
+[State 2903, floor]
+type = PosSet
+trigger1 = 1
+y = 0
+
+[State 2903, end]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+; Bat reflect: knock it back
+[Statedef 2910]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 41200
+sprpriority = 2
+juggle = 1
+
+[State 2910, follow through]
+type = ChangeAnim
+trigger1 = time = 0
+value = 41200
+elem = 9
+
+[State 2910, safe]
+type = NotHitBy
+trigger1 = time = 0
+value = SCA
+time = 8
+
+[State 2910, crack]
+type = PlaySnd
+trigger1 = time = 0
+value = S1400, 0
+
+[State 2910, flash]
+type = PalFX
+trigger1 = time = 0
+time = 8
+add = 150, 150, 150
+
+[State 2910, impact]
+type = Explod
+trigger1 = time = 0
+anim = 46102
+postype = p1
+pos = 30, -60
+scale = .6, .6
+ownpal = 1
+sprpriority = 4
+ignorehitpause = 1
+supermovetime = 9999
+pausemovetime = 9999
+removetime = -2
+
+[State 2910, return to sender]
+type = Projectile
+trigger1 = time = 2
+projid = 2910
+projanim = 41223
+projremanim = -1
+projhits = 1
+projpriority = 4
+projremovetime = 120
+offset = 40, -60
+postype = p1
+velocity = 11, 0
+attr = S, SP
+damage = 80, 10
+animtype = Hard
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 11
+sparkno = s6911
+guard.sparkno = s6950
+hitsound = S1400, 0
+guardsound = S6, 0
+ground.type = High
+ground.slidetime = 14
+ground.hittime = 20
+ground.velocity = -6, -4
+air.velocity = -5, -4
+fall = 1
+yaccel = .4
+
+[State 2910, end]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+; SOS Swing (A): big swing
+[Statedef 2920]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 41200
+sprpriority = 2
+juggle = 1
+poweradd = 60
+
+[State 2920, voice]
+type = PlaySnd
+trigger1 = time = 1
+value = 210, 2
+channel = 0
+
+[State 2920, reflects]
+type = HitOverride
+trigger1 = time >= 6 && time <= 18
+slot = 1
+time = 1
+attr = SCA, AP
+stateno = 2910
+ignorehitpause = 1
+
+[State 2920, swing art]
+type = Explod
+trigger1 = animelem = 9
+anim = 46322
+postype = p1
+pos = 10, 0
+scale = .75, .75
+ownpal = 1
+sprpriority = 4
+ignorehitpause = 1
+supermovetime = 9999
+pausemovetime = 9999
+bindtime = 1
+removetime = 14
+
+[State 2920, swing]
+type = PlaySnd
+trigger1 = animelem = 9
+value = 0, 2
+
+[State 2920, hit]
+type = HitDef
+trigger1 = time = 0
+attr = S, SA
+damage = 85, 6
+animtype = Hard
+guardflag = MA
+priority = 5, Hit
+getpower = 40
+givepower = 20
+pausetime = 10, 11
+sparkno = s6911
+guard.sparkno = s6950
+hitsound = S5, 2
+guardsound = S6, 0
+fall = 1
+fall.recover = 0
+hitflag = MAF
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 30
+ground.velocity = -3, -2.5
+air.velocity = -9, -3
+yaccel = .35
+
+[State 2920, sparks]
+type = Explod
+trigger1 = movehit = 1
+anim = 46150
+postype = p1
+pos = 30, -60
+velocity = 3, -3
+scale = .5, .5
+ownpal = 1
+removetime = -2
+ignorehitpause = 1
+
+[State 2920, end]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+; SOS Swing (B): the stance
+[Statedef 2922]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 41210
+sprpriority = 2
+juggle = 1
+
+[State 2922, tell]
+type = PalFX
+trigger1 = time = 0
+time = 10
+add = 120, 60, 160
+
+[State 2922, hold the pose]
+type = ChangeAnim
+trigger1 = time = 20
+value = 41210
+elem = 2
+
+[State 2922, strikes]
+type = HitOverride
+trigger1 = time >= 2 && time < 40
+slot = 0
+time = 1
+attr = SCA, NA, SA, HA
+stateno = 2923
+ignorehitpause = 1
+
+[State 2922, projectiles]
+type = HitOverride
+trigger1 = time >= 2 && time < 40
+slot = 1
+time = 1
+attr = SCA, AP
+stateno = 2910
+ignorehitpause = 1
+
+[State 2922, end]
+type = ChangeState
+trigger1 = time >= 40
+value = 2923
+ctrl = 1
+
+; SOS Swing (B): the unblockable swing
+[Statedef 2923]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 41211
+sprpriority = 2
+juggle = 1
+
+[State 2923, safe]
+type = NotHitBy
+trigger1 = time = 0
+value = SCA
+time = 8
+
+[State 2923, face]
+type = Turn
+trigger1 = time = 0 && p2dist x < 0
+
+[State 2923, step in]
+type = PosAdd
+trigger1 = time = 1 && p2bodydist x > 25 && p2bodydist x < 90
+x = p2bodydist x - 25
+
+[State 2923, swing art]
+type = Explod
+trigger1 = animelem = 6
+anim = 46322
+postype = p1
+pos = 10, 0
+scale = .75, .75
+ownpal = 1
+sprpriority = 4
+ignorehitpause = 1
+supermovetime = 9999
+pausemovetime = 9999
+bindtime = 1
+removetime = 14
+
+[State 2923, swing]
+type = PlaySnd
+trigger1 = animelem = 6
+value = S1400, 0
+
+[State 2923, hit]
+type = HitDef
+trigger1 = time = 1
+attr = S, SA
+damage = 115, 6
+animtype = Hard
+guardflag = 
+priority = 5, Hit
+getpower = 40
+givepower = 20
+pausetime = 10, 11
+sparkno = s6911
+guard.sparkno = s6950
+hitsound = S5, 2
+guardsound = S6, 0
+fall = 1
+fall.recover = 0
+hitflag = MAF
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 24
+ground.velocity = -9, -5
+air.velocity = -9, -5
+yaccel = .4
+envshake.time = 14
+envshake.ampl = 4
+
+[State 2923, sparks 0]
+type = Explod
+trigger1 = movehit = 1
+anim = 46150
+postype = p1
+pos = 20, -60
+velocity = 2, -4
+scale = .5, .5
+ownpal = 1
+removetime = -2
+ignorehitpause = 1
+
+[State 2923, sparks 1]
+type = Explod
+trigger1 = movehit = 1
+anim = 46150
+postype = p1
+pos = 20, -60
+velocity = 4, -2
+scale = .5, .5
+ownpal = 1
+removetime = -2
+ignorehitpause = 1
+
+[State 2923, sparks 2]
+type = Explod
+trigger1 = movehit = 1
+anim = 46150
+postype = p1
+pos = 20, -60
+velocity = 3, -3
+scale = .5, .5
+ownpal = 1
+removetime = -2
+ignorehitpause = 1
+
+[State 2923, end]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+; SOS Swing (C): batted ball
+[Statedef 2924]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+anim = 41220
+sprpriority = 2
+juggle = 1
+poweradd = 60
+
+[State 2924, voice]
+type = PlaySnd
+trigger1 = time = 1
+value = 210, 2
+channel = 0
+
+[State 2924, aim straight]
+type = MapSet
+trigger1 = time = 0
+map = "ar_aim"
+value = 0
+
+[State 2924, aim forward]
+type = MapSet
+trigger1 = animelemtime(9) < 0 && command = "holdfwd"
+map = "ar_aim"
+value = 1
+
+[State 2924, aim up]
+type = MapSet
+trigger1 = animelemtime(9) < 0 && command = "holdup"
+map = "ar_aim"
+value = 2
+
+[State 2924, aim down]
+type = MapSet
+trigger1 = animelemtime(9) < 0 && command = "holddown"
+map = "ar_aim"
+value = 3
+
+[State 2924, crack]
+type = PlaySnd
+trigger1 = animelem = 9
+value = S1400, 0
+
+[State 2924, ball]
+type = Projectile
+trigger1 = animelem = 9
+projid = 2924
+projanim = 41223
+projremanim = -1
+projhits = 1
+projpriority = 3
+projremovetime = 100
+offset = 52, -63
+postype = p1
+velocity = ifelse(map(ar_aim) = 1, 15, 11), ifelse(map(ar_aim) = 2, -4, ifelse(map(ar_aim) = 3, 2.5, -.5))
+accel = 0, .06
+attr = S, SP
+damage = 70, 9
+animtype = Hard
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = s6911
+guard.sparkno = s6950
+hitsound = S1400, 0
+guardsound = S6, 0
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 20
+ground.velocity = -5, -3
+air.velocity = -4, -3
+fall = 1
+yaccel = .4
+
+[State 2924, impact]
+type = Explod
+trigger1 = animelem = 9
+anim = 46102
+postype = p1
+pos = 52, -63
+scale = .6, .6
+ownpal = 1
+sprpriority = 4
+ignorehitpause = 1
+supermovetime = 9999
+pausemovetime = 9999
+removetime = -2
+
+[State 2924, end]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+

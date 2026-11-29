@@ -1,0 +1,55 @@
+#===============================================================================
+# Abstract Reordered: training mode position reset that does not restart the round
+#
+# Player 1 presses W (Back/Select on a pad, E on the keyboard), or picks "Reset Position" in the pause
+# menu. Both players go back to neutral with full life; nothing else about the match restarts.
+# Hold back or forward while pressing W to swap sides (player 1 on the right).
+#===============================================================================
+[StateDef -4]
+
+ignoreHitPause if gameMode = "training" && roundState = 2 {
+	if !isHelper {
+		if teamSide = 1 {
+			if map(_ar_rt) > 0 {
+				mapAdd{map: "_ar_rt"; value: -1}
+			}
+			if inputTime(w) = 1 || map(_ar_trainReset) = 1 {
+				map(_ar_trainReset) := 0;
+				map(_ar_rt) := 14;
+				map(_ar_rswap) := cond(inputTime(L) > 0 || inputTime(R) > 0, 1, 0);
+			}
+		}
+		let t = cond(teamSide = 1, map(_ar_rt), (enemyNear, map(_ar_rt)));
+		let swap = cond(teamSide = 1, map(_ar_rswap), (enemyNear, map(_ar_rswap)));
+		if $t > 0 {
+			let side = cond(teamSide = 1, -1, 1) * cond($swap = 1, -1, 1);
+			if $t >= 13 {
+				selfState{value: 0; ctrl: 1}
+				targetDrop{}
+				lifeSet{value: lifeMax}
+				redLifeSet{value: lifeMax}
+				dizzyPointsSet{value: dizzyPointsMax}
+				guardPointsSet{value: guardPointsMax}
+				if map(_ar_meterMode) = 0 {
+					powerSet{value: powerMax}
+				} else {
+					powerSet{value: 1000}
+				}
+			}
+			screenBound{value: 0; movecamera: 1, 0}
+			playerPush{value: 0}
+			notHitBy{value: SCA; time: 1}
+			posSet{x: $side * 70 - cameraPos x; y: 0}
+			velSet{x: 0; y: 0}
+			if $t <= 4 && p2dist x < 0 {
+				turn{}
+			}
+		}
+	} else if (root, teamSide = 1 && (root, map(_ar_rt)) >= 13) ||
+		(root, teamSide = 2 && (enemyNear, map(_ar_rt)) >= 13) {
+		# attacks still on the screen are cleared
+		if moveType = A {
+			destroySelf{}
+		}
+	}
+}

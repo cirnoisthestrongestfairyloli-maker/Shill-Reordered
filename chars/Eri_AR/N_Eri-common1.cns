@@ -1,0 +1,5489 @@
+;---------------------------------------------------------------------------
+
+; Stand
+[Statedef 0]
+type = S
+physics = S
+sprpriority = 0
+
+[state 0, destroyself]
+type = destroyself
+trigger1 = ishelper
+ignorehitpause = 1
+
+[state 0, changeanim]
+type = changeanim
+triggerall = var(20) != 10
+trigger1 = anim != 0 && anim != 5
+trigger2 = anim = 5 && animtime = 0
+value = 0
+
+[State 0, 2]
+type = VelSet
+trigger1 = Time = 0
+y = 0
+
+[State 0, 3] 
+type = VelSet
+trigger1 = abs(vel x) < Const(movement.stand.friction.threshold)
+trigger2 = Time = 4
+x = 0
+
+[State 0, 4] 
+type = ChangeState
+trigger1 = !alive
+value = 5070
+ctrl = 0
+
+;---------------------------------------------------------------------------
+
+; Stand to Crouch
+[Statedef 10]
+type    = C
+physics = C
+anim = 10
+
+[State 10, 1]
+type = VelMul
+trigger1 = Time = 0
+x = .75
+
+[State 10, 2]
+type = VelSet
+trigger1 = abs(vel x) < Const(movement.crouch.friction.threshold)
+x = cond(prevstateno = 100,(Const(velocity.run.fwd.x)*2),0)
+
+[State 10, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+
+;---------------------------------------------------------------------------
+
+; Crouching
+[Statedef 11]
+type    = C
+physics = C
+anim = 11
+sprpriority = 0
+
+[State 11, 1]
+type = ChangeAnim
+trigger1 = Anim = 6 && AnimTime = 0
+value = 11
+
+[State 11, 2]
+type = VelSet
+trigger1 = abs(vel x) < Const(movement.crouch.friction.threshold)
+x = 0
+
+;---------------------------------------------------------------------------
+
+; Crouch to Stand
+[Statedef 12]
+type    = S
+physics = S
+anim = 12
+
+[State 12, 1]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+
+;---------------------------------------------------------------------------
+
+; Walk
+[Statedef 20]
+type    = S
+physics = S
+sprpriority = 0
+
+[State 20, Playsnd]
+type = PlaySnd
+triggerall = anim = 20
+trigger1 = animelem = 5
+value = s2,13
+
+[State 20, Playsnd]
+type = PlaySnd
+triggerall = anim = 21
+trigger1 = animelem = 5
+trigger2 = animelem = 11
+value = s2,13
+
+[State 20, 1]
+type = VelSet
+trigger1 = command = "holdfwd"
+x = const(velocity.walk.fwd.x)*cond((palno = 12),2,1)
+
+[State 20, 1]
+type = VelSet
+trigger1 = command = "holdback"
+x = const(velocity.walk.back.x)*cond((palno = 12),2,1)
+
+[State 20, 3]
+type = ChangeAnim
+triggerall = vel x > 0
+trigger1 = Anim != 20 && Anim != 5
+trigger2 = Anim = 5 && AnimTime = 0
+value = 20
+
+[State 20, 4]
+type = ChangeAnim
+triggerall = vel x < 0
+trigger1 = Anim != 21 && Anim != 5
+trigger2 = Anim = 5 && AnimTime = 0
+value = 21
+
+;---------------------------------------------------------------------------
+
+; Jump Start
+[Statedef 40]
+type    = S
+physics = S
+ctrl = 0
+sprpriority = 1
+facep2 = 1
+
+[State 40, Invuln]
+type = NotHitBy
+trigger1 = 1
+value = ,AT
+ignorehitpause = 1
+
+[State 40, PSND]
+type = playsnd
+trigger1 = animelemtime(3)=0
+value = 2,13
+persistent = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = time = 0
+value = 40
+
+[State 40, 1]
+type = VarSet
+trigger1 = Time = 0
+sysvar(1) = 0
+
+[State 40, 2]
+type = VarSet
+trigger1 = command = "holdfwd"
+sysvar(1) = 1
+
+[State 40, 3]
+type = VarSet
+trigger1 = command = "holdback"
+sysvar(1) = -1
+
+[State 40, 4]
+type = VelSet
+trigger1 = AnimTime = 0
+x = cond(sysvar(1)=0, const(velocity.jump.neu.x), cond(sysvar(1)=1, const(velocity.jump.fwd.x), const(velocity.jump.back.x)))
+y = const(velocity.jump.y)
+
+[State 40, 5]
+type = VelSet
+trigger1 = AnimTime = 0
+trigger1 = prevstateno = 100
+trigger1 = sysvar(1) = 1
+x = const(velocity.runjump.fwd.x)
+
+[State 40, 5]
+type = Explod
+trigger1 = Time = 1
+anim = 6122
+scale = 0.5,0.5
+pos = 0,0
+ownpal = 1
+sprpriority = -1
+
+[State 40, 6]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 50
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Air Jump Start
+[Statedef 45]
+type    = A
+physics = N
+ctrl = 0
+velset = 0,0
+
+[State 45, VarAdd]
+type = VarAdd
+trigger1 = time = 0
+var(6) = 1
+
+[State 45, 3]
+type = VarSet
+trigger1 = Time = 0
+sysvar(1) = 0
+
+[State 45, 4]
+type = VarSet
+triggerall = !AIlevel
+trigger1 = command = "holdfwd"
+sysvar(1) = 1
+
+[State 45, 5]
+type = VarSet
+triggerall = !AIlevel
+trigger1 = command = "holdback"
+sysvar(1) = -1
+
+[state 45, AI Jump Direction]
+type = varset
+trigger1 = AIlevel && !time
+trigger1 = var(25) = 0
+sysvar(1) = 1 - random%5
+
+[state 45, AI Jump Direction]
+type = varset
+triggerall = AIlevel
+trigger1 = p2movetype = A && backedgedist >= 30
+trigger1 = random < 200
+sysvar(1) = -1
+
+[state 45, AI Jump Direction]
+type = varset
+triggerall = AIlevel
+trigger1 = backedgedist < 16 && p2bodydist x < 80
+trigger1 = p2movetype = A && p2statetype != A
+trigger1 = random < 60
+sysvar(1) = 0
+
+[state 45, AI Jump Direction]
+type = varset
+triggerall = AIlevel
+trigger1 = p2bodydist x > 160 && p2movetype = A
+trigger1 = random < 60
+trigger2 = p2bodydist x > 90 && enemynear,time >= 8
+trigger3 = var(25) >= 1
+sysvar(1) = 1
+
+[State 45, 6]
+type = VelSet
+trigger1 = Time = 2
+x = cond(sysvar(1)=0, const(velocity.airjump.neu.x), cond(sysvar(1)=1, const(velocity.airjump.fwd.x), const(velocity.airjump.back.x)))
+y = const(velocity.airjump.y)
+
+[State 45, Double Jump]
+type = ChangeState
+trigger1 = Time = 3
+value = 50
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Jump Up
+[Statedef 50]
+type    = A
+physics = A
+
+[State 50, 1]
+type = VarSet
+trigger1 = Time = 0
+sysvar(1) = 0
+
+[State 50, 2]
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = prevstateno!=53
+value = cond((vel x)=0, 41, cond((vel x)>0, 42, 43))
+
+[State 50, 3]
+type = ChangeAnim
+trigger1 = Vel y > Const720p(-8)
+trigger1 = SelfAnimExist(anim + 3)
+trigger1 = anim >= 41 && anim <= 43
+persistent = 0
+value = Anim + 3
+
+;---------------------------------------------------------------------------
+
+; Jump Down 
+[Statedef 51]
+type    = A
+physics = A
+
+[State 51, 1]
+type = Null
+trigger1 = 1
+
+;---------------------------------------------------------------------------
+
+; Jump Land
+[Statedef 52]
+type    = S
+physics = S
+ctrl = 0
+anim = 47
+ctrl = 1
+
+[State 52, Prevent Jump Infinite]
+type = Explod
+trigger1 = NumExplod(52)<4
+trigger1 = P2StateType != A
+trigger1 = Time = 0
+anim = 1
+ID = 52
+removetime = -1
+removeongethit = 1
+
+[state 52, Turn]
+type = turn
+trigger1 = p2dist x < 0 && time = 0
+
+[State 52, 1]
+type = VelSet
+trigger1 = Time = 0
+y = 0
+
+[State 52, 2]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+
+[State 52, 3]
+type = CtrlSet
+trigger1 = Time = 3
+value = 1
+
+[State 52, 4]
+type = VelSet
+trigger1 = abs(vel x) < Const(movement.stand.friction.threshold)
+x = 0
+
+[State 52, Guard Land]
+type = changestate
+trigger1 = inguarddist
+trigger1 = command="holdback"
+value= 120
+
+[State 52, 5]
+type = Explod
+trigger1 = Time = 1
+anim = 6122
+scale = 0.5,0.5
+pos = 0,0
+ownpal = 1
+sprpriority = -1
+
+[State 52, 5]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Jump Float
+[Statedef 53]
+type    = A
+physics = N
+velset = (vel x),1.0
+
+[State 53, VA]
+type = veladd
+triggerall = vel x = [-2.5,2.5]
+trigger1 = command = "holdfwd"
+trigger2 = command = "holdback"
+x = cond(command="holdfwd",0.25,-0.25)
+
+[State 53, VS]
+type = velset
+trigger1 = vel x < -2.5
+x = -2.5
+
+[State 53, VS]
+type = velset
+trigger1 = vel x > 2.5
+x = 2.5
+
+[State 50, 3]
+type = Changestate
+trigger1 = vel y > 0
+trigger1 = pos y >= -(vel y)
+value = 52
+
+[State 50, CS]
+type = changestate
+trigger1 = vel y > 0
+trigger1 = command!="holdup"
+value = 50
+
+;---------------------------------------------------------------------------
+
+;Super Jump
+[Statedef 54]
+type = A
+movetype = I
+physics = C
+anim = 40 
+velset = 0,0
+ctrl = 0
+
+[State 54, Invuln]
+type = NotHitBy
+trigger1 = 1
+value = ,AT
+ignorehitpause = 1
+
+[State 54, VarAdd]
+type = VarAdd
+trigger1 = time = 0
+var(6) = 1
+
+[State 54, PSND]
+type = playsnd
+trigger1 = animelemtime(3)=0
+value = 2,14
+persistent = 0
+
+[State 54, 1]
+type = VarSet
+trigger1 = Time = 0
+sysvar(1) = 0
+
+[State 54, 2]
+type = VarSet
+triggerall = !AIlevel
+trigger1 = command = "holdfwd"
+sysvar(1) = 1
+
+[State 54, 3]
+type = VarSet
+triggerall = !AIlevel
+trigger1 = command = "holdback"
+sysvar(1) = -1
+
+[state 54, AI Jump Direction]
+type = varset
+trigger1 = AIlevel && !time
+trigger1 = p2dist x = [120,180]
+sysvar(1) = 1 - random%3
+
+[state 54, AI Jump Direction]
+type = varset
+triggerall = AIlevel && numenemy
+trigger1 = p2movetype = A && frontedgedist >= 120
+trigger1 = random < 333
+trigger2 = enemy,prevstateno = 5120 && random < 250
+trigger3 = backedgedist > frontedgedist
+sysvar(1) = -1
+
+[state 54, AI Jump Direction]
+type = varset
+triggerall = AIlevel
+trigger1 = backedgedist < 16 && p2bodydist x < 120
+trigger1 = p2movetype = A && p2statetype != A
+trigger1 = random < 50
+trigger2 = backedgedist = frontedgedist
+sysvar(1) = 0
+
+[state 54, AI Jump Direction]
+type = varset
+triggerall = AIlevel && numenemy
+trigger1 = p2bodydist x > 180 && p2movetype = A
+trigger1 = random < 80
+trigger2 = p2bodydist x > 120
+trigger3 = backedgedist < frontedgedist
+sysvar(1) = 1
+
+[State 54, 4]
+type = VelSet
+trigger1 = animtime = 0
+x = cond(sysvar(1)=0, const(velocity.jump.neu.x), cond(sysvar(1)=1, const(velocity.jump.fwd.x)*0.5, const(velocity.jump.back.x)*0.5))
+y = const(velocity.jump.y)*1.5
+
+[State 54, 5]
+type = ChangeState
+trigger1 = animtime = 0
+value = 50
+ctrl = 1
+
+[State 54, Super Jump FX]
+type = Explod
+trigger1 = AnimElem = 1
+anim = 6130
+id = 6130
+pos = 0,3
+postype = p1
+bindtime = 1
+sprpriority = 5
+ownpal = 1
+removetime = -2
+
+[State 54, AfterImage]
+type = AfterImage
+trigger1 = !Time
+time = 40
+PalBright = 0,0,0
+PalContrast = 128,128,128
+PalAdd = 0,0,0
+PalMul = 1,1,1
+TimeGap = 2
+FrameGap = 1
+Trans = Add1
+length = 4
+
+;---------------------------------------------------------------------------
+
+; Fast Fall
+[Statedef 55]
+type = A
+physics = A
+velset = 0,5
+anim = 41
+ctrl = 1
+
+[state 55, assertspecial]
+type = assertspecial
+trigger1 = 1
+flag = noautoturn
+
+[State 55, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+value = 2,14
+ignorehitpause = 1
+persistent = 0
+
+[State 55, Fast Fall FX]
+type = Explod
+trigger1 = AnimElem = 1
+anim = 6450
+pos = 0,-65
+postype = p1
+bindtime = 12
+sprpriority = 2
+ownpal = 1
+removetime = 16
+removeongethit = 1
+ignorehitpause = 0
+
+[State 55, ChangeState]
+type = changestate
+trigger1 = pos y >= 0
+value = 12
+ctrl = 1
+
+[State 55, AfterImage]
+type = AfterImage
+trigger1 = !Time
+time = 40
+PalBright = 0,0,0
+PalContrast = 128,128,128
+PalAdd = 0,0,0
+PalMul = 1,1,1
+TimeGap = 2
+FrameGap = 1
+Trans = Add1
+length = 4
+
+;---------------------------------------------------------------------------
+
+; Wall Jump
+[Statedef 56]
+type    = A
+physics = N
+anim = 56
+velset = 0,0
+ctrl = 0
+
+[State 56, Invuln]
+type = NotHitBy
+trigger1 = numexplod(56)
+value = SCA
+time = 12
+
+[State 56, Recover FX]
+type = Explod
+triggerall = numexplod(15000)=0
+trigger1 = numexplod(56)
+anim = 15000+1*(teamside!=1)
+ID = 15000
+pos = cond(teamside=1,10,260-10),80
+postype = left
+facing = 1
+vfacing = 1
+bindtime = -1
+removetime = -2
+pausemovetime = 999999999
+supermovetime = 999999999
+sprpriority = 999
+scale = 0.65,0.65
+ontop = 1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 56, Spark]
+type = Explod
+trigger1 = Time = 0
+anim = F72
+facing = cond(((frontedgebodydist <= 10) && (frontedgebodydist > -10)),-1,1)
+pos = cond(((frontedgebodydist <= 10) && (frontedgebodydist > -10)),20,-20),-50
+postype = p1
+sprpriority = 3
+
+[State 56, Ctrl]
+type = ctrlset
+trigger1 = time = 8
+value = 1
+
+[State 56, PSND]
+type = playsnd
+trigger1 = time = 8
+value = 2,14
+persistent = 0
+
+[State 56, 0]
+type = Turn
+trigger1 = (Vel X >= 0) && ((frontedgebodydist <= 10) && (frontedgebodydist > -10))
+persistent = 0
+
+[State 56, 1]
+type = Velset
+trigger1 = animtime = 0
+x = 9
+y = -6
+
+[State 56, 1]
+type = Statetypeset
+trigger1 = time = 9
+physics = A
+
+[State 56, 2]
+type = ChangeAnim
+trigger1 = animtime = 0
+value = 42
+
+[State 56, 3]
+type = ChangeState
+trigger1 = time = 15
+value = 51
+
+;---------------------------------------------------------------------------
+
+; Run Forward
+[Statedef 100]
+type    = S
+physics = S
+anim = 100
+sprpriority = 1
+
+[State 100, CtrlSet]
+type = CtrlSet
+trigger1 = AIlevel> 0
+value = 0
+ignorehitpause = 1
+
+[State 100, CtrlSet]
+type = CtrlSet
+triggerall = AIlevel
+trigger1 = inguarddist
+trigger2 = time > 75
+value = 1
+ignorehitpause = 1
+
+[State 100, PSND]
+type = playsnd
+trigger1 = time = 0
+value = s2,15
+persistent = 0
+
+[State 100, Playsnd]
+type = PlaySnd
+trigger1 = animelem = 2
+trigger2 = animelem = 7
+trigger3 = animelem = 13
+value = s2,13
+
+[State 100, AfterImage]
+type = AfterImage
+trigger1 = !Time
+time = 40
+PalBright = 0,0,0
+PalContrast = 128,128,128
+PalAdd = 0,0,0
+PalMul = 1,1,1
+TimeGap = 2
+FrameGap = 1
+Trans = Add1
+length = 4
+
+[State 100, Speed FX]
+Type = Explod
+triggerall = vel x != 0
+Trigger1 = Gametime%20 = 0
+Trigger2 = Gametime%20 = 4
+Anim = 103
+PosType = P1
+Pos = -40,-48+random%48
+OwnPal = 1
+BindTime = 1
+RemoveOnGetHit = 1
+SprPriority = 5
+removetime = -2
+
+[State 100, Speed FX]
+Type = Explod
+triggerall = vel x != 0
+Trigger1 = Gametime%32 = 0
+Trigger2 = Gametime%32 = 8
+Anim = 103
+PosType = P1
+Pos = -40, -72 + random%36
+OwnPal = 1
+BindTime = 1
+RemoveOnGetHit = 1
+SprPriority = 5
+removetime = -2
+
+[State 100, FX]
+type = Explod
+trigger1 = !numexplod(6322)
+anim = 6322
+id = 6322
+pos = 0,0
+scale = 0.75,0.75
+postype = p1
+bindtime = 1
+sprpriority = 5
+ownpal = 1
+removetime = -2
+ignorehitpause = 1
+
+[State 100, FX]
+type = Explod
+trigger1 = animelem = 2
+trigger2 = fvar(21) >= 3
+anim = 6400
+id = 6400
+pos = 20,-55
+scale = 0.33,0.33
+postype = p1
+bindtime = -1
+sprpriority = 5
+ownpal = 1
+removetime = -2
+removeongethit = 1
+ignorehitpause = 1
+persistent = 20
+
+[State 100, Accelerate]
+type = Varset
+trigger1 = time = 0
+fvar(21) = 1
+ignorehitpause = 1
+
+[State 100, Accelerate]
+type = VarAdd
+trigger1 = fvar(21) <= 3
+fvar(21) = 0.01
+ignorehitpause = 1
+
+[State 100, 1]
+type = VelSet
+trigger1 = 1
+x = (const(velocity.run.fwd.x)*cond((palno = 12),2,1))*(fvar(21))
+
+[State 100, Dash Bonus]
+type = poweradd
+trigger1 = vel x  > 0
+value = ceil(fvar(21)**fvar(21))
+
+[State 100, Max Speed]
+type = PlaySnd
+trigger1 = fvar(21) >= 3
+value = S2,16
+persistent = 0
+
+[State 100, Max Speed]
+type = AfterImage
+trigger1 = fvar(21) >= 3
+time = 30
+trans = add1
+length = 6
+timeGap = 3
+frameGap = 1
+palBright = 0, 0, 0
+palContrast = 128,128,150
+palAdd = 0,0,0
+palMul = 0.9,0.9,0.9
+
+[State 100, Max Speed]
+type = PalFX
+trigger1 = fvar(21) >= 3
+time = 15
+add = 256,256,256
+mul = 256,256,256
+persistent = 0
+
+[State 100, 2]
+type = AssertSpecial
+trigger1 = 1
+flag = NoWalk
+
+[State 100, 3]
+type = AssertSpecial
+trigger1 = 1
+flag = NoAutoTurn
+
+[State 100, 4]
+type = ChangeState
+triggerall = time >= 7
+trigger1 = !AIlevel
+trigger1 = command != "holdfwd"
+trigger2 = time >= 7+random%23
+trigger2 = AIlevel && inguarddist
+trigger3 = AIlevel && p2bodydist x <= 120 && p2statetype != A && !var(25)
+trigger4 = AIlevel && p2statetype = L && p2bodydist X <= 60
+trigger5 = AIlevel && p2statetype != L && p2bodydist X <= 40
+trigger6 = AIlevel && p2movetype = A && p2bodydist X <= 150 && !var(25)
+trigger7 = AIlevel && (var(25) = 5 || var(25) = 8 || (var(25) = [11,12])) && p2dist x <= 75-15*(var(25) = [11,12])
+trigger8 = AIlevel && roundstate > 2
+value = 101
+ctrl = 0
+
+;---------------------------------------------------------------------------
+
+; Run Stop
+[Statedef 101]
+type    = S
+physics = S
+anim = 101
+sprpriority = 1
+ctrl = 0
+
+[State 101, snd]
+type = PlaySnd
+trigger1 = !time
+value = 2,13
+
+[State 101, 1]
+type = AssertSpecial
+trigger1 = 1
+flag = NoWalk
+
+[State 101, 2]
+type = PosSet
+trigger1 = Time = 3
+y = 0
+
+[State 100, 1]
+type = VelMul
+trigger1 = 1
+x = .9
+
+[State 101, 1]
+type = VelSet
+trigger1 = animtime = 0
+x = 0
+
+[State 101, 4]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Hop Backwards
+[Statedef 105]
+type    = S
+physics = S
+ctrl = 0
+anim = 105
+sprpriority = 1
+
+[State 105, Invuln]
+type = NotHitBy
+trigger1 = Time = 0
+value = SCA
+time = 18
+
+[State 105, FX]
+type = Explod
+trigger1 = animelemtime(2)=0
+anim = 6322
+id = 6322
+pos = 0,0
+scale = 0.75,0.75
+postype = p1
+facing = -1
+bindtime = 1
+sprpriority = 5
+ownpal = 1
+removetime = -2
+ignorehitpause = 1
+
+[State 105, AfterImage]
+type = AfterImage
+trigger1 = !Time
+time = 40
+PalBright = 0,0,0
+PalContrast = 128,128,128
+PalAdd = 0,0,0
+PalMul = 1,1,1
+TimeGap = 2
+FrameGap = 1
+Trans = Add1
+length = 4
+
+[State 105, PSND]
+type = playsnd
+trigger1 = animelemtime(3)=0
+value = 2,15
+persistent = 0
+
+[State 105, Voice]
+type = playsnd
+triggerall = random < 640
+trigger1 = animelemtime(2)=0
+value = s10,110
+channel = 1
+persistent = 0
+
+[State 105, 2]
+type = VelSet
+trigger1 = 1
+x = const(velocity.run.back.x)*cond((palno = 12),2,1)
+
+[State 105, 4]
+type = ChangeState
+trigger1 = animtime = 0
+value = 106
+
+;---------------------------------------------------------------------------
+
+; Hop Backwards Landing
+[Statedef 106]
+type    = S
+physics = S
+ctrl = 0
+anim = 106
+
+[State 106, 1]
+type = VelSet
+trigger1 = Time = 0
+y = 0
+
+[State 106, 2]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+
+[State 106, FX]
+type = Explod
+trigger1 = Time = 1
+anim = 6122
+scale = 0.5,0.5
+pos = 0,0
+ownpal = 1
+sprpriority = -1
+
+[State 106, 4]
+type = ChangeState
+trigger1 = Time = 7
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Air Dash Forward
+[Statedef 110]
+type = A
+physics = N
+velset = 0,0
+anim = 110
+ctrl = 0
+
+[State 110, Ctrl]
+type = CtrlSet
+trigger1 = time >= 12
+value = 1
+ignorehitpause = 1
+
+[State 110, VarAdd]
+type = VarAdd
+trigger1 = time = 0
+var(2) = 1
+
+[state 110, assertspecial]
+type = assertspecial
+trigger1 = 1
+flag = noautoturn
+
+[state 110, assertspecial]
+type = assertspecial
+trigger1 = 1
+flag = noairguard
+
+[State 110, Voice]
+type = playsnd
+trigger1 = time = 5
+trigger1 = random <= 666
+value = s11,100
+persistent = 0
+channel = 0
+
+[State 110, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+value = 2,15
+ignorehitpause = 1
+persistent = 0
+
+[State 110, Air Dash FX]
+type = Explod
+trigger1 = vel x
+anim = 6400
+id = 6400
+pos = 20,-55
+scale = 0.33,0.33
+postype = p1
+facing = 1
+bindtime = -1
+sprpriority = 5
+ownpal = 1
+removetime = -2
+removeongethit = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 110, AfterImage]
+type = AfterImage
+trigger1 = !Time
+time = 40
+PalBright = 0,0,0
+PalContrast = 128,128,128
+PalAdd = 0,0,0
+PalMul = 1,1,1
+TimeGap = 2
+FrameGap = 1
+Trans = Add1
+length = 4
+
+[State 110, VelSet]
+type = VelSet
+trigger1 = time = 5
+x = 7.5*cond((palno = 12),2,1)
+
+[State 110, Veladd]
+Type = veladd
+Trigger1 = time > 26
+y = 0.3
+
+[State 110, ChangeState]
+type = ChangeState
+trigger1 = time >= 26
+trigger2 = pos y >= 0 && vel y > 0
+value = 116
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Air Dash Backward
+[Statedef 115]
+type = A
+physics = N
+velset = 0,0
+anim = 43
+ctrl = 0
+
+[State 115, Ctrl]
+type = CtrlSet
+trigger1 = time >= 12
+value = 1
+ignorehitpause = 1
+
+[State 115, VarAdd]
+type = VarAdd
+trigger1 = time = 0
+var(2) = 1
+
+[state 115, assertspecial]
+type = assertspecial
+trigger1 = 1
+flag = noautoturn
+
+[state 115, assertspecial]
+type = assertspecial
+trigger1 = 1
+flag = noairguard
+
+[State 115, Voice]
+type = playsnd
+trigger1 = time = 5
+trigger1 = random <= 666
+value = s11,105
+persistent = 0
+channel = 0
+
+[State 115, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+value = 2,15
+ignorehitpause = 1
+persistent = 0
+
+[State 115, Air Dash FX]
+type = Explod
+trigger1 = vel x
+anim = 6400
+id = 6400
+pos = -20,-55
+scale = 0.33,0.33
+postype = p1
+facing = -1
+bindtime = -1
+sprpriority = 5
+ownpal = 1
+removetime = -2
+removeongethit = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 115, AfterImage]
+type = AfterImage
+trigger1 = !Time
+time = 40
+PalBright = 0,0,0
+PalContrast = 128,128,128
+PalAdd = 0,0,0
+PalMul = 1,1,1
+TimeGap = 2
+FrameGap = 1
+Trans = Add1
+length = 4
+
+[State 115, VelSet]
+type = VelSet
+trigger1 = time = 7
+x = -8*cond((palno = 12),2,1)
+y = -3
+
+[State 115, Veladd]
+Type = veladd
+Trigger1 = time > 12
+y = 0.4
+
+[State 115, ChangeState]
+type = ChangeState
+Trigger1 = time >= 20
+trigger2 = pos y >= 0 && vel y > 0
+value = 116
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Air Dash End
+[Statedef 116]
+type    = A
+physics = A
+
+[State 116 Turn]
+type = Turn
+trigger1 = ceil(P2Dist X) < -20
+
+[State 116, 1]
+type = Null
+trigger1 = 1
+
+;---------------------------------------------------------------------------
+
+; Guard (start)
+[Statedef 120]
+type = U    
+physics = U
+
+[State 120, 1]
+type = ChangeAnim
+trigger1 = Time = 0
+value = 120 + (statetype = C) + (statetype = A)*2
+
+[State 120, 2]
+type = StateTypeSet
+trigger1 = Time = 0 && statetype = S
+physics = S
+
+[State 120, 3]
+type = StateTypeSet
+trigger1 = Time = 0 && statetype = C
+physics = C
+
+[State 120, 4]
+type = StateTypeSet
+trigger1 = Time = 0 && statetype = A
+physics = A
+
+[State 120, Hi to Lo]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = S && command = "holddown"
+trigger2 = AIlevel && statetype = S && (enemynear,movetype = A) && (enemynear,statetype != A)
+statetype = C
+physics = C
+
+[State 120, Lo to Hi]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = C && command != "holddown"
+trigger2 = AIlevel && statetype = C && (enemynear,movetype = A) && (enemynear,statetype != C)
+statetype = S
+physics = S
+
+[State 120, 5]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 130 + (statetype = C) + (statetype = A)*2
+
+[State 120, Stop Guarding]
+type = ChangeState
+trigger1 = !AIlevel && cond(p2dist x<0,(command!="holdfwd"),(command!="holdback"))
+trigger2 = !inguarddist
+trigger3 = AIlevel && numenemy
+trigger3 = enemy,HitDefAttr = SCA,AT
+value = 140
+
+[State 120, AI Fix]
+type = ctrlset
+trigger1 = AIlevel && numenemy
+value = (enemynear, time >= 120 || time >= 360)
+
+;---------------------------------------------------------------------------
+
+; Stand guard (guarding)
+[Statedef 130]
+type    = S
+physics = S
+
+[State 130, 1]
+type = ChangeAnim
+trigger1 = Anim != 130
+value = 130
+
+[State 130, Hi to Lo]
+type = ChangeState
+trigger1 = command = "holddown"
+trigger1 = !AIlevel
+trigger2 = AIlevel && random < (500*(AIlevel**2/64.0))
+trigger2 = (enemynear, movetype = A) && (enemynear, statetype != A)
+value = 131
+
+[State 130, Stop Guarding]
+type = ChangeState
+trigger1 = !AIlevel && cond(p2dist x<0,(command!="holdfwd"),(command!="holdback"))
+trigger2 = !inguarddist
+trigger3 = AIlevel && numenemy
+trigger3 = enemy,HitDefAttr = SCA,AT
+value = 140
+
+[State 130, AI Fix]
+type = ctrlset
+trigger1 = AIlevel && numenemy
+value = (enemynear, time >= 180 || time >= 360)
+
+;---------------------------------------------------------------------------
+
+; Crouch guard (guarding)
+[Statedef 131]
+type    = C
+physics = C
+
+[State 131, 1]
+type = ChangeAnim
+trigger1 = Anim != 131
+value = 131
+
+[State 131, Lo to Hi]
+type = ChangeState
+trigger1 = command != "holddown"
+trigger1 = !AIlevel
+trigger2 = AIlevel && random < (250*(AIlevel**2/64.0))
+trigger2 = (enemynear,movetype = A) && (enemynear,statetype = A)
+value = 130
+
+[State 131, Stop Guarding]
+type = ChangeState
+trigger1 = !AIlevel && cond(p2dist x<0,(command!="holdfwd"),(command!="holdback"))
+trigger2 = !inguarddist
+trigger3 = AIlevel && numenemy
+trigger3 = enemy,HitDefAttr = SCA,AT
+value = 140
+
+[State 131, AI Fix]
+type = ctrlset
+trigger1 = AIlevel && numenemy
+value = (enemynear, time >= 180 || time >= 360)
+
+;---------------------------------------------------------------------------
+
+; Air guard (guarding)
+[Statedef 132]
+type    = A
+physics = N
+
+[State 132, 1]
+type = ChangeAnim
+trigger1 = Anim != 132
+value = 132
+
+[State 132, 2]
+type = VelAdd
+trigger1 = 1
+y = Const(movement.yaccel)
+
+[State 132, 3]
+type = VarSet
+trigger1 = 1
+sysvar(0) = (pos y >= 0) && (vel y > 0)
+
+[State 132, 4]
+type = VelSet
+trigger1 = sysvar(0)
+y = 0
+
+[State 132, 5]
+type = PosSet
+trigger1 = sysvar(0)
+y = 0
+
+[State 132, 6]
+type = ChangeState
+trigger1 = sysvar(0) && inguarddist
+trigger1 = (!AIlevel && cond(p2dist x<0,(command="holdfwd"),(command="holdback")) || AIlevel)
+value = 130
+
+[State 132, 7]
+type = ChangeState
+trigger1 = sysvar(0)
+value = 52
+
+[State 132, Stop Guarding]
+type = ChangeState
+trigger1 = !AIlevel && cond(p2dist x<0,(command!="holdfwd"),(command!="holdback"))
+trigger2 = !inguarddist
+trigger3 = AIlevel && numenemy
+trigger3 = enemy,HitDefAttr = SCA,AT
+value = 140
+
+[State 132, AI Fix]
+type = ctrlset
+trigger1 = AIlevel && numenemy
+value = (enemynear, time >= 180 || time >= 360)
+
+;---------------------------------------------------------------------------
+
+; Guard (end)
+[Statedef 140]
+type = U    
+physics = U 
+ctrl = 1
+
+[State 140, 1]
+type = ChangeAnim
+trigger1 = Time = 0
+value = 140 + (statetype = C) + (statetype = A)*2
+
+[State 140, 2]
+type = StateTypeSet
+trigger1 = Time = 0 && statetype = S
+physics = S
+
+[State 140, 3]
+type = StateTypeSet
+trigger1 = Time = 0 && statetype = C
+physics = C
+
+[State 140, 4]
+type = StateTypeSet
+trigger1 = Time = 0 && statetype = A
+physics = A
+
+[State 140, Hi to Lo]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = S && command = "holddown"
+trigger2 = AIlevel && random < (500*(AIlevel**2/64.0))
+trigger2 = statetype = S && (enemynear,movetype = A) && (enemynear,statetype = A)
+statetype = C
+physics = C
+
+[State 140, Lo to Hi]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = C && command != "holddown"
+trigger2 = AIlevel && random < (250*(AIlevel**2/64.0))
+trigger2 = statetype = C && (enemynear,movetype = A) && (enemynear,statetype != C)
+statetype = S
+physics = S
+
+;---------------------------------------------------------------------------
+
+; Stand guard hit (shaking)
+[Statedef 150]
+type    = S
+movetype= H
+physics = N
+velset = 0,0
+
+[State 150, 1]
+type = ChangeAnim
+trigger1 = 1
+value = 150
+
+[State 150, 2]
+type = ChangeState
+trigger1 = HitShakeOver
+value = 151 + 2 * ((!AIlevel && command = "holddown") || (AIlevel && (enemynear,movetype = A) && (enemynear,statetype = C)))
+
+[State 150, Hi to Lo]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = S && command = "holddown"
+trigger2 = AIlevel && random < (500*(AIlevel ** 2 / 64.0))
+trigger2 = statetype = S && (enemynear,movetype = A) && (enemynear,statetype != A)
+statetype = C
+physics = C
+
+[State 150, Lo to Hi]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = C && command != "holddown"
+trigger2 = AIlevel && random < (250*(AIlevel**2/64.0))
+trigger2 = statetype = C && (enemynear,movetype = A) && (enemynear,statetype != C)
+statetype = S
+physics = S
+
+;---------------------------------------------------------------------------
+
+; Stand guard hit (knocked back)
+[Statedef 151]
+type    = S
+movetype= H
+physics = S
+anim = 150
+
+[State 151, 1]
+type = HitVelSet
+trigger1 = Time = 0
+x = 1
+
+[State 151, 2]
+type = VelSet
+trigger1 = Time = GetHitVar(slidetime)
+trigger2 = HitOver
+x = 0
+
+[State 151, 3]
+type = CtrlSet
+trigger1 = Time = GetHitVar(ctrltime)
+value = 1
+
+[State 151, Hi to Lo]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = S && command = "holddown"
+trigger2 = AIlevel && random < (500 * (AIlevel ** 2 / 64.0))
+trigger2 = statetype = S && (enemynear, movetype = A) && (enemynear, statetype != A)
+statetype = C
+physics = C
+
+[State 151, Lo to Hi]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = C && command != "holddown"
+trigger2 = AIlevel && random < (250*(AIlevel**2/64.0))
+trigger2 = statetype = C && (enemynear,movetype = A) && (enemynear,statetype != C)
+statetype = S
+physics = S
+
+[State 151, 4]
+type = ChangeState
+trigger1 = HitOver
+value = 130
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Crouch guard hit (shaking)
+[Statedef 152]
+type    = C
+movetype= H
+physics = N
+velset = 0,0
+
+[State 152, 1]
+type = ChangeAnim
+trigger1 = 1
+value = 151
+
+[State 152, 3]
+type = ChangeState
+trigger1 = HitShakeOver
+value = 151 + 2 * ((!AIlevel && command = "holddown") || (AIlevel && (enemynear, movetype = A) && (enemynear, statetype = C)))
+
+[State 152, Hi to Lo]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = S && command = "holddown"
+trigger2 = AIlevel && random < (500*(AIlevel**2/64.0))
+trigger2 = statetype = S && (enemynear,movetype = A) && (enemynear,statetype != A)
+statetype = C
+physics = C
+
+[State 152, Lo to Hi]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = C && command != "holddown"
+trigger2 = AIlevel && random < (250*(AIlevel**2/64.0))
+trigger2 = statetype = C && (enemynear,movetype = A) && (enemynear,statetype != C)
+statetype = S
+physics = S
+
+;---------------------------------------------------------------------------
+
+; Crouch guard hit (knocked back)
+[Statedef 153]
+type    = C
+movetype= H
+physics = C
+anim = 151
+
+[State 153, 1]
+type = HitVelSet
+trigger1 = Time = 0
+x = 1
+
+[State 153, 2]
+type = VelSet
+trigger1 = Time = GetHitVar(slidetime)
+trigger2 = HitOver
+x = 0
+
+[State 153, 3]
+type = CtrlSet
+trigger1 = Time = GetHitVar(ctrltime)
+value = 1
+
+[State 153, Hi to Lo]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = S && command = "holddown"
+trigger2 = AIlevel && random < (500*(AIlevel**2/64.0))
+trigger2 = statetype = S && (enemynear,movetype = A) && (enemynear,statetype != A)
+statetype = C
+physics = C
+
+[State 153, Lo to Hi]
+type = StateTypeSet
+trigger1 = !AIlevel && statetype = C && command != "holddown"
+trigger2 = AIlevel && random < (250*(AIlevel**2/64.0))
+trigger2 = statetype = C && (enemynear,movetype = A) && (enemynear,statetype != C)
+statetype = S
+physics = S
+
+[State 153, 4]
+type = ChangeState
+trigger1 = HitOver
+value = 131
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Air guard hit (shaking)
+[Statedef 154]
+type    = A
+movetype= H
+physics = N
+velset = 0,0
+
+[State 154, 1]
+type = ChangeAnim
+trigger1 = 1
+value = 152
+
+[State 154, 2]
+type = ChangeState
+trigger1 = HitShakeOver
+value = 155 
+
+[State 154, 3]
+type = ForceFeedback
+trigger1 = time = 0
+waveform = square
+time = 4
+
+;---------------------------------------------------------------------------
+
+; Air guard hit (knocked away)
+[Statedef 155]
+type    = A
+movetype= H
+physics = N
+anim = 152
+
+[State 155, 1]
+type = HitVelSet
+trigger1 = Time = 0
+x = 1
+y = 1
+
+[State 155, 2]
+type = VelAdd
+trigger1 = 1
+y = Const(movement.yaccel)
+
+[State 155, 3]
+type = CtrlSet
+trigger1 = Time = GetHitVar(ctrltime)
+value = 1
+
+[State 155, 4]
+type = VarSet
+trigger1 = 1
+sysvar(0) = (pos y >= 0) && (vel y > 0)
+
+[State 155, 5]
+type = VelSet
+trigger1 = sysvar(0)
+y = 0
+
+[State 155, 6]
+type = PosSet
+trigger1 = sysvar(0)
+y = 0
+
+[State 155, 6]
+type = ChangeState
+trigger1 = sysvar(0) && inguarddist
+trigger1 = (!AIlevel && cond(p2dist x<0,(command="holdfwd"),(command="holdback")) || AIlevel)
+value = 130
+
+[State 155, 7]
+type = ChangeState
+trigger1 = sysvar(0)
+value = 52
+
+;---------------------------------------------------------------------------
+
+
+; Lose by Time Over
+[Statedef 170]
+type = S
+ctrl = 0
+anim = 170
+velset = 0,0
+
+[State 170, 1]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 170, PSND]
+type = playsnd
+trigger1 = AnimElem = 5
+value = s2,0
+
+[State 170, PSND]
+type = playsnd
+trigger1 = AnimElem = 4
+value = s11,5004
+
+[State 170, Assertspecial]
+Type = AssertSpecial
+Trigger1 = Time <= 180
+Flag = RoundNotOver
+
+;-----------------------------------------------------------
+
+; Draw Game
+[Statedef 175]
+type = S
+ctrl = 0
+anim = 170
+velset = 0,0
+
+[State 175, 1]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 175, PSND]
+type = playsnd
+trigger1 = AnimElem = 4
+value = s0,1
+
+[State 175, PSND]
+type = playsnd
+trigger1 = AnimElem = 4
+value = s11,5004
+
+[State 175, Assertspecial]
+Type = AssertSpecial
+Trigger1 = Time <= 180
+Flag = RoundNotOver
+
+;---------------------------------------------------------------------------
+
+; Win Decider
+[Statedef 180]
+type = S
+movetype = I
+
+[State 180, VictoryQuote]
+type = VictoryQuote
+trigger1 = time = 0
+value = 1+(random%3)
+
+[State 180, 3]
+type = ChangeState
+trigger1 = time > 0
+value = 181+random%3
+
+;---------------------------------------------------------------------------
+
+; Win Pose 1
+[Statedef 181]
+type = S
+physics = S
+ctrl = 0
+velset = 0,0
+anim = 181
+
+[State 181, Flash]
+Type = Helper
+TriggerAll = NumHelper(19001) = 0
+Trigger1 = AnimElemTime(7) = 0 && MatchOver
+Id = 1051
+stateno = 1051
+name = "Flash"
+PosType = P1
+pos = 0,0
+OwnPal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 181, Playsnd]
+type = PlaySnd
+trigger1 = AnimElem = 7 && MatchOver
+value = s3,1
+
+[State 181, Playsnd]
+type = PlaySnd
+triggerall = P2Name != "Kurumi Mirumati" || P2Name != "Kurumi_Mirumati" || P2Name != "kurumi mirumati" || P2Name != "kurumi_mirumati" || P2Name != "mirumati kurumi" || P2Name != "Mirumati Kurumi"
+trigger1 = AnimElem = 6 && MatchOver
+value = s11,180
+channel = 0
+
+[State 181, Playsnd]
+type = PlaySnd
+trigger1 = AnimElem = 7
+value = s0,1
+
+[State 181, You Win]
+Type = Helper
+TriggerAll = !NumHelper(18000)
+TriggerAll = RoundState = 4 && MatchOver
+Trigger1 = Time >= 180 && NumPartner = 0
+StateNo = 18000
+name = "You Win"
+IgnoreHitPause = 1
+SuperMoveTime = 99999
+PauseMoveTime = 99999
+ID = 18000
+persistent = 0
+
+[State 181, You Win]
+type = PlaySnd
+trigger1 = !time && matchover
+value = s180,1
+persistent = 0
+
+[state 181, 1]
+type = assertspecial
+trigger1 = time < 300 && !matchover
+flag = roundnotover
+
+[state 181, 1]
+type = assertspecial
+trigger1 = time < 1000 && (matchover)
+flag = roundnotover
+
+[State NM]
+type = assertspecial
+trigger1 = matchover
+flag = nomusic
+
+;---------------------------------------------------------------------------
+
+; Win Pose 2
+[Statedef 182]
+type = S
+ctrl = 0
+anim = 182
+velset = 0,0
+movetype = I
+physics = S
+sprpriority = 2
+ctrl = 0
+
+[State 182, Flash]
+Type = Helper
+TriggerAll = NumHelper(1051) = 0
+Trigger1 = AnimElemTime(5) = 0
+Id = 1051
+stateno = 1051
+name = "Flash"
+PosType = P1
+pos = 0,0
+OwnPal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 182, Playsnd]
+type = PlaySnd
+trigger1 = AnimElem = 5
+value = s3,1
+
+[State 182, You Win]
+Type = Helper
+TriggerAll = !NumHelper(18000)
+TriggerAll = RoundState = 4 && MatchOver
+Trigger1 = Time >= 180 && NumPartner = 0
+StateNo = 18000
+name = "You Win"
+IgnoreHitPause = 1
+SuperMoveTime = 99999
+PauseMoveTime = 99999
+ID = 18000
+persistent = 0
+
+[State 182, You Win]
+type = PlaySnd
+trigger1 = !time && matchover
+value = s180,1
+persistent = 0
+
+[state 182, 1]
+type = assertspecial
+trigger1 = time < 300 && !matchover
+flag = roundnotover
+
+[state 182, 1]
+type = assertspecial
+trigger1 = time < 1000 && (matchover)
+flag = roundnotover
+
+[State NM]
+type = assertspecial
+trigger1 = matchover
+flag = nomusic
+
+;---------------------------------------------------------------------------
+
+; Win Pose 3
+[Statedef 183]
+type = S
+ctrl = 0
+anim = 183
+velset = 0,0
+movetype = I
+physics = S
+sprpriority = 2
+ctrl = 0
+
+[State 183, Victory Signal]
+type = VarSet
+trigger1 = 1
+var(51) = 1
+
+[State 183, ChangeAnim]
+type = ChangeAnim
+trigger1 = anim = 183 && animtime = 0
+value = 100
+elem = 2
+
+[State 183, ScreenBound]
+type = ScreenBound
+trigger1 = 1 
+value = 0
+movecamera = 0,0
+
+[State 183, Velset]
+type = Velset
+trigger1 = anim = 100
+x = 18
+
+[State 183, Playsnd]
+type = PlaySnd
+trigger1 = anim = 100
+value = s2,16
+ignorehitpause = 1
+persistent = 0
+
+[State 183, AfterImage]
+type = AfterImage
+trigger1 = anim = 100
+time = 120
+PalBright = 0,0,0
+PalContrast = 128,128,128
+PalAdd = 0,0,0
+PalMul = 1,1,1
+TimeGap = 2
+FrameGap = 1
+Trans = Add1
+length = 4
+persistent = 0
+
+[State 183, Playsnd]
+type = PlaySnd
+triggerall = anim = 100 && time <= 300
+trigger1 = animelem = 2
+trigger2 = animelem = 7
+trigger3 = animelem = 13
+value = s2,13
+
+[State 183, FX]
+Type = Explod
+triggerall = anim = 100
+Trigger1 = Gametime%20 = 0
+Trigger2 = Gametime%20 = 4
+Anim = 103
+PosType = P1
+Pos = -40,-48+random%48
+OwnPal = 1
+BindTime = 1
+RemoveOnGetHit = 1
+SprPriority = 5
+removetime = -2
+
+[State 183, FX]
+Type = Explod
+triggerall = anim = 100
+Trigger1 = Gametime%32 = 0
+Trigger2 = Gametime%32 = 8
+Anim = 103
+PosType = P1
+Pos = -40, -72 + random%36
+OwnPal = 1
+BindTime = 1
+RemoveOnGetHit = 1
+SprPriority = 5
+removetime = -2
+
+[State 183, FX]
+type = Explod
+trigger1 = anim = 100
+trigger1 = gametime%12=0
+anim = 6322
+id = 6322
+scale = 0.75,0.75
+pos = -1,0
+postype = p1
+bindtime = 1
+sprpriority = 5
+ownpal = 1
+removetime = 16
+removeongethit = 1
+ignorehitpause = 0
+
+[State 183, You Win]
+Type = Helper
+TriggerAll = !NumHelper(18000)
+TriggerAll = RoundState = 4 && MatchOver
+Trigger1 = Time >= 180 && NumPartner = 0
+StateNo = 18000
+name = "You Win"
+IgnoreHitPause = 1
+SuperMoveTime = 99999
+PauseMoveTime = 99999
+ID = 18000
+persistent = 0
+
+[State 183, You Win]
+type = PlaySnd
+trigger1 = !time && matchover
+value = s180,1
+persistent = 0
+
+[state 183, 1]
+type = assertspecial
+trigger1 = time < 300 && !matchover
+flag = roundnotover
+
+[state 183, 1]
+type = assertspecial
+trigger1 = time < 1000 && (matchover)
+flag = roundnotover
+
+[State NM]
+type = assertspecial
+trigger1 = matchover
+flag = nomusic
+
+;---------------------------------------------------------------------------
+
+; You Win
+[Statedef 18000]
+Type = A
+Physics = N
+Anim = 1
+
+[State 18000, You Win]
+type = PlaySnd
+trigger1 = !time
+value = s180,0
+persistent = 0
+
+[State 18000, You Win]
+type = Explod
+trigger1 = !time
+anim = 21000
+postype = left
+pos = 0,50
+sprpriority = 100
+bindtime = -1
+scale = 0.25,0.25
+ownpal = 1
+supermovetime = 300
+pausemovetime = 300
+removetime = 300
+persistent = 0
+
+[State 18000, You Win]
+type = Explod
+trigger1 = time = 300
+anim = 21001
+postype = left
+pos = 0,50
+sprpriority = 100
+bindtime = -1
+ownpal = 1
+scale = 0.25,0.25
+supermovetime = 10
+pausemovetime = 10
+persistent = 0
+
+[State 18000, You Win]
+type = Explod
+trigger1= !time
+anim = 21002
+postype = left
+pos = 0,50
+sprpriority = 99
+bindtime = -1
+ownpal = 1
+scale = 0.25,0.25
+supermovetime = 300
+pausemovetime = 300
+removetime = 300
+persistent = 0
+
+[State 18000, You Win]
+type = Explod
+trigger1= time = 300
+anim = 21003
+postype = left
+pos = 0,50
+sprpriority = 99
+bindtime = -1
+ownpal = 1
+scale = 0.25,0.25
+supermovetime = 10
+pausemovetime = 10
+persistent = 0
+
+[State 18000, You Win]
+type = Explod
+trigger1= !time
+anim = 21010+teamside
+postype = left
+pos = 0,50
+sprpriority = 100
+bindtime = -1
+ownpal = 1
+scale = 0.25,0.25
+supermovetime = 10
+pausemovetime = 10
+removetime = 300
+persistent = 0
+
+[State 18000, You Win]
+type = Explod
+trigger1= time = 300
+anim = 21012+teamside
+postype = left
+pos = 0,50
+sprpriority = 100
+bindtime = -1
+ownpal = 1
+scale = 0.25,0.25
+supermovetime = 10
+pausemovetime = 10
+persistent = 0
+
+;---------------------------------------------------------------------------
+
+; Intro 1
+[Statedef 190]
+type = S
+ctrl = 0
+anim = 190
+velset = 0,0
+
+[State 190, 2]
+type = PlaySnd
+trigger1 = Time = 4
+value = s11,190
+channel = 0
+
+[State 190, Aura]
+type = helper
+trigger1 = AnimElem = 21
+stateno = 19000
+ID = 19000
+name = "Aura"
+postype = p1
+pos = 0,0
+ownpal = 1
+ignorehitpause = 1
+
+[State 190, EnvShake]
+Type = EnvShake
+trigger1 = AnimElem = 21
+Time = 25
+Freq = 75
+Ampl = -3
+
+[State 190, 2]
+type = PlaySnd
+trigger1 = AnimElem = 21
+value = s1,7
+volumescale = 200
+
+[State 190, 2]
+Type = PlaySnd
+Trigger1 = AnimElem = 21
+Value = s3,1
+
+[State 190, Feather]
+Type = Explod
+Trigger1 = AnimElemTime(20) = 1
+Anim = 7001
+Id = 7001
+PosType = P1
+Pos = -Ceil(75*const(size.xscale)/0.50),-ceil(120*const(size.yscale)/0.50)
+Scale = 0.50*const(size.xscale)/0.50,0.50*const(size.yscale)/0.50
+vel = 0.40,0.36
+accel = 0,0
+SprPriority = 8
+OwnPal = 1
+BindTime = 1
+ignorehitpause = 1
+
+[State 190, Feather]
+Type = Explod
+Trigger1 = AnimElemTime(20) = 1
+Anim = 7003
+Id = 7003
+PosType = P1
+Pos = Ceil(40*const(size.xscale)/0.50),-ceil(45*const(size.yscale)/0.50)
+Scale = 0.50*const(size.xscale)/0.50,0.50*const(size.yscale)/0.50
+vel = 0.33,-0.25
+accel = 0,0
+SprPriority = 8
+OwnPal = 1
+BindTime = 1
+ignorehitpause = 1
+
+[State 190, Feather]
+Type = Explod
+Trigger1 = AnimElemTime(21) = 1
+Anim = 7000
+Id = 7000
+PosType = P1
+Pos = -Ceil(70*const(size.xscale)/0.50),-ceil(50*const(size.yscale)/0.50)
+Scale = 0.50*const(size.xscale)/0.50,0.50*const(size.yscale)/0.50
+vel = 0.35,-0.12
+accel = 0,0
+SprPriority = 8
+OwnPal = 1
+BindTime = 1
+ignorehitpause = 1
+
+[State 190, Feather]
+Type = Explod
+Trigger1 = AnimElemTime(21) = 1
+Anim = 7004
+Id = 7004
+PosType = P1
+Pos = -Ceil(10*const(size.xscale)/0.50),-ceil(150*const(size.yscale)/0.50)
+Scale = 0.50*const(size.xscale)/0.50,0.50*const(size.yscale)/0.50
+vel = -0.42,-0.33
+accel = 0,0
+SprPriority = 8
+OwnPal = 1
+BindTime = 1
+ignorehitpause = 1
+
+[State 190, Flash]
+Type = Helper
+TriggerAll = NumHelper(1051) = 0
+Trigger1 = AnimElemTime(21) = 0
+Id = 1051
+stateno = 1051
+name = "Flash"
+PosType = P1
+pos = 0,0
+OwnPal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 190, 2]
+type = AssertSpecial
+trigger1 = 1
+flag = Intro
+
+[State 190, 4]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 0
+;---------------------------------------------------------------------------
+; Intro 2
+[Statedef 191]
+type = S
+ctrl = 0
+anim = 1
+velset = 0,0
+
+[State 191, 1]
+type = AssertSpecial
+trigger1 = 1
+flag = Intro
+ 
+[State 191, 2]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA
+Time = 1
+
+[State 191, 3]
+Type = Helper
+Trigger1 = Time = 1
+PosType = P1
+Pos = -130,-60
+ID = 19100
+StateNo = 19100
+Name = "Intro"
+ 
+[State 191, 4]
+Type = PlaySnd
+triggerall = numhelper(19100)
+Triggerall = Anim = 1
+Triggerall = Time > 1
+Trigger1 = (Helper(19100),Pos Y) >= 0
+Trigger2 = Time = 45
+Value = s2,0
+persistent = 0 
+
+[State 191, 5]
+Type = ChangeAnim
+TriggerAll = Anim = 1
+TriggerAll = Time > 1
+Trigger1 = (Helper(19100),Pos Y) >= 0
+Trigger2 = Time = 45
+Value = 191
+
+[State 191, 6]
+type = Explod
+trigger1 = anim = 191
+anim = 6131
+pos = 0,0
+postype = p1
+bindtime = -1
+sprpriority = -1
+ownpal = 1
+removetime = -2
+persistent = 0
+
+[State 191, 7]
+Type = PlaySnd
+Trigger1 = Anim = 191
+Trigger1 = Animelem = 1
+Value = s11,5004
+
+[State 191, 8]
+Type = PlaySnd
+Trigger1 = Anim = 191
+Trigger1 = Animelem = 5
+Value = s11,5120
+
+[State 191, 9]
+type = ChangeState
+trigger1 = anim = 191
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 0
+
+
+;---------------------------------------------------------------
+; Aura
+[Statedef 19000]
+type = S
+movetype = I
+physics = N
+sprpriority = 5
+velset = 0,0
+ctrl = 0
+
+[State 19000, Assertspecial]
+type = assertspecial
+trigger1 = 1
+flag = noshadow
+
+[State 19000, Invuln]
+type = nothitby
+trigger1 = 1
+time = -1
+persistent = 1
+value = SCA
+
+[State 19000, ChangeAnim]
+type = ChangeAnim
+trigger1 = !time
+trigger1 = selfanimexist(root,anim)
+elem = root,animelemno(0)
+value = root,anim
+
+[State 19000, ChangeAnim]
+type = ChangeAnim
+trigger1 = time>0
+elem = animelemno(0)
+value = anim
+
+[State 19000, Bindtoroot]
+type = bindtoroot
+trigger1 = 1
+facing = 1
+pos = 0, 0
+time = -1
+ignorehitpause = 1
+persistent = 1
+
+[State 19000, Palfx]
+type = palfx
+trigger1 = 1
+add = 100,100,100
+mul = 256,256,256
+sinadd = 256,256,256,50
+invertall = 0
+color = 256
+time = -1
+ignorehitpause = 1
+persistent = 1
+
+[State 19000, Trans]
+type = trans
+trigger1 = 1
+trans = addalpha
+alpha = 256-(20*time),(20*time)
+ignorehitpause = 1
+persistent = 1
+
+[State 19000, Angledraw]
+type = angledraw
+trigger1 = 1
+value = 0
+scale = 1+(0.013*time),1+(0.013*time)
+ignorehitpause = 1
+persistent = 1
+
+[State 19000, End]
+type = Destroyself
+trigger1 = time >= 15
+
+;---------------------------------------------------------------------------
+
+; Intro Dummy
+[StateDef 19100]
+Type = S
+MoveType = I
+Physics = N
+anim = 42
+VelSet = 0,0
+sprpriority = 1
+ 
+[State 19100, NotHitBy]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA
+Time = -1
+ 
+[State 19100, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+X = 3
+Y = -6
+ 
+[State 19100, Gravity]
+Type = Gravity
+Trigger1 = 1
+ 
+[State 19100, Shake]
+type = envshake
+trigger1 = pos y >= 0
+time = 30
+freq = 50
+phase = 50
+ampl = -1
+
+[State 19100, DestroySelf] 
+Type = DestroySelf
+Trigger1 = Pos Y >= 0
+
+;---------------------------------------------------------------------------
+
+; Intro 3
+[Statedef 192]
+type = S
+ctrl = 0
+anim = 100
+velset = 0,0
+
+[State 192, Intro Signal]
+type = VarSet
+trigger1 = 1
+var(51) = 0
+
+[State 192, Offset]
+type = Offset
+triggerall = teamside = 1
+trigger1 = time = [0,120]
+x = -1200+ceil(time*10)
+persistent = 1
+
+[State 192, Offset]
+type = Offset
+triggerall = teamside = 2
+trigger1 = time = [0,120]
+x = 1200-ceil(time*10)
+persistent = 1
+
+[State 192, ChangeAnim]
+type = ChangeAnim
+trigger1 = time = 117
+value = 192
+
+[State 192, Playsnd]
+type = PlaySnd
+triggerall = anim = 100
+trigger1 = animelem = 2
+trigger2 = animelem = 7
+trigger3 = animelem = 13
+value = s2,13
+
+[State 192, Playsnd]
+type = PlaySnd
+trigger1 = time = 1
+value = s2,15
+ignorehitpause = 1
+
+[State 192, Playsnd]
+type = PlaySnd
+trigger1 = time = 118
+value = s2,105
+ignorehitpause = 1
+
+[State 192, AfterImage]
+type = AfterImage
+trigger1 = anim = 100
+time = 120
+PalBright = 0,0,0
+PalContrast = 128,128,128
+PalAdd = 0,0,0
+PalMul = 1,1,1
+TimeGap = 2
+FrameGap = 1
+Trans = Add1
+length = 4
+persistent = 0
+
+[State 192, FX]
+Type = Explod
+triggerall = anim = 100
+Trigger1 = Gametime%20 = 0
+Trigger2 = Gametime%20 = 4
+Anim = 103
+PosType = P1
+Pos = -40,-48+random%48
+OwnPal = 1
+BindTime = 1
+RemoveOnGetHit = 1
+SprPriority = 5
+removetime = -2
+
+[State 192, FX]
+Type = Explod
+triggerall = anim = 100
+Trigger1 = Gametime%32 = 0
+Trigger2 = Gametime%32 = 8
+Anim = 103
+PosType = P1
+Pos = -40, -72 + random%36
+OwnPal = 1
+BindTime = 1
+RemoveOnGetHit = 1
+SprPriority = 5
+removetime = -2
+
+[State 192, FX]
+Type = Explod
+trigger1 = anim = 192
+anim = 6322
+id = 6322
+scale = 0.75,0.75
+pos = 0,0
+postype = p1
+bindtime = 1
+sprpriority = 5
+ownpal = 1
+removetime = -2
+persistent = 0
+
+[State 192, 2]
+type = AssertSpecial
+trigger1 = 1
+flag = Intro
+
+[State 192, 5]
+type = ChangeState
+trigger1 = anim = 192 && animtime = 0
+value = 0
+
+;---------------------------------------------------------------------------
+
+; Taunt
+[Statedef 195]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+velset = 0,0
+movetype = I
+physics = S
+anim = 195
+sprpriority = 1
+
+[State 195, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 4
+value = S1,6
+persistent = 0
+
+[State 195, 1]
+type = PowerAdd
+trigger1 = animtime = 0
+value = 500
+
+[State 195, 2]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Stand get-hit (shaking)
+[Statedef 5000]
+type    = S
+movetype= H
+physics = N
+velset = 0,0
+
+[State 5000, 1]
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = GetHitVar(animtype) != [3,5]
+value = cond((GetHitVar(groundtype) = 1),5000,5010) + GetHitVar(animtype)
+
+[State 5000, 2]
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = GetHitVar(animtype) = [3,5]
+value = 5030
+
+[State 5000, 3]
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = (GetHitVar(animtype) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(animtype)))
+value = 5047 + GetHitVar(animtype)
+
+[State 5000, 4] ;Freeze anim
+type = ChangeAnim
+trigger1 = Time > 0
+value = anim
+
+[State 5000, 5]
+type = StateTypeSet
+trigger1 = Time = 0
+trigger1 = GetHitVar(yvel) != 0 || GetHitVar(fall)
+trigger2 = Pos Y != 0
+statetype = a
+
+[State 5000, FFB Light]
+type = ForceFeedback
+trigger1 = anim = 5000
+trigger2 = anim = 5010
+persistent = 0
+time = 6
+waveform = square
+
+[State 5000, FFB Medium]
+type = ForceFeedback
+trigger1 = anim = 5001
+trigger2 = anim = 5011
+persistent = 0
+time = 8
+waveform = sinesquare
+ampl = 110,-1,-.3
+
+[State 5000, FFB Hard]
+type = ForceFeedback
+trigger1 = anim = 5012
+trigger2 = anim = 5002
+trigger3 = anim = 5030
+persistent = 0
+time = 15
+waveform = sinesquare
+ampl = 140
+
+[State 5000, 6]
+type = ChangeState
+trigger1 = HitShakeOver
+trigger1 = GetHitVar(yvel) = 0 && !GetHitVar(fall)
+value = 5001
+
+[State 5000, 7]
+type = ChangeState
+trigger1 = HitShakeOver
+value = 5030
+
+;---------------------------------------------------------------------------
+
+; Stand get-hit (knocked back)
+[Statedef 5001]
+type    = S
+movetype= H
+physics = S
+
+[State 5001, 1]
+type = HitVelSet
+trigger1 = Time = 0
+x = 1
+
+[State 5001, 2]
+type = ChangeAnim
+trigger1 = AnimTime = 0
+value = 5005 + GetHitVar(animtype) + (GetHitVar(groundtype)=2)*10
+
+[State 5001, 3]
+type = VelMul
+trigger1 = Time >= GetHitVar(slidetime)
+x = .6
+
+[State 5001, 4]
+type = VelSet
+trigger1 = HitOver
+x = 0
+
+[State 5001, 5]
+type = DefenceMulSet
+trigger1 = HitOver
+value = 1
+
+[State 5001, 6]
+type = ChangeState
+trigger1 = HitOver
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Crouch get-hit (shaking)
+[Statedef 5010]
+type    = C
+movetype= H
+physics = N
+velset = 0,0
+
+[State 5010, 1]
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = GetHitVar(animtype) != [3,5]
+value = 5020 + GetHitVar(animtype)
+
+[State 5010, 2]
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = GetHitVar(animtype) = [3,5]
+value = 5030
+
+[State 5010, 3]
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = (GetHitVar(animtype) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(animtype)))
+value = 5047 + GetHitVar(animtype)
+
+[State 5010, 4]
+type = ChangeAnim
+trigger1 = Time > 0
+value = anim
+
+[State 5010, 5]
+type = StateTypeSet
+triggerall = Time = 0
+trigger1 = GetHitVar(yvel) != 0 || GetHitVar(fall)
+trigger2 = Pos Y != 0
+statetype = a
+
+[State 5010, 6]
+type = ChangeState
+trigger1 = HitShakeOver
+trigger1 = GetHitVar(yvel) = 0 && !GetHitVar(fall)
+value = 5011
+
+[State 5010, 7]
+type = ChangeState
+trigger1 = HitShakeOver
+value = 5030
+
+[State 5010, FFB Light]
+type = ForceFeedback
+trigger1 = anim = 5020
+persistent = 0
+time = 6
+waveform = square
+
+[State 5010, FFB Medium]
+type = ForceFeedback
+trigger1 = anim = 5021
+persistent = 0
+time = 8
+waveform = sinesquare
+ampl = 110,-1,-.3
+
+[State 5010, FFB Hard]
+type = ForceFeedback
+trigger1 = anim = 5022
+persistent = 0
+time = 15
+waveform = sinesquare
+ampl = 140
+
+;---------------------------------------------------------------------------
+
+; Crouch get-hit (knocked back)
+[Statedef 5011]
+type    = C
+movetype= H
+physics = C
+
+[State 5011, 1]
+type = HitVelSet
+trigger1 = Time = 0
+x = 1
+
+[State 5011, 2]
+type = ChangeAnim
+trigger1 = AnimTime = 0
+value = 5025 + GetHitVar(animtype)
+
+[State 5011, 3]
+type = VelMul
+trigger1 = Time >= GetHitVar(slidetime)
+x = .6
+
+[State 5011, 4]
+type = VelSet
+trigger1 = HitOver
+x = 0
+
+[State 5011, 5]
+type = DefenceMulSet
+trigger1 = HitOver
+value = 1
+
+[State 5011, 6]
+type = ChangeState
+trigger1 = HitOver
+value = 11
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Air get-hit (shaking)
+[Statedef 5020]
+type    = A
+movetype= H
+physics = N
+velset = 0,0
+
+[State 5020, 1] 
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = GetHitVar(animtype) != [3,5]
+value = cond((GetHitVar(airtype) = 1),5000,5010) + GetHitVar(animtype)
+
+[State 5020, 2] 
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = GetHitVar(animtype) = [3,5]
+value = 5030
+
+[State 5020, 3] 
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = (GetHitVar(animtype) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(animtype)))
+value = 5047 + GetHitVar(animtype) 
+
+[State 5020, 4]
+type = ChangeAnim
+trigger1 = Time > 0
+value = anim
+
+[State 5020, 5]
+type = ChangeState
+trigger1 = HitShakeOver
+value = 5030
+
+[State 5020, FFB Light]
+type = ForceFeedback
+trigger1 = anim = 5000
+trigger2 = anim = 5010
+persistent = 0
+time = 6
+waveform = square
+
+[State 5020, FFB Medium]
+type = ForceFeedback
+trigger1 = anim = 5001
+trigger2 = anim = 5011
+persistent = 0
+time = 8
+waveform = sinesquare
+ampl = 110,-1,-.3
+
+[State 5020, FFB Hard]
+type = ForceFeedback
+trigger1 = anim = 5012
+trigger2 = anim = 5002
+trigger3 = anim = 5030
+trigger4 = anim = [5051,5059]
+persistent = 0
+time = 15
+waveform = sinesquare
+ampl = 140
+
+;---------------------------------------------------------------------------
+
+; Air get-hit (knocked away)
+[Statedef 5030]
+type    = A
+movetype= H
+physics = N
+ctrl = 0
+
+[State 5030, 1]
+type = ChangeAnim
+trigger1 = Anim != [5000, 5199]
+trigger1 = SelfAnimExist(5030)
+value = 5030
+
+[State 5030, 2]
+type = VelAdd
+trigger1 = 1
+y = GetHitVar(yaccel)
+
+[State 5030, 3]
+type = HitVelSet
+trigger1 = Time = 0
+x = 1
+y = 1
+
+[State 5030, 4]
+type = ChangeState
+triggerall = !HitFall
+trigger1 = HitOver
+trigger2 = Vel Y > 0 
+trigger2 = Pos Y >= Const(movement.air.gethit.groundlevel)
+value = 5040
+
+[State 5030, 5]
+type = ChangeState
+triggerall = HitFall
+trigger1 = HitOver
+trigger2 = Vel Y > 0 
+trigger2 = Pos Y >= Const(movement.air.gethit.groundlevel)
+value = 5050
+
+[State 5030, 6]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 5035
+
+;---------------------------------------------------------------------------
+
+; Air get-hit (transition)
+[Statedef 5035]
+type    = A
+movetype= H
+physics = N
+
+[State 5035, 1]
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = SelfAnimExist(5035)
+trigger1 = Anim != [5051,5059] 
+trigger1 = Anim != 5090 
+value = 5035
+
+[State 5035, 2]
+type = VelAdd
+trigger1 = 1
+y = GetHitVar(yaccel)
+
+[State 5035, 3]
+type = ChangeState
+triggerall = !HitFall
+trigger1 = HitOver  
+trigger2 = AnimTime = 0 
+trigger3 = Vel Y > 0    
+trigger3 = Pos Y >= Const(movement.air.gethit.groundlevel)
+trigger4 = Time = 0     
+trigger4 = Anim != 5035 
+value = 5040 
+
+[State 5035, 4]
+type = ChangeState
+triggerall = HitFall
+trigger1 = HitOver 
+trigger2 = AnimTime = 0 
+trigger3 = Vel Y > 0 
+trigger3 = Pos Y >= Const(movement.air.gethit.groundlevel)
+trigger4 = Time = 0 
+trigger4 = Anim != 5035
+value = 5050 
+
+;---------------------------------------------------------------------------
+
+; Air get-hit (recovering in air, not falling)
+[Statedef 5040]
+type    = A
+movetype= H
+physics = N
+
+[State 5040, 1]
+type = ChangeState
+trigger1 = !Alive
+value = 5050
+ctrl = 0
+
+[State 5040, 2]
+type = ChangeAnim
+trigger1 = AnimTime = 0
+trigger1 = Anim != 5040
+trigger2 = Time = 0
+trigger2 = Anim != 5035
+value = 5040
+
+[State 5040, 3]
+type = CtrlSet
+trigger1 = HitOver
+value = 1
+
+[State 5040, 4]
+type = StateTypeSet
+trigger1 = HitOver
+movetype = I
+
+[State 5040, 5]
+type = VelAdd
+trigger1 = 1
+y = GetHitVar(yaccel)
+
+[State 5040, 6]
+type = ChangeState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 52 
+
+;---------------------------------------------------------------------------
+
+; Air get-hit (falling)
+[Statedef 5050]
+type    = A
+movetype= H
+physics = N
+
+[State 5050, 1] 
+type = ChangeAnim
+trigger1 = AnimTime = 0
+trigger1 = Anim = 5035
+trigger2 = Time = 0     
+trigger2 = Anim != 5035
+trigger2 = (Anim != [5051, 5059]) && (Anim != [5061, 5069])
+trigger2 = Anim != 5090 
+value = 5050
+
+[State 5050, 2]
+type = ChangeAnim
+trigger1 = anim = [5050,5059]
+trigger1 = Vel Y >= cond(anim = 5050, Const720p(4), Const720p(-8))
+trigger1 = SelfAnimExist(anim+10)
+value = anim+10
+persistent = 0
+
+[State 5050, 3]
+type = VelAdd
+trigger1 = 1
+y = GetHitVar(yaccel)
+
+[State 5050, 4]
+type = ChangeState
+triggerall = Vel Y > 0
+triggerall = Pos Y >= Const(movement.air.gethit.groundrecover.ground.threshold)
+triggerall = alive
+;triggerall = CanRecover
+trigger1 = Command = "recovery"
+trigger2 = AIlevel && ((random < 200*(AILevel**2)/64) && p2dist x >= 120 || (random < 50*(AILevel**2)/64) && p2dist x < 120)
+value = 5200
+
+[State 5050, 5]
+type = ChangeState
+triggerall = Vel Y > -1
+triggerall = alive
+triggerall = CanRecover
+trigger1 = Command = "recovery"
+trigger2 = AIlevel && ((random < 200*(AILevel**2)/64) && p2dist x >= 120 || (random < 50*(AILevel**2)/64) && p2dist x < 120)
+value = 5210
+
+[State 5050, 6]
+type = ChangeState
+triggerall = alive
+triggerall = CanRecover && hitover
+trigger1 = ((command = "holdup") && (command = "holdfwd")) && (Vel X <= 0) && ((backedgebodydist <= 10) && (backedgebodydist > -10)) || ((command = "holdup") && (command = "holdback")) && (Vel X >= 0) && ((frontedgebodydist <= 10) && (frontedgebodydist > -10))
+value = 56
+
+[State 5050, 6]
+type = ChangeState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= cond((anim = [5051,5059]) || (anim = [5061,5069]), 0, Const(movement.air.gethit.groundlevel))
+value = 5100
+
+;---------------------------------------------------------------------------
+
+; Tripped get-hit (shaking)
+[Statedef 5070]
+type    = A
+movetype= H
+physics = N
+velset = 0,0
+
+[State 5070, 1]
+type = ChangeAnim
+trigger1 = 1
+value = 5070
+
+[State 5070, 2]
+type = ChangeState
+trigger1 = HitShakeOver
+value = 5071
+
+[State 5070, 3]
+type = ForceFeedback
+trigger1 = time = 0
+time = 12
+waveform = sinesquare
+ampl = 140
+
+;---------------------------------------------------------------------------
+
+; Tripped get-hit (knocked away)
+[Statedef 5071]
+type    = A
+movetype= H
+physics = N
+
+[State 5071, 1]
+type = HitVelSet
+trigger1 = Time = 0
+x = 1
+y = 1
+
+[State 5071, 2]
+type = VelAdd
+trigger1 = 1
+y = GetHitVar(yaccel)
+
+[State 5071, 3]
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= Const(movement.air.gethit.trip.groundlevel)
+type = ChangeState
+value = 5110
+
+;---------------------------------------------------------------------------
+
+; Downed get-hit (shaking)
+[Statedef 5080]
+type    = L
+movetype= H
+physics = N
+velset = 0,0
+
+[State 5080, 1]
+type = VarSet
+trigger1 = time = 0
+sysvar(2) = cond (GetHitVar(yvel) = 0, 5080, 5090)
+
+[State 5080, 2]
+type = VarAdd
+trigger1 = time = 0
+trigger1 = (anim = [5081,5089]) || (anim = [5111,5119])
+trigger1 = SelfAnimExist(sysvar(2) + (anim % 10))
+sysvar(2) = anim % 10
+
+[State 5080, 3]
+type = VarSet
+trigger1 = time = 0
+trigger1 = sysvar(2) = 5090
+trigger1 = !SelfAnimExist(5090)
+sysvar(2) = 5030
+
+[State 5080, 3]
+type = ChangeAnim
+trigger1 = 1
+value = sysvar(2)
+
+[State 5080, 4]
+type = ChangeState
+trigger1 = HitShakeOver
+trigger1 = GetHitVar(yvel) = 0
+value = 5081
+
+[State 5080, 5]
+type = ChangeState
+trigger1 = HitShakeOver
+trigger1 = GetHitVar(yvel) != 0
+value = 5030 
+
+;---------------------------------------------------------------------------
+
+; Downed get-hit (knocked back)
+[Statedef 5081]
+type    = L
+movetype= H
+physics = C
+
+[State 5081, 1]
+type = HitVelSet
+trigger1 = Time = 0
+x = 1
+
+[State 5081, 2]
+type = VelSet
+trigger1 = HitOver
+x = 0
+
+[State 5081, 3]
+type = VarSet
+trigger1 = Time = 0
+sysvar(0) = 1
+
+[State 5081, 4]
+type = ChangeState
+trigger1 = HitOver
+value = 5110
+
+;---------------------------------------------------------------------------
+
+; Downed get-hit (hit ground from fall)
+[Statedef 5100]
+type    = L
+movetype= H
+physics = N
+
+[State 5100, EnvShake]
+type = FallEnvShake
+trigger1 = Time = 0
+
+[State 5100, Var]
+type = VarSet
+trigger1 = Time = 0
+sysvar(1) = floor(vel y)
+
+[State 5100, 2] 
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = (anim != [5051,5059]) && (anim != [5061,5069])
+trigger2 = !SelfAnimExist(5100 + (anim % 10))
+value = 5100
+
+[State 5100, 3]
+type = ChangeAnim
+trigger1 = time = 0
+trigger1 = (anim = [5051,5059]) || (anim = [5061,5069])
+trigger1 = SelfAnimExist(5100 + (anim % 10))
+value = 5100 + (anim % 10)
+
+[State 5100, 4]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+
+[State 5100, 5]
+type = VelSet
+trigger1 = Time = 0
+y = 0
+
+[State 5100, 6]
+type = VelMul
+trigger1 = Time = 0
+x = 0.75
+
+[State 5100, 7]
+type = ChangeState
+trigger1 = Time = 0
+trigger1 = GetHitVar(fall.yvel) = 0
+value = 5110
+
+[State 5100, 9]
+type = HitFallDamage
+trigger1 = Time = 3
+
+[State 5100, 8]
+type = Explod
+trigger1 = Time = 1
+anim = cond (sysvar(1) <= Const720p(56),6131,1)
+pos = 0,0
+ownpal = 1
+sprpriority = cond (sysvar(1) <= Const720p(56),-1,10)
+
+[State 5100, Fall FX]
+type = Helper
+trigger1 = sysvar(1) > Const720p(56)
+name = "Crater"
+postype = p1
+pos = 0,0
+size.xscale = 0.36
+size.yscale = 0.36
+stateno = 9200
+ID = 9200
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 5100, 10]
+type = PlaySnd
+trigger1 = Time = 1
+value = s2,cond (sysvar(1) <= Const720p(56),0,2)
+
+[State 5100, 11]
+type = PosFreeze
+trigger1 = 1
+
+[State 5100, 12]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 5101
+
+;---------------------------------------------------------------------------
+
+; Downed get-hit (bounce off ground)
+[Statedef 5101]
+type    = L
+movetype= H
+physics = N
+
+[State 5101, 1]
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = anim != [5101,5109]
+trigger2 = !SelfAnimExist(5160 + (anim % 10))
+value = 5160
+
+[State 5101, 2]
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = anim = [5101,5109]
+trigger1 = SelfAnimExist(5160 + (anim % 10))
+value = 5160 + (anim % 10)
+
+[State 5101, 3]
+type = HitFallVel
+trigger1 = Time = 0
+
+[State 5101, 4]
+type = PosSet
+trigger1 = Time = 0
+y = Const(movement.down.bounce.offset.y)
+
+[State 5101, 5]
+type = PosAdd
+trigger1 = Time = 0
+x = Const(movement.down.bounce.offset.x)
+
+[State 5101, 6]
+type = VelAdd
+trigger1 = 1
+y = Const(movement.down.bounce.yaccel)
+
+[State 5101, 7]
+trigger1 = time >= 0
+;trigger1 = Vel Y > 0
+;trigger1 = Pos Y >= Const(movement.down.bounce.groundlevel)
+type = ChangeState
+value = 5110
+
+;---------------------------------------------------------------------------
+
+; Downed get-hit (lying down)
+[Statedef 5110]
+type    = L
+movetype= H
+physics = N
+
+[State 5110, EnvShake]
+type = FallEnvShake
+trigger1 = Time = 0
+
+[State 5110, 1]
+type = ChangeAnim
+persistent = 0
+trigger1 = SelfAnimExist(5110 + (anim % 10))
+trigger1 = anim = [5081,5089]
+value = 5110 + (anim % 10)
+
+[State 5110, 2]
+type = ChangeAnim
+triggerall = time = 0
+triggerall = anim != [5110,5119] 
+trigger1 = anim != [5161,5169]
+trigger2 = !SelfAnimExist(5170 + (anim % 10))
+value = 5170
+
+[State 5110, 3]
+type = ChangeAnim
+triggerall = time = 0
+triggerall = anim != [5110,5119]
+trigger1 = anim = [5161,5169]
+trigger1 = SelfAnimExist(5170 + (anim % 10))
+value = 5170 + (anim % 10)
+
+[State 5110, 4]
+type = HitFallDamage
+trigger1 = Time = 0
+
+[State 5110, 5]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+
+[State 5110, Var]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = GetHitVar(fall.yvel) != 0
+sysvar(1) = floor(vel y)
+
+[State 5110, 8]
+type = VelSet
+trigger1 = Time = 0
+y = 0
+
+[State 5110, 9]
+type = ChangeAnim
+persistent = 0
+triggerall = anim = [5171,5179]
+triggerall = SelfAnimExist(5110 + (anim % 10))
+trigger1 = AnimTime = 0
+trigger2 = SysVar(0)
+value = 5110 + (anim % 10)
+
+[State 5110, 10] ;For normal
+type = ChangeAnim
+persistent = 0
+triggerall = Anim != [5111,5119]
+trigger1 = AnimTime = 0
+trigger2 = SysVar(0) 
+value = 5110
+
+[State 5110, 11] ;If just died
+type = ChangeState
+triggerall = !alive
+trigger1 = AnimTime = 0
+trigger2 = SysVar(0)
+trigger3 = Anim = [5110,5119]
+value = 5150
+
+[State 5110, 12]
+type = VarSet
+trigger1 = SysVar(0)
+trigger1 = Time = 0
+sysvar(0) = 0
+
+[State 5110, 13]
+type = VelMul
+trigger1 = 1
+x = 0.85
+
+[State 5110, 14]
+type = VelSet
+trigger1 = abs(Vel x) < Const(movement.down.friction.threshold)
+persistent = 0
+x = 0
+
+[State 5110, ChangeState]
+type = ChangeState
+trigger1 = time >= 10 && alive
+value = 5120
+
+;---------------------------------------------------------------------------
+
+; Downed get-hit (getting up)
+[Statedef 5120]
+type    = L
+movetype= I
+physics = N
+
+[State 5120, 1a]
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = anim != [5111,5119]
+trigger2 = !SelfAnimExist(5120 + (anim % 10))
+value = 5120
+
+[State 5120, 1b]
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = anim = [5111,5119]
+trigger1 = SelfAnimExist(5120 + (anim % 10))
+value = 5120 + (anim % 10)
+
+[State 5120, 2]
+type = VelSet
+trigger1 = Time = 0
+x = 0
+
+[State 5120, 3]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 5120, 4]
+type = HitFallSet
+trigger1 = AnimTime = 0
+value = 1
+
+[State 5120, 5]
+type = NotHitBy
+trigger1 = AnimTime = -1
+value = , NT,ST,HT
+time = 14
+
+[State 5120, 6]
+type = NotHitBy
+trigger1 = AnimTime = -1
+value2 = SCA
+time = 5
+
+[State 5120, 7]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Downed get-hit (lying defeated)
+[Statedef 5150]
+type    = L
+movetype = H
+physics = N
+sprpriority = -3
+ctrl = 0
+
+[State 5150, VelMul] 
+type = VelMul
+trigger1 = 1
+x = 0.85
+
+[State 5150, VelSet] 
+type = VelSet
+trigger1 = abs(Vel x) < Const(movement.down.friction.threshold)
+persistent = 0
+x = 0
+
+[State 5150, Posset]
+type = posset
+trigger1 = pos y >= 0
+y = 0
+
+[State 5150, Invincible]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 5150, Special KO]
+type = ScreenBound
+trigger1 = prevstateno = 5156
+value = 0
+movecamera = 0,0
+
+[State 5150, Lose Pre-Final]
+type = changestate
+triggerall = authorname = "Nep Heart" && name = "Eri Hasumi"
+triggerall = time >= 90
+triggerall = Roundstate > 3 && numpartner <= 0
+triggerall = (Prevstateno != [5156,5158])
+triggerall = prevstateno != [5151,5155]
+trigger1 = (prevstateno != 5156)
+value = 5155
+
+;---------------------------------------------------------------------------
+
+; Lose
+[Statedef 5155]
+type = L
+velset = 0,0
+
+[State 5155, assertspecial]
+type = AssertSpecial
+trigger1 = Time < 360
+flag = roundnotover
+
+[state 5155, nothitby]
+type = nothitby
+trigger1 = 1
+value = sca
+time = 1
+
+[State 5151, changeanim]
+type = changeanim
+trigger1 = Time = 0
+value = 5155
+
+[State 5155, statetypeset]
+type = statetypeset
+trigger1 = anim = 5155
+StateType = L
+
+;---------------------------------------------------------------------------
+
+; Special KO
+[statedef 5156]
+type = U
+movetype = H
+physics = N
+sprpriority = -3
+velset = -24
+
+[State 5156, Playerpush]
+type = playerpush
+Trigger1 = 1
+value = 0
+IgnoreHitPause = 1
+
+[State 5156, Screenbound]
+type = screenbound
+Trigger1 = 1
+value = 0
+movecamera = 0,0
+IgnoreHitPause = 1
+
+[State 5156, changeanim]
+type = changeanim 
+trigger1 = !time
+value = 5030
+
+[state 5156, nothitby]
+type = nothitby
+trigger1 = 1
+value = sca
+time = -1
+
+[State 5156, EnvShake]
+type = EnvShake
+trigger1 = time = 90
+Time  = 75
+Ampl  = 5
+Freq  = 90
+
+[State 5156, End]
+type = ChangeState
+trigger1 = Time >= 90-89*ishelper
+value = 5150-100*ishelper
+
+;---------------------------------------------------------------------------
+
+; Special KO 2
+[statedef 5157]
+type = A
+movetype = H
+physics = N
+sprpriority = 0
+
+[State 5157, Velset]
+Type = VelSet
+trigger1 = 1
+y = -45
+persistent = 0
+
+[State 5157, Changestate]
+type = ChangeState
+trigger1 = Time > 100
+value = 5158
+
+;---------------------------------------------------------------------------
+
+; Special KO 2
+[statedef 5158]
+type = A
+movetype = H
+physics = N
+sprpriority = 0
+velset = 0,0
+
+[State 5158, Special KO]
+type = ScreenBound
+trigger1 = 1
+value = 1
+movecamera = 0,1
+
+[State 5158, Changeanim]
+Type = ChangeAnim2
+Trigger1 = time < 100
+Value = 3150
+
+[State 5158, Changeanim]
+Type = ChangeAnim2
+Trigger1 = time = 100
+Value = 1
+
+[State 5158, Velset]
+Type = VelSet
+trigger1 = Time = 0
+x = cond((FrontEdgeDist>BackEdgeDist),0.75,-0.75)
+y = cond(random<500,0.75,cond(random<750,0.9,1.2))
+
+[State 5158, Posadd]
+Type = PosAdd
+trigger1 = Time = 1
+x = cond(Vel x >0,-30,30)
+
+[State 5158, Velset]
+Type = Velset
+trigger1 = Time >= 100
+x = 0
+y = 0
+
+[State 5158. Assertspecial]
+Type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+ignorehitpause = 1
+
+[State 5158, Assertspecial]
+Type = AssertSpecial
+trigger1 = Time<4 || Time>=100
+flag = invisible
+ignorehitpause = 1
+
+[State 5158, Posset]
+type = PosSet
+trigger1 = Time = 0
+x = 0
+y = floor(pos Y-screenpos Y)-25
+
+[State 5158, Posset]
+type = PosSet
+trigger1 = Time >= 160
+x = 0
+y = 1000
+
+[State 5158, Angledraw]
+Type = AngleDraw
+trigger1 = 1
+scale = cond(Time<100,1-Time*0.01,0),cond(Time<100,1-Time*0.01,0)
+value = cond(Time<=0,0,0+Time*6)
+
+[State 5158]
+type = ChangeState
+trigger1 = Time > 160
+value = 5150
+
+[State 5158, ChangeAnim2]
+type = ChangeAnim2
+trigger1 = Time = 110
+value = 1
+ignorehitpause = 1
+
+[State 5158, Playerpush]
+type = playerpush
+Trigger1 = 1
+value = 0
+IgnoreHitPause = 1
+
+[state 5158, nothitby]
+type = nothitby
+trigger1 = 1
+value = sca
+time = -1
+
+[State 5158, Lifeset]
+type = LifeSet
+trigger1 = Alive
+value = 0
+ignorehitpause = 1
+
+;---------------------------------------------------------------------------
+
+; Hit Fall Recovery (still falling)
+[Statedef 5200]
+type    = A
+movetype= H
+physics = N
+
+[State 5200, 1]
+type = ChangeAnim
+trigger1 = Anim = 5035
+trigger1 = AnimTime = 0
+value = 5050
+
+[State 5200, 2]
+type = VelAdd
+trigger1 = 1
+y = GetHitVar(yaccel)
+
+[State 5200, 3]
+type = SelfState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= Const(movement.air.gethit.groundrecover.groundlevel)
+value = 5201
+
+;---------------------------------------------------------------------------
+
+; Hit Fall Recovery (on the ground)
+[Statedef 5201]
+type    = A
+movetype= H
+physics = A
+anim = 5200
+
+[State 5201, Invuln]
+type = nothitby
+trigger1 = 1
+value = SCA
+
+[State 5201, Recover FX]
+type = Explod
+trigger1 = numexplod(15000)=0
+anim = 15000+1*(teamside!=1)
+ID = 15000
+pos = cond(teamside=1,10,260-10),80
+postype = left
+facing = 1
+vfacing = 1
+bindtime = -1
+removetime = -2
+pausemovetime = 999999999
+supermovetime = 999999999
+sprpriority = 999
+scale = 0.65,0.65
+ontop = 1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 5201, 1]
+type = Turn
+trigger1 = Time = 0
+trigger1 = p2dist X < Const720p(-20)
+
+[State 5201, 2]
+type = VelSet
+trigger1 = Time = 0
+x = Const(velocity.air.gethit.groundrecover.x)
+y = Const(velocity.air.gethit.groundrecover.y)
+
+[State 5201, PSND]
+type = playsnd
+trigger1 = time = 0
+value = 2,9
+
+[State 5201, 3]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+
+[State 5201 3]
+type = VelSet
+trigger1 = Time = 0
+trigger1 = Command != "holdfwd"
+trigger1 = Command != "holdback"
+x = -.25
+y = -3.8
+
+[State 5201, 3]
+type = VelSet
+trigger1 = Time = [0,1]
+trigger1 = Command = "holdfwd"
+x = 5.5
+y = -6
+persistent = 0
+
+[State 5201, 3]
+type = VelSet
+trigger1 = Time = [0,1]
+trigger1 = Command = "holdback"
+x = -5.5
+y = -6
+persistent = 0
+
+[State 5201, 3]
+type = VelAdd
+triggerAll = Time >= 17
+trigger1 = Vel X = [3.1,7.5]
+x = -0.75
+
+[State 5201, 3]
+type = VelAdd
+triggerAll = Time >= 17
+trigger1 = Vel X = [-6.0,-2.5]
+x = 0.75
+
+[State 5201, 7]
+type = VelAdd
+trigger1 = Time >= 1
+y = 0.42
+
+[State 5201, 8]
+Type = PlayerPush
+Trigger1 = 1
+Value = 0
+
+[State 5201, 4]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 5201, 5]
+type = PalFX
+trigger1 = Time = 0
+time = 3
+add = 128,128,128
+
+[State 5201, 6]
+type = Explod
+trigger1 = Time = 0
+anim = 6122
+scale = 0.5,0.5
+pos = 0, -floor(vel y)
+sprpriority = -10
+
+[State 5201, End]
+type = changestate
+trigger1 = Time >= 2
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Hit Fall Recovery
+[Statedef 5210]
+type    = A
+movetype= I
+physics = N
+anim = 5210
+ctrl = 0
+
+[State 5210, 1]
+type = PlaySnd
+trigger1 = time = 0
+value = 2,9
+
+[State 5210, Recover FX]
+type = Explod
+trigger1 = numexplod(15000)=0
+anim = 15000+1*(teamside!=1)
+ID = 15000
+pos = cond(teamside=1,10,260-10),80
+postype = left
+facing = 1
+vfacing = 1
+bindtime = -1
+removetime = -2
+pausemovetime = 999999999
+supermovetime = 999999999
+sprpriority = 999
+scale = 0.65,0.65
+ontop = 1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 5210, Recover FX]
+type = Explod
+trigger1 = numexplod(4600)=0
+anim = 4600
+ID = 15000
+pos = 0,const(size.mid.pos.y)
+postype = p1
+bindtime = 1
+removetime = -2
+sprpriority = 999
+scale = 1,1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 5210, 1]
+type = PalFX
+trigger1 = Time = 0
+time = 4
+add = 128,128,128 
+
+[State 5210, 1]
+type = PosFreeze
+trigger1 = Time = 0
+value = 4
+
+[State 5210, 2] 
+type = Turn
+trigger1 = Time = 0
+trigger1 = p2dist X < -20
+
+[State 5210, 1.0 behavior 1]
+type = VelMul
+trigger1 = Time = 4
+x = Const(velocity.air.gethit.airrecover.mul.x)
+y = Const(velocity.air.gethit.airrecover.mul.y)
+
+[State 5210, 1.0 behavior 2]
+type = VelAdd
+trigger1 = Time = 4
+x = Const(velocity.air.gethit.airrecover.add.x)
+y = Const(velocity.air.gethit.airrecover.add.y)
+
+[State 5210, 2] 
+type = VelAdd
+trigger1 = Time = 4
+trigger1 = Command = "holdup"
+y = -3
+
+[State 5210, 2] 
+type = VelAdd
+trigger1 = Time = 4
+trigger1 = Command = "holddown"
+y = 6
+
+[State 5210, 2] 
+type = VelMul
+trigger1 = Time = 4
+trigger1 = Command = "holdfwd"
+x = 1
+
+[State 5210, 2]
+type = VelAdd
+trigger1 = Time = 4
+trigger1 = Command = "holdback"
+x = -3
+
+[State 5210, 3]
+type = NotHitBy
+trigger1 = Time = 0
+value = SCA
+time = 18
+
+[State 5210, 4]
+type = CtrlSet
+trigger1 = Time = 7
+value = 1
+
+[State 5210, 5]
+type = VelAdd
+trigger1 = Time >= 4
+y = .35
+
+[State 5210, 5] 
+type = ChangeState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 52 
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; CUSTOM TRIP (shaking) (Modified)
+[Statedef 5450]
+type    = A
+movetype= H
+physics = N
+velset = 0,0
+anim = 5030
+
+[State 5500, Post Juggle]
+type = HitBy
+triggerall = numenemy
+trigger1 = enemy,var(10) > 240
+time = 120
+value = SCA,HA,HP,HT
+ignorehitpause = 1
+     
+[State 5500, 2]
+type = ChangeState
+trigger1 = HitShakeOver
+value = 5451
+     
+;---------------------------------------------------------------------------
+
+; CUSTOM TRIP2 (fall through air) (Modded)
+[Statedef 5451]
+type    = A
+movetype= H
+physics = N
+anim = 5050     
+
+[State 5501, 1]
+type = Velset
+trigger1 = Time = 0
+x = gethitvar(xvel)*facing
+y = gethitvar(yvel)
+     
+[State 5501, 2] ;Acceleration
+type = VelAdd
+trigger1 = 1
+y = 0.4
+     
+[State 5501, 3] ;Hit ground
+type = ChangeState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 5574
+
+;--------------------------------------------------
+
+; Electrocuted Custom Gethit
+[Statedef 5550]
+type    = U
+movetype= H
+velset = 0,0
+
+[State 5550, Anim]
+type = changeanim
+trigger1 = !time
+trigger1 = anim != 7696 && selfanimexist(7696)
+value = 7696
+
+[State 5550, Anim]
+type = changeanim
+trigger1 = !time
+trigger1 = anim != 9010 && !selfanimexist(7696) && selfanimexist(9010)
+value = 9010
+
+[State 5550, Anim]
+type = changeanim
+trigger1 = !time
+trigger1 = !selfanimexist(7696) && !selfanimexist(9010)
+value = cond(statetype != A, 5002, 5030)
+
+[State 5550, End]
+type = ChangeState
+triggerall = hitfall
+trigger1 = HitShakeOver
+value = 5570
+
+[State 5550, End]
+type = SelfState
+triggerall = !hitfall
+trigger1 = HitShakeOver
+value = 5001
+
+;---------------------------------------------------------------------------
+
+; Burnt Custom Gethit
+[Statedef 5551]
+type    = U
+movetype= H
+velset = 0,0
+
+[State 5551, Changeanim]
+type = ChangeAnim
+trigger1 = !time
+trigger1 = selfanimexist(7697)
+value = 7697
+
+[State 5551, Changeanim]
+type = ChangeAnim
+trigger1 = !time
+trigger1 = !selfanimexist(7697) 
+value = cond(statetype != A, 5002,5030)
+
+[State 5551, End]
+type = ChangeState
+triggerall = hitfall
+trigger1 = HitShakeOver
+value = 5570
+
+[State 5551, End]
+type = SelfState
+triggerall = !hitfall
+trigger1 = HitShakeOver
+value = 5001
+
+;----------------------------------------------------------------------
+; Air get-hit (shaking)
+[Statedef 5570]
+type    = A
+movetype= H
+physics = N
+velset = 0,0
+
+[State 5570, Post Juggle]
+type = HitBy
+triggerall = numenemy
+trigger1 = enemy,var(10) > 240
+time = 600
+value = SCA,HA,HP,HT
+ignorehitpause = 1
+
+[State 5570, 1] ;Anim for HIT_LIGHT to HIT_HARD
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = GetHitVar(animtype) != [3,5]
+value = cond((GetHitVar(airtype) = 1),5000,5010) + GetHitVar(animtype)
+
+[State 5570, 2] ;Anim for HIT_BACK
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = GetHitVar(animtype) = [3,5]
+value = 5030
+
+[State 5570, 3] ;Anim for HIT_UP/HIT_DIAGUP (only if it exists)
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = (GetHitVar(animtype) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(animtype)))
+value = 5047 + GetHitVar(animtype) ;5051 - 4 + type
+
+[State 5570, 4] ;Freeze anim
+type = ChangeAnim
+trigger1 = Time > 0
+value = anim
+
+[State 5570, 5]
+type = ChangeState
+trigger1 = HitShakeOver
+value = 5571
+
+;---------------------------------------------------------------------------
+; Air get-hit (knocked away)
+[Statedef 5571]
+type    = A
+movetype= H
+physics = N
+ctrl = 0
+
+[State 5571, 1]
+type = ChangeAnim
+trigger1 = Anim != [5000, 5199]
+trigger1 = SelfAnimExist(5030)
+value = 5030
+
+[State 5571, 2]
+type = VelAdd
+trigger1 = 1
+y = 0.48
+
+[State 5571, 3]
+type = VelSet
+trigger1 = Time = 0
+x = gethitvar(xvel)*facing
+y = gethitvar(yvel)
+
+[State 5571, 5]
+type = ChangeState
+trigger1 = HitOver
+trigger2 = Vel Y > 0    ;Hit ground
+trigger2 = Pos Y >= Const(movement.air.gethit.groundlevel)
+value = 5573 ;HITA_FALL
+
+[State 5571, 6]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 5572 ;Air get-hit (transition)
+
+;---------------------------------------------------------------------------
+; Air get-hit (transition)
+[Statedef 5572]
+type    = A
+movetype= H
+physics = N
+
+[State 5572, 1]
+type = ChangeAnim
+trigger1 = Time = 0
+trigger1 = SelfAnimExist(5035)
+trigger1 = Anim != [5051,5059] ;Not if in hit up anim
+trigger1 = Anim != 5090 ;Not if hit off ground anim
+value = 5035
+
+[State 5572, 2]
+type = VelAdd
+trigger1 = 1
+y = 0.48
+
+[State 5572, 4]
+type = ChangeState
+trigger1 = AnimTime = 0 ;Anim is over
+trigger2 = Vel Y > 0    ;Hit ground
+trigger2 = Pos Y >= Const(movement.air.gethit.groundlevel)
+trigger3 = Time = 0     ;No transition anim
+trigger3 = Anim != 5035 ;.
+value = 5573 ;Air get-hit (falling)
+
+;---------------------------------------------------------------------------
+; Air get-hit (falling)
+[Statedef 5573]
+type    = A
+movetype= H
+physics = N
+
+[State 5573, 1] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = AnimTime = 0
+trigger1 = Anim = 5035
+trigger2 = Time = 0     ;If no transition anim
+trigger2 = Anim != 5035
+trigger2 = (Anim != [5051, 5059]) && (Anim != [5061, 5069])
+trigger2 = Anim != 5090 ;Not if hit off ground anim
+value = 5050
+
+[State 5573, 2] ;Coming down anim
+type = ChangeAnim
+trigger1 = anim = [5050,5059]
+trigger1 = Vel Y >= cond(anim = 5050, Const720p(4), Const720p(-8))
+trigger1 = SelfAnimExist(anim+10)
+value = anim+10
+persistent = 0
+
+[State 5573, 3] ;Gravity
+type = VelAdd
+trigger1 = 1
+y = 0.48
+
+[State 5573, 4] ;Recover near ground
+type = SelfState
+triggerall = Vel Y > 0
+triggerall = Pos Y >= Const(movement.air.gethit.groundrecover.ground.threshold)
+triggerall = alive
+triggerall = CanRecover
+trigger1 = Command = "recovery"
+value = 5200 ;Air get-hit (fall recovery on ground)
+
+[State 5573, 5]; Recover in mid air
+type = SelfState
+triggerall = Vel Y > Const(movement.air.gethit.airrecover.threshold)
+triggerall = alive
+triggerall = CanRecover
+trigger1 = Command = "recovery"
+value = 5210 ;Air get-hit (fall recovery in air)
+
+[State 5573, 6]
+type = ChangeState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= cond((anim = [5051,5059]) || (anim = [5061,5069]), 0, Const(movement.air.gethit.groundlevel))
+value = 5574 ;Downed get-hit (hit ground from fall)
+
+;---------------------------------------------------------------------------
+; Downed get-hit (hit ground from fall)
+[Statedef 5574]
+type    = L
+movetype= H
+physics = N
+
+[State 5574, EnvShake]
+type = FallEnvShake
+trigger1 = Time = 0
+
+[State 5574, Var] ;Save fall velocity
+type = VarSet
+trigger1 = Time = 0
+sysvar(1) = floor(vel y)
+
+[State 5574, 2] ;Hit ground anim (normal)
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = (anim != [5051,5059]) && (anim != [5061,5069])
+trigger2 = !SelfAnimExist(5100 + (anim % 10))
+value = 5100
+
+[State 5574, 3] ;Hit ground anim (for hit up)
+type = ChangeAnim
+trigger1 = time = 0
+trigger1 = (anim = [5051,5059]) || (anim = [5061,5069])
+trigger1 = SelfAnimExist(5100 + (anim % 10))
+value = 5100 + (anim % 10)
+
+[State 5574, 4]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+
+[State 5574, 5]
+type = VelSet
+trigger1 = Time = 0
+y = 0
+
+[State 5574, 6] ;Reduce speed
+type = VelMul
+trigger1 = Time = 0
+x = 0.75
+
+[State 5574, 9]
+type = HitFallDamage
+trigger1 = Time = 3
+
+[State 5574, EnvShake]
+type = EnvShake
+triggerall = cond (sysvar(1) <= Const720p(56),0,1)
+trigger1 = time = 1
+time = 5
+ampl = 8
+freq = 180
+
+[State 5574, 11]
+type = PosFreeze
+trigger1 = 1
+
+[State 5574, 12]
+type = changestate
+trigger1 = AnimTime = 0
+value = 5575
+
+;---------------------------------------------------------------------------
+; Downed get-hit (bounce off ground)
+[Statedef 5575]
+type    = L
+movetype= H
+physics = N
+
+[State 5575, 1] ;Coming hit ground anim (normal)
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = anim != [5101,5109]
+trigger2 = !SelfAnimExist(5160 + (anim % 10))
+value = 5160
+
+[State 5575, 2] ;Coming hit ground anim (for hit up)
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = anim = [5101,5109]
+trigger1 = SelfAnimExist(5160 + (anim % 10))
+value = 5160 + (anim % 10)
+
+[State 5575, 3]
+type = HitFallVel
+trigger1 = Time = 0
+
+[State 5575, VelMul]
+type = VelMul
+trigger1 = time = 0
+x = 0.5
+y = 0.5
+ignorehitpause = 1
+
+[State 5575, 4]
+type = PosSet
+trigger1 = Time = 0
+y = Const(movement.down.bounce.offset.y)
+
+[State 5575, 5]
+type = PosAdd
+trigger1 = Time = 0
+x = Const(movement.down.bounce.offset.x)
+
+[State 5575, 6] ;Acceleration
+type = VelAdd
+trigger1 = 1
+y = 0.8
+
+[State 5575, 12]
+type = selfstate
+trigger1 = canrecover
+value = 5110 ;Downed get-hit (bounce off ground)
+
+[State 5575, 12]
+type = changestate
+trigger1 = !canrecover
+trigger2 = life <= 0
+value = 5576 ;Downed get-hit (bounce off ground)
+
+;---------------------------------------------------------------------------
+; Downed get-hit (lying down)
+[Statedef 5576]
+type    = L
+movetype= H
+physics = N
+
+[State 5576, EnvShake]
+type = FallEnvShake
+trigger1 = Time = 0
+
+[State 5576, 1] ;For hit up/up-diag type (from state 5081)
+type = ChangeAnim
+persistent = 0
+trigger1 = SelfAnimExist(5110 + (anim % 10))
+trigger1 = anim = [5081,5089]
+value = 5110 + (anim % 10)
+
+[State 5576, 2] ;Hit ground anim (normal)
+type = ChangeAnim
+triggerall = time = 0
+triggerall = anim != [5110,5119] ;Not already changed anim
+trigger1 = anim != [5161,5169]
+trigger2 = !SelfAnimExist(5170 + (anim % 10))
+value = 5170
+
+[State 5576, 3] ;Hit ground anim (for hit up)
+type = ChangeAnim
+triggerall = time = 0
+triggerall = anim != [5110,5119] ;Not already changed anim
+trigger1 = anim = [5161,5169]
+trigger1 = SelfAnimExist(5170 + (anim % 10))
+value = 5170 + (anim % 10)
+
+[State 5576, 4]
+type = HitFallDamage
+trigger1 = Time = 0
+
+[State 5576, 5]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+
+[State 5576, Var] ;Get fall velocity
+type = VarSet
+trigger1 = Time = 0
+trigger1 = GetHitVar(fall.yvel) != 0
+sysvar(1) = floor(vel y)
+
+[State 5576, 8]
+type = VelSet
+trigger1 = Time = 0
+y = 0
+
+[State 5576, 9] ;For hit up type
+type = ChangeAnim
+persistent = 0
+triggerall = anim = [5171,5179]
+triggerall = SelfAnimExist(5110 + (anim % 10))
+trigger1 = AnimTime = 0
+trigger2 = SysVar(0) ;SysVar(0) = 1 avoids hit ground anim
+value = 5110 + (anim % 10)
+
+[State 5576, 10] ;For normal
+type = ChangeAnim
+persistent = 0
+triggerall = Anim != [5111,5119]
+trigger1 = AnimTime = 0
+trigger2 = SysVar(0) ;SysVar(0) = 1 avoids hit ground frame
+value = 5110
+
+[State 5576, 11] ;If just died
+type = SelfState
+triggerall = !alive
+trigger1 = AnimTime = 0
+trigger2 = SysVar(0) ;SysVar(0) = 1 avoids hit ground frame
+trigger3 = Anim = [5110,5119]
+value = 5150
+
+[State 5576, 12]
+type = VarSet
+trigger1 = SysVar(0)
+trigger1 = Time = 0
+sysvar(0) = 0
+
+[State 5576, 13] ;Friction
+type = VelMul
+trigger1 = 1
+x = 0.85
+
+[State 5576, 14] ;Friction
+type = VelSet
+trigger1 = abs(Vel x) < Const(movement.down.friction.threshold)
+persistent = 0
+x = 0
+
+[State 5576, Changestate]
+type = selfstate
+triggerall = anim = [5110,5119]
+trigger1 = time >= 10
+value = 5120
+ctrl = 0
+
+;---------------------------------------------------------------------------
+
+;Cheap KO
+[Statedef 5950]
+type = S
+movetype = I
+physics = S
+anim = 5950
+velset = 0,0
+
+[State 5950, Invincible]
+type = nothitby
+trigger1 = 1
+value = SCA
+
+[State 5950, Pos]
+type = posset
+trigger1 = 1
+y = 0
+
+[State 5950, KO Sound]
+type = playsnd
+trigger1 = time = 10
+value = s11,5002
+channel = 0
+
+[State 5950, Thump]
+type = PlaySnd
+trigger1 = AnimElem = 7
+value = 2,0
+
+[State 5950, End]
+type = changestate
+trigger1 = !animtime
+value = cond(alive, 5110, 5150)
+
+;---------------------------------------------------------------------------
+
+; Initialization
+[Statedef 5900]
+type = S
+
+[State 5900, 3]
+type = remappal
+trigger1 = 1
+source = 1,1
+dest = 1,palno
+
+[State 5900, 1]
+type = ChangeState
+trigger1 = var(51)
+value = 192
+
+[State 5900, 1]
+type = ChangeState
+trigger1 = roundno = 1
+trigger2 = roundsexisted = 0
+trigger2 = teammode = turns
+trigger2 = roundno > 1
+value = 190+random%3
+
+;---------------------------------------------------------------------------
+
+; Burst
+[Statedef 5960]
+type = A
+movetype = A
+physics = N
+velset = 0,-11
+ctrl = 0
+anim = 899
+facep2 = 1
+
+[State 5960, Width]
+type = Width
+trigger1 = movehit = 1
+edge = 125,0
+ignorehitpause = 1
+
+[State 5960, Burst Timer]
+type = VarSet
+trigger1 = !time
+var(48) = 2700
+ignoreHitPause = 1
+
+[State 5960, Burst Timer]
+type = Varadd
+trigger1 = movehit = 1
+var(48) = -900
+ignoreHitPause = 1
+persistent = 0
+
+[State 5960, FX]
+type = Explod
+trigger1 = Time = 0
+anim = 6500
+ID = 5960
+pos = 0,-60
+shadow = 0,0,0
+postype = p1
+bindtime = -1
+scale = 0.75,0.75
+sprpriority = 5
+ownpal = 1
+removetime = -2
+removeongethit = 1
+ignorehitpause = 1
+
+[State 5960, Invuln]
+type = nothitby
+trigger1 = animelemtime(4)<=6
+value = SCA
+time = 1
+ignorehitpause = 1
+
+[State 5960, SND]
+type = PlaySnd
+trigger1 = Animelem = 1
+value = 2,103
+
+[state 5960, velset]
+type = velset
+trigger1 = animelemtime(2)=2
+y = 0
+
+[state 5960, Statetypeset]
+type = statetypeset
+trigger1 = animelemtime(4)>0
+physics = A
+
+[State 5960, Damage Scaling]
+type = varset
+trigger1 = movehit
+trigger1 = !moveguarded
+fvar(4) = fvar(4)*0.3
+ignorehitpause = 1
+persistent = 0
+
+[State 5960, Hitdef]
+type = HitDef
+trigger1 = animelem = 3
+trigger1 = (!movecontact && !movereversed)
+persistent = 1
+ID = 5960
+attr = ,HA
+damage = 0,0
+getpower = 99999*fvar(22)
+animtype = Up
+guardflag = MA
+hitflag = MA-
+pausetime = 0,14
+guard.pausetime = 0,14
+sparkno = -1
+guard.sparkno = -1
+hitsound = -1
+guardsound = -1
+ground.type = High
+ground.slidetime = 14
+ground.hittime = 14
+guard.slidetime = 14
+guard.hittime = 14
+ground.velocity = -21,-4
+guard.velocity = 0
+air.velocity = -21,-4
+yaccel = 0.52
+fall = 1 
+airguard.ctrltime = 17
+fall.recover = 0
+getpower = 0,0
+givepower = 0,0
+p2facing = 1
+p1facing = 1
+fall.envshake.ampl = 1
+
+[State 5960, Targetstate]
+type = targetstate
+trigger1 = movehit = 1
+value = 5965
+ignorehitpause = 0
+
+[State 5960, Gold Burst]
+type = PalFX
+trigger1 = fvar(22)
+time = 60
+add = 20,10,100
+mul = 250,250,0
+sinadd = 100,100,100,90
+color = 256
+invertall = 0
+ignorehitpause = 1
+persistent = 0
+
+[State 5960, Idle]
+type= statetypeset
+trigger1= animelemtime(4)>6
+movetype= I
+
+;--------------------------------------------------------------------------
+
+; Burst Hit
+[Statedef 5965]
+type    = A
+movetype= H
+physics = N
+velset = 0,0
+facep2 = 1	
+
+[State 5965, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+ignorehitpause = 1
+
+[State 5965, PlayerPush]
+type = PlayerPush
+trigger1 = 1
+value = 0
+ignorehitpause = 1
+
+[State 5965, Changeanim]
+type = changeanim
+trigger1 = 1
+value = 5030
+ignorehitpause = 1
+
+[State 5965, Velocity]
+type = VelSet
+trigger1 = 1
+x = -21
+y = 0
+
+[State 5965, Hit wall]
+type = ChangeState
+trigger1 = BackEdgeBodyDist <= 20
+value = 5966
+persistent = 0
+
+;---------------------------------------------------------------------------
+
+; Burst Hit
+[Statedef 5966]
+type    = A
+movetype= H
+physics = N
+facep2 = 1
+
+[State 5966, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+ignorehitpause = 1
+
+[State 5966, Turn]
+type = Turn
+trigger1 = (Time = 0) && (FrontEdgeBodyDist <= 30)
+
+[State 5966, Pos]
+type = PosAdd
+trigger1 = Time = 0
+x = 20 - BackEdgeBodyDist
+
+[State 5966, Stop]
+type = PosFreeze
+trigger1 = 1
+x = 1
+y = 1
+
+[State 5966, State]
+type = ChangeState
+trigger1 = Time >= 6
+value = 5967
+
+;---------------------------------------------------------------------------
+
+; Burst Hit
+[Statedef 5967]
+type    = A
+movetype= H
+physics = N
+
+[State 5967, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+ignorehitpause = 1
+
+[State 5967, Changeanim]
+type = changeanim
+trigger1 = hitshakeover
+persistent = 0
+value = 5160
+
+[State 5967, Vel Y]
+type = VelSet
+trigger1 = Time = 0
+x = 0.8
+y = -5
+
+[State 5967, Turn]
+type = Turn
+trigger1 = (Time = 0) && (BackEdgeDist < 30)
+
+[State 5967, Shake]
+type = envshake
+trigger1 = time = 0
+time = 30
+freq = 100
+phase = 100
+ampl = -5
+
+[State 5967, Gravity]
+type = VelAdd
+trigger1 = 1
+y = 0.5
+
+[State 5967, Position]
+Type = OffSet
+trigger1 = pos y < 0
+Y = 0
+
+[State 5967, End]
+type = Changestate
+trigger1 = vel y > 0
+trigger1 = pos y >= 0
+value = 5574
+
+;---------------------------------------------------------------------------
+
+; Burst Buffer
+[Statedef 5970]
+velset = 0,0
+anim = 1
+ctrl = 0
+
+[State 5970, Invuln]
+type = nothitby
+trigger1 = 1
+value = sca
+ignorehitpause = 1
+
+[State 5970, Burst]
+type = Varset
+trigger1 = root,movetype != H
+trigger1 = var(40) > 0
+trigger2 = root,var(31) > 0
+trigger3 = numhelper(8000)
+trigger3 = helper(8000),var(3) > 0
+var(40) = 0
+
+[State 5970, Burst]
+type = Varset
+triggerall = root,var(31) <= 0
+triggerall = root,alive
+triggerall = root,movetype = H
+triggerall = root,stateno != [120,155]
+triggerall = root,stateno != [800,899]
+triggerall = root,stateno != [3000,4999]
+triggerall = numhelper(10371)
+trigger1 = (helper(10371),var(1) = [1,3]) && (helper(10371),var(4) = [1,3])
+;triggerall = command = "Burst"
+var(40) = 1
+
+[State 5970, End]
+type = destroyself
+trigger1 = root,movetype != H
+ignorehitpause = 1
+
+;---------------------------------------------------------------------------
+
+; Detect Attribute
+[Statedef 8000]
+type = A
+movetype = I
+physics = N
+anim = 1
+
+[State 8000, 0]
+type = Null
+trigger1 = var(0) = 0
+trigger1 = (var(0) := id)
+ignorehitpause = 1
+ 
+[state 8000, 1] 
+type = varadd
+trigger1 = PlayerIdExist(var(0)) 
+trigger2 = PlayerIdExist(var(0)+1) 
+trigger3 = PlayerIdExist(var(0)+2) 
+trigger4 = PlayerIdExist(var(0)+3) 
+trigger5 = PlayerIdExist(var(0)+4) 
+trigger6 = PlayerIdExist(var(0)+5) 
+trigger7 = PlayerIdExist(var(0)+6) 
+trigger8 = PlayerIdExist(var(0)+7) 
+trigger9 = PlayerIdExist(var(0)+8) 
+trigger10 = PlayerIdExist(var(0)+9) 
+trigger11 = PlayerIdExist(var(0)+10) 
+trigger12 = PlayerIdExist(var(0)+11) 
+trigger13 = PlayerIdExist(var(0)+12) 
+trigger14 = PlayerIdExist(var(0)+13) 
+trigger15 = PlayerIdExist(var(0)+14) 
+trigger16 = PlayerIdExist(var(0)+15) 
+trigger17 = PlayerIdExist(var(0)+16) 
+trigger18 = PlayerIdExist(var(0)+17) 
+trigger19 = PlayerIdExist(var(0)+18) 
+trigger20 = PlayerIdExist(var(0)+19) 
+trigger21 = PlayerIdExist(var(0)+20) 
+trigger22 = PlayerIdExist(var(0)+21) 
+trigger23 = PlayerIdExist(var(0)+22) 
+trigger24 = PlayerIdExist(var(0)+23) 
+trigger25 = PlayerIdExist(var(0)+24) 
+trigger26 = PlayerIdExist(var(0)+25) 
+var(0) = 1
+ignorehitpause = 1
+ 
+[State 8000, 2]
+type = Null
+triggerall = PlayerIdExist(Root,ID)
+trigger1 = PlayerIdExist(var(0)-1)
+trigger1 = cond(root,teamside = 1, PlayerID(var(0)-1),teamside = 2, PlayerID(var(0)-1),teamside = 1)
+trigger1 = PlayerID(var(0)-1),hitdefattr = SCA,AA,AP,AT
+trigger1 = var(1) := (var(0)-1)
+trigger2 = PlayerIdExist(var(0)-2)
+trigger2 = cond(root,teamside = 1, PlayerID(var(0)-2),teamside = 2, PlayerID(var(0)-2),teamside = 1)
+trigger2 = PlayerID(var(0)-2),hitdefattr = SCA,AA,AP,AT
+trigger2 = var(1) := (var(0)-2)
+trigger3 = PlayerIdExist(var(0)-3)
+trigger3 = cond(root,teamside = 1, PlayerID(var(0)-3),teamside = 2, PlayerID(var(0)-3),teamside = 1)
+trigger3 = PlayerID(var(0)-3),hitdefattr = SCA,AA,AP,AT
+trigger3 = var(1) := (var(0)-3)
+trigger4 = PlayerIdExist(var(0)-4)
+trigger4 = cond(root,teamside = 1, PlayerID(var(0)-4),teamside = 2, PlayerID(var(0)-4),teamside = 1)
+trigger4 = PlayerID(var(0)-4),hitdefattr = SCA,AA,AP,AT
+trigger4 = var(1) := (var(0)-4)
+trigger5 = PlayerIdExist(var(0)-5)
+trigger5 = cond(root,teamside = 1, PlayerID(var(0)-5),teamside = 2, PlayerID(var(0)-5),teamside = 1)
+trigger5 = PlayerID(var(0)-5),hitdefattr = SCA,AA,AP,AT
+trigger5 = var(1) := (var(0)-5)
+trigger6 = PlayerIdExist(var(0)-6)
+trigger6 = cond(root,teamside = 1, PlayerID(var(0)-6),teamside = 2, PlayerID(var(0)-6),teamside = 1)
+trigger6 = PlayerID(var(0)-6),hitdefattr = SCA,AA,AP,AT
+trigger6 = var(1) := (var(0)-6)
+trigger7 = PlayerIdExist(var(0)-7)
+trigger7 = cond(root,teamside = 1, PlayerID(var(0)-7),teamside = 2, PlayerID(var(0)-7),teamside = 1)
+trigger7 = PlayerID(var(0)-7),hitdefattr = SCA,AA,AP,AT
+trigger7 = var(1) := (var(0)-7)
+trigger8 = PlayerIdExist(var(0)-8)
+trigger8 = cond(root,teamside = 1, PlayerID(var(0)-8),teamside = 2, PlayerID(var(0)-8),teamside = 1)
+trigger8 = PlayerID(var(0)-8),hitdefattr = SCA,AA,AP,AT
+trigger8 = var(1) := (var(0)-8)
+trigger9 = PlayerIdExist(var(0)-9)
+trigger9 = cond(root,teamside = 1, PlayerID(var(0)-9),teamside = 2, PlayerID(var(0)-9),teamside = 1)
+trigger9 = PlayerID(var(0)-9),hitdefattr = SCA,AA,AP,AT
+trigger9 = var(1) := (var(0)-9)
+trigger10 = PlayerIdExist(var(0)-10)
+trigger10 = cond(root,teamside = 1, PlayerID(var(0)-10),teamside = 2, PlayerID(var(0)-10),teamside = 1)
+trigger10 = PlayerID(var(0)-10),hitdefattr = SCA,AA,AP,AT
+trigger10 = var(1) := (var(0)-10)
+ignorehitpause = 1
+
+[State 8000 2]
+type = null
+triggerall = numenemy
+trigger1 = enemy,hitdefattr = SCA,HA,HP,AT
+trigger1 = var(2) := 1
+trigger2 = enemy,hitdefattr = SCA,NA,SA,NP,SP
+trigger2 = var(2) := 0
+trigger3 = enemy,time = 1
+trigger3 = var(4) := enemy,stateno
+ignorehitpause = 1
+
+[state 8000, Varset]
+type = varset
+triggerall = numenemy
+trigger1 = PlayerIDExist(var(1))
+trigger1 = PlayerID(var(1)),hitdefattr = SCA,HA,HP,AT
+trigger1 = PlayerID(var(1)),movehit = 1
+trigger2 = var(2) = 1
+trigger2 = enemy,movehit || root,gethitvar(isbound)
+trigger3 = enemy,projhit = 1,>=0 && (var(4) = [3000,4999])
+trigger4 = enemy,projhit = 1,>=0 && ((enemy,stateno = [3000,4999]) || (enemy,prevstateno = [3000,4999]))
+var(3) = 1
+ignorehitpause = 1
+ 
+[state 8000, Varset]
+type = varset
+triggerall = numenemy
+trigger1 = PlayerIDExist(var(1))
+trigger1 = PlayerID(var(1)),hitdefattr = SCA,NA,NP,SA,SP
+trigger1 = PlayerID(var(1)),movehit
+trigger2 = root,movetype != H || (root,stateno = [120,155])
+trigger3 = var(2) = 0
+trigger3 = enemy,movehit
+trigger4 = enemy,projhit =1,<6 && (var(4) < 3000)
+var(3) = 0
+ignorehitpause = 1
+
+;---------------------------------------------------------------------------------
+
+; Juggle End FX
+[StateDef 8500]
+Type = A
+Physics  = N
+Anim = 4500
+SprPriority = -3
+
+[State 8500, Assertspecial]
+Type = AssertSpecial
+Trigger1 = 1
+Flag = NoShadow
+
+[State 8500, Trans]
+Type = Trans
+Trigger1 = 1
+Trans = Add
+
+[State 8500, Posset]
+Type = PosSet
+Trigger1 = Numenemy
+X = Enemy,Pos X
+Y = Enemy,Pos Y - 50
+
+[State 8500, Angleadd]
+Type = AngleAdd
+Trigger1 = 1
+Value = 1
+
+[State 8500, Varset]
+Type = VarSet
+Trigger1 = Time = 0
+fvar(0) = 5
+
+[State 8500, Varadd]
+Type = VarAdd
+Trigger1 = fvar(0) > 1
+fvar(0) = -1
+
+[State 8500, Varadd]
+Type = VarAdd
+Trigger1 = 1
+fvar(1) = 0.05
+
+[State 8500, Angledraw]
+Type = AngleDraw
+Trigger1 = 1
+Scale = 0.5*(fvar(0) + 0.1*Sin(fvar(1))),0.5*(fvar(0) + 0.1*Sin(fvar(1)))
+
+[State 8500, Changestate]
+Type = ChangeState
+trigger1 = root,var(10) < 240
+trigger2 = roundstate = 4
+value = 8510
+ignorehitpause = 1
+
+;---------------------------------------------------------------------------------
+
+[StateDef 8510]
+Type = A
+Physics  = N
+
+[State 8510, Assertspecial]
+Type = AssertSpecial
+Trigger1 = 1
+Flag = NoShadow
+
+[State 8510, Trans]
+Type = Trans
+Trigger1 = 1
+Trans = AddAlpha
+Alpha = 256-Time*10,256
+
+[State 8510, Posset]
+Type = PosSet
+Trigger1 = Numenemy
+X = Enemy,Pos X
+Y = Enemy,Pos Y-50
+
+[State 8510, Angleadd]
+Type = AngleAdd
+Trigger1 = Time > 0
+Value = 1
+
+[State 8510, Varadd]
+Type = VarAdd
+Trigger1 = Time > 0
+Trigger1 = fvar(0) > 1
+fvar(0) = -1
+
+[State 8510, Varadd]
+Type = VarAdd
+Trigger1 = Time > 0
+fvar(1) = 0.05
+
+[State 8510, Angledraw]
+Type = AngleDraw
+Trigger1 = Time > 0
+Scale = 0.5*(fvar(0) + 0.1*Sin(fvar(1))),0.5*(fvar(0) + 0.1*Sin(fvar(1)))
+
+[State 8510, End]
+Type = DestroySelf
+Trigger1 = Time > 26
+
+;---------------------------------------------------------------------------
+
+; Counter Hit
+[Statedef 8888]
+type = A
+physics = N
+anim = 1
+poweradd = 250*(root,stateno < 2000)
+
+[State 8888, VarSet]
+type = VarSet
+trigger1 = root,numtarget(5960)=0 && time <= 0
+var(0) = root,hitdefattr != SCA,AT
+ignorehitpause = 1
+persistent = 0
+
+[State 8888, Pause]
+type = Pause
+trigger1 = var(0) && time > 0
+time = 10
+movetime = 10
+pausebg = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 8888, Counter Hitsound]
+type = PlaySnd
+trigger1 = var(0)
+value = S1,0
+volumescale = 40
+ignorehitpause = 1
+persistent = 0
+
+[State 8888, Counter Hitsound]
+type = PlaySnd
+trigger1 = var(0)
+value = S1,1
+volumescale = 40
+ignorehitpause = 1
+persistent = 0
+
+[State 8888, EnvShake]
+type = EnvShake
+trigger1 = var(0)
+time = 30
+ampl = 1
+freq = 180
+persistent = 0
+ignorehitpause = 1
+
+[State 8888, FX]
+type = Explod
+triggerall = var(0)
+trigger1 = !time
+anim = 4600
+ID = 8888
+pos = 0,0+enemynear,const(size.mid.pos.y)
+postype = p2
+bindtime = 1
+removetime = -2
+pausemovetime = 0
+sprpriority = 10
+ignorehitpause = 1
+trans = addalpha
+alpha = 256,256
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 8888, Scale]
+type = modifyexplod
+trigger1 = var(0)
+ID = 8888
+scale = 1 + 0.0625 * time, 1 + 0.0625 * time
+trans = addalpha
+alpha = 256 - (time * 16), 256
+
+[State 8888, Counter Hit Flash]
+type = EnvColor
+trigger1 = !time
+value = 255,255,255
+time = 1
+under = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 8888, Counter Hit FX]
+type = Explod
+trigger1 = !time
+anim = 18100+1*(teamside!=1)
+ID = 18100
+pos = cond(teamside=1,10,260-10),(12*numexplod(18101))+100
+postype = left
+facing = 1
+vfacing = 1
+bindtime = -1
+removetime = -2
+pausemovetime = 65535
+supermovetime = 65535
+sprpriority = 999
+scale = 0.65,0.65
+ontop = 1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 8888, End]
+type = destroyself
+trigger1 = time >= 30
+
+;---------------------------------------------------------------------------
+
+; Tracker Helper
+[statedef 9001]
+anim = 1
+physics = N
+
+;==============================================================================;
+; Damage Calculator		                                                 ;
+;==============================================================================;
+
+[State 9001, Player Damage]
+type = VarSet
+trigger1 = root,movetype != H
+fvar(0) = root,life
+ignorehitpause = 1
+
+[State 9001, Player Damage]
+type = VarSet
+trigger1 = root,movetype = H
+trigger1 = root,stateno != [120,155]
+fvar(1) = (fvar(0)-root,life)
+ignorehitpause = 1
+
+[State 9001, Enemy Damage]
+type = VarSet
+triggerall = numenemy
+trigger1 = enemy,movetype != H
+fvar(2) = enemy,life
+ignorehitpause = 1
+
+[State 9001, Enemy Damage]
+type = VarSet
+triggerall = numenemy
+trigger1 = enemy,movetype = H
+trigger1 = enemy,stateno != [120,155]
+fvar(3) = (fvar(2)-enemy,life)
+ignorehitpause = 1
+
+;==============================================================================;
+; GeHitVar(Damage)	                                       		         ;
+;==============================================================================;
+
+[State 9001, Damage Delay Reset]
+type = VarSet
+trigger1 = fvar(4)>1
+fvar(4) = 0
+ignorehitpause = 1
+
+[State 9001, Damage Delay]
+type = VarAdd
+trigger1 = fvar(5)!=root,life && root,gethitvar(damage)=0
+fvar(4) = 1
+ignorehitpause = 1
+
+[State 9001, Damage]
+type = VarSet
+trigger1 = fvar(4)=1
+fvar(5) = root,life
+ignorehitpause = 1
+
+[State 9001, Damage]
+type = VarSet
+trigger1 = 1
+fvar(6) = root,life-fvar(5)
+ignorehitpause = 1
+
+[State 9001, Damage]
+type = VarSet
+trigger1 = fvar(4)<1
+fvar(6) = 0
+ignorehitpause = 1
+
+;==============================================================================;
+; Enemy Sound/FX System	                                                 ;
+;==============================================================================;
+
+[State 9001, Wallbounce FX]
+type = Explod
+triggerall = !numexplod(6300)
+triggerall = numenemy
+triggerall = enemy,movetype = H
+trigger1 = (enemy,stateno = 461) & enemy,time = 1
+anim = 4800
+ID = 6300
+postype = p2
+pos = -10,floor(enemy,const(size.mid.pos.y))
+facing = -1
+scale = 0.5,0.5
+bindtime = 1
+ownpal = 1
+sprpriority = 0
+ignorehitpause = 1
+
+[State 9001, Fall FX]
+type = Helper
+triggerall = numenemy
+triggerall = enemy,movetype = H
+trigger1 = p2stateno = 5574 && enemy,time = 2
+trigger1 = enemy,sysvar(1) > Const720p(56)
+trigger2 = p2stateno = 551 && enemy,time = 2
+trigger3 = p2stateno = 1075 && enemy,time = 1
+trigger4 = p2stateno = 3350 && enemy,time = 1
+trigger5 = p2stateno = 1051 & enemy,time = 1
+trigger6 = p2stateno = 1056 & enemy,time = 1
+trigger7 = p2stateno = 1152 & enemy,time = 1
+trigger8 = p2stateno = 5421 && enemy,time = 1
+name = "Crater"
+postype = p2
+pos = 0,-floor(enemy,pos y)
+size.xscale = 0.36
+size.yscale = 0.36
+stateno = 9200
+ID = 9200
+ownpal = 1
+ignorehitpause = 1
+
+[State 9001, Fall]
+type = PlaySnd
+triggerall = numenemy
+triggerall = enemy,movetype = H
+triggerall = var(0) := enemy,time
+triggerall = var(0) = 1
+trigger1 = enemy,stateno = 460
+value = s2,108
+volumescale = 256
+ignorehitpause = 1
+
+[State 9001, Thump]
+type = PlaySnd
+triggerall = numenemy
+triggerall = enemy,movetype = H
+triggerall = var(0) := enemy,time
+triggerall = var(0) = 1
+trigger1 = enemy,stateno = 461
+trigger2 = enemy,prevstateno = 5156 && enemy,stateno = 5150
+value = s2,2
+volumescale = 256
+ignorehitpause = 1
+
+[State 9001, Thump]
+type = PlaySnd
+triggerall = numenemy
+triggerall = enemy,movetype = H
+triggerall = var(0) := enemy,time
+triggerall = var(0) = 1
+trigger1 = enemy,stateno = 1051
+value = s2,0
+volumescale = 256
+ignorehitpause = 1
+
+[State 9001, enemy Hitfall]
+type = PlaySnd
+triggerall = numenemy
+triggerall = enemy,movetype = H
+triggerall = var(0) := enemy,time
+triggerall = var(0) = 1
+trigger1 = enemy,stateno = 5574
+trigger2 = enemy,stateno = 1427
+value = s2,0+cond((enemy,sysvar(1) <= Const720p(56)),0,2)
+volumescale = 200
+channel = 14
+ignorehitpause = 1
+
+[State 9001, Target Hitfall]
+type = Explod
+triggerall = !numexplod(6120)
+triggerall = numenemy
+triggerall = enemy,movetype = H && (enemy,sysvar(1) <= Const720p(56))
+trigger1 = enemy,stateno = 5574 & enemy,time = 1
+trigger2 = enemy,stateno = 1427 && enemy,time = 1
+anim = cond(enemy,sysvar(1) <= Const720p(56),6131,1)
+ID = 6120
+postype = p2
+pos = 0,0+(50*(enemy,prevstateno = 1175))
+ownpal = 1
+bindtime = 1
+sprpriority = cond (enemy,sysvar(1) <= Const720p(56),-1,10)
+
+[State 9001, Sound Limiter]
+type = VarSet
+trigger1 = var(0)>1
+var(0) = 0
+ignorehitpause = 1
+
+;-----------------------------------------------------------------------------
+
+; Crater
+[Statedef 9200]
+physics = N
+velset = 0,0
+anim = 6200
+sprpriority = -5
+
+[State 9200, Trans]
+type = Trans
+trigger1 = 1
+trans = sub
+
+[State 9200, Explod]
+type = Explod
+trigger1 = time = 1
+ID = 9200
+anim = 6250
+pos = 0,0
+postype = p1
+bindtime = 1
+scale = 2,2
+ownpal = 1
+sprpriority = 5
+persistent = 0
+
+[State 9200, RemoveExplod]
+type = RemoveExplod
+trigger1 = numexplod(9200)>3
+ID = 9200
+
+[State 9200, Assert]
+type = assertspecial
+trigger1 = 1
+flag = noshadow
+ignorehitpause = 1
+
+[State 9200, Posset]
+type = posset
+trigger1 = 1
+y = 0
+
+[State 9200, Fade]
+type = PalFX
+trigger1 = time = [90,106] 
+time = 1
+mul = (256-16*(time-90))*(time<=106),(256-16*(time-90))*(time<=106),(256-16*(time-90))*(time<=106)
+ignorehitpause = 1
+
+[State 9200]
+type = destroyself
+trigger1 = time >= 106
+trigger2 = numhelper(9200)>3

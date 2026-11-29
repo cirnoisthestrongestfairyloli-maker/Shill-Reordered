@@ -28,11 +28,21 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 			changeState{value: 5120}
 		}
 	}
+	# ---------------------------------------------------------- floor safety net
+	# a player being hit who has dropped below the floor and is still moving down is put back and lands
+	if moveType = H && pos y > 40 && vel y > 0 {
+		posSet{y: 0}
+		selfState{value: 5100}
+	}
+
 	# ---------------------------------------------------------- grab out of a run
 	# every character regains control a moment into the run (state 100), so the Y grab (and every other
 	# move that waits for control) can be done straight out of a run
+	# with control, holding forward would turn the run into a walk after 2 frames (Johnny's dash stopped
+	# dead), so walking and auto-turn are blocked while the run lasts
 	if alive && stateNo = 100 && time >= 2 {
 		ctrlSet{value: 1}
+		assertSpecial{flag: noWalk; flag2: noAutoTurn}
 	}
 
 	# ---------------------------------------------------------- loop drop
@@ -58,25 +68,25 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 
 	# ---------------------------------------------------------- grab tech: victim
 	# grabbed = being hit while the opponent attacks from a throw state (800-899). A fresh press of Y within
-	# 10 frames (or up to 4 frames before, for both pressing grab together) breaks the grab with no damage.
+	# 20 frames (or up to 8 frames before, for both pressing grab together) breaks the grab with no damage.
 	if moveType != H {
 		map(_ar_grabbed) := 0;
 	} else if alive && !map(_ar_grabbed) && numenemy && (enemyNear, stateNo = [800, 899]) && (enemyNear, moveType = A) {
 		map(_ar_grabbed) := 1;
 		map(_ar_grabT) := gameTime;
 	}
-	if alive && moveType = H && map(_ar_grabbed) = 1 && gameTime - map(_ar_grabT) <= 10 &&
-		inputTime(y) > 0 && inputTime(y) <= gameTime - map(_ar_grabT) + 4 {
+	if alive && moveType = H && map(_ar_grabbed) = 1 && gameTime - map(_ar_grabT) <= 20 &&
+		inputTime(y) > 0 && inputTime(y) <= gameTime - map(_ar_grabT) + 8 {
 		map(_ar_grabbed) := 2;
 		map(_ar_techT) := gameTime;
 		if pos y > -30 {
 			posSet{y: 0}
-			selfState{value: 0; ctrl: 1}
+			selfState{value: 7795}
 		} else {
 			selfState{value: 50; ctrl: 1}
+			velSet{x: -4}
 		}
-		velSet{x: -4}
-		notHitBy{value: , NT,ST,HT; time: 20}
+		notHitBy{value: , NT,ST,HT; time: 40}
 	}
 
 	# ---------------------------------------------------------- grab tech: the one who grabbed lets go
@@ -84,10 +94,31 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 		(enemyNear, map(_ar_techT)) >= gameTime - 1 {
 		if pos y > -30 {
 			posSet{y: 0}
-			selfState{value: 0; ctrl: 1}
+			selfState{value: 7795}
 		} else {
 			selfState{value: 50; ctrl: 1}
+			velSet{x: -4}
 		}
-		velSet{x: -4}
 	}
+}
+
+#===============================================================================
+# grab tech stagger: both players reel back from each other, then both get control on the same frame
+#===============================================================================
+[StateDef 7795; type: S; movetype: I; physics: N; ctrl: 0; velSet: 0, 0; sprPriority: 0;]
+if time = 0 {
+	if numenemy && p2dist x < 0 {
+		turn{}
+	}
+	changeAnim{value: cond(selfAnimExist(5001), 5001, 5000)}
+	velSet{x: -6.5}
+}
+if time = 16 && selfAnimExist(5006) {
+	changeAnim{value: 5006}
+}
+velMul{x: 0.88}
+notHitBy{value: SCA; time: 1}
+if time >= 28 {
+	velSet{x: 0}
+	selfState{value: 0; ctrl: 1}
 }

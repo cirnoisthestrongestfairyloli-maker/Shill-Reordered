@@ -12,3 +12,11 @@ ignorehitpause if !isHelper && name = "johnny" {
 	# +1 so that an empty meter (0) is still told apart from "not set yet"
 	map(_mg_lastPower) := power + 1;
 }
+
+#===============================================================================
+# Everyone starts the first round with 1 bar of meter (set during the intro, never lowered).
+# (same StateDef -4 block as above: a file may only define it once)
+#===============================================================================
+ignorehitpause if !isHelper && roundNo = 1 && roundState < 2 && power < 1000 {
+	powerSet{value: 1000}
+}

@@ -1001,7 +1001,7 @@ trigger1 = p2dist x < 0
 
 [State 3000, Strength]
 type = varset
-trigger1 = var(10) != 5
+trigger1 = var(10) != 5 && !movehit
 var(10) = 5
 
 [State Corner Push]
@@ -1238,6 +1238,31 @@ ignorehitpause = 1
 type = removeexplod
 trigger1 = !time
 ID = 3999
+
+; Abstract Reordered: hold A or C when the Press connects to finish with the full Hammer sequence.
+; Costs one more bar (2 in total, the Hammer's own price); free during MAX mode like the other supers.
+[State 3400, AR hold: strength]
+type = VarSet
+triggerall = !AILevel && (command = "holda" || command = "holdc")
+triggerall = power >= 1000 || var(53) > 0
+trigger1 = movehit && numtarget(3400)
+var(10) = 6
+ignorehitpause = 1
+
+[State 3400, AR hold: cost]
+type = PowerAdd
+triggerall = !AILevel && (command = "holda" || command = "holdc")
+triggerall = power >= 1000 && var(53) = 0
+trigger1 = movehit && numtarget(3400) && var(10) = 6
+value = -1000
+ignorehitpause = 1
+
+[State 3400, AR hold: continue]
+type = ChangeState
+triggerall = !AILevel
+trigger1 = movehit && numtarget(3400) && var(10) = 6
+value = 3701
+ignorehitpause = 1
 
 [State 0, TargetState]
 type = TargetState

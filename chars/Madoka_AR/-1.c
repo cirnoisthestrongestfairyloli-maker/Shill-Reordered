@@ -18,6 +18,68 @@ command.buffer.time = 1
 
 ;-| ai activation |---------------------------------------------------------
 
+;Abstract Reordered: extra specials
+;Abstract Reordered: extra supers (v3)
+[command]
+name = "ar_arrow_super"
+command = ~D, D, a+b
+time = 22
+
+[command]
+name = "ar_arrow_super"
+command = ~D, D, b+c
+time = 22
+
+[command]
+name = "ar_arrow_super"
+command = ~D, D, a+c
+time = 22
+
+[command]
+name = "ar_purify"
+command = ~F, DF, D, DB, B, a+b
+time = 26
+
+[command]
+name = "ar_purify"
+command = ~F, DF, D, DB, B, b+c
+time = 26
+
+[command]
+name = "ar_purify"
+command = ~F, DF, D, DB, B, a+c
+time = 26
+
+[command]
+name = "ar_spread_a"
+command = ~F, DF, D, DB, B, a
+time = 24
+
+[command]
+name = "ar_spread_b"
+command = ~F, DF, D, DB, B, b
+time = 24
+
+[command]
+name = "ar_spread_c"
+command = ~F, DF, D, DB, B, c
+time = 24
+
+[command]
+name = "ar_staff_a"
+command = D, D, a
+time = 15
+
+[command]
+name = "ar_staff_b"
+command = D, D, b
+time = 15
+
+[command]
+name = "ar_staff_c"
+command = D, D, c
+time = 15
+
 [command]
 name = "ai1"
 command = DF, B, DB, D, DF, F, B, D, DB, x
@@ -1208,6 +1270,105 @@ trigger4 = time > 10
 ;†必殺技†
 ;===========================================================================
 ;■マジカルアロー
+[State -1, ar_arrow_super]
+type = ChangeState
+value = 2780
+triggerall = !ishelper
+triggerall = command = "ar_arrow_super"
+triggerall = statetype != A
+triggerall = power >= 1000
+triggerall = var(50) = 0
+triggerall = numhelper(2782) = 0
+trigger1 = ctrl || (stateno = [100,101])
+
+[State -1, ar_purify]
+type = ChangeState
+value = 2790
+triggerall = !ishelper
+triggerall = command = "ar_purify"
+triggerall = statetype != A
+triggerall = power >= 1000
+triggerall = var(50) = 0
+trigger1 = ctrl || (stateno = [100,101])
+
+[State -1, spread arrow a]
+type = ChangeState
+value = 2700
+triggerall = !ishelper
+triggerall = var(50) = 0
+triggerall = command = "ar_spread_a"
+triggerall = statetype != A
+trigger1 = ctrl
+trigger2 = stateno = 106
+trigger3 = stateno = [200,320]
+trigger3 = stateno != 240 && stateno != 250
+trigger3 = movecontact
+
+[State -1, spread arrow b]
+type = ChangeState
+value = 2702
+triggerall = !ishelper
+triggerall = var(50) = 0
+triggerall = command = "ar_spread_b"
+triggerall = statetype != A
+trigger1 = ctrl
+trigger2 = stateno = 106
+trigger3 = stateno = [200,320]
+trigger3 = stateno != 240 && stateno != 250
+trigger3 = movecontact
+
+[State -1, spread arrow c]
+type = ChangeState
+value = 2704
+triggerall = !ishelper
+triggerall = var(50) = 0
+triggerall = command = "ar_spread_c"
+triggerall = statetype != A
+trigger1 = ctrl
+trigger2 = stateno = 106
+trigger3 = stateno = [200,320]
+trigger3 = stateno != 240 && stateno != 250
+trigger3 = movecontact
+
+[State -1, twinkle staff a]
+type = ChangeState
+value = 2710
+triggerall = !ishelper
+triggerall = var(50) = 0
+triggerall = command = "ar_staff_a"
+triggerall = statetype != A
+trigger1 = ctrl
+trigger2 = stateno = 106
+trigger3 = stateno = [200,320]
+trigger3 = stateno != 240 && stateno != 250
+trigger3 = movecontact
+
+[State -1, twinkle staff b]
+type = ChangeState
+value = 2712
+triggerall = !ishelper
+triggerall = var(50) = 0
+triggerall = command = "ar_staff_b"
+triggerall = statetype != A
+trigger1 = ctrl
+trigger2 = stateno = 106
+trigger3 = stateno = [200,320]
+trigger3 = stateno != 240 && stateno != 250
+trigger3 = movecontact
+
+[State -1, twinkle staff c]
+type = ChangeState
+value = 2714
+triggerall = !ishelper
+triggerall = var(50) = 0
+triggerall = command = "ar_staff_c"
+triggerall = statetype != A
+trigger1 = ctrl
+trigger2 = stateno = 106
+trigger3 = stateno = [200,320]
+trigger3 = stateno != 240 && stateno != 250
+trigger3 = movecontact
+
 [state -1, magical arrow]
 type = changestate
 value = 1000

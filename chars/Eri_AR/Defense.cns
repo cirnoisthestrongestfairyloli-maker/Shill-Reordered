@@ -1,0 +1,659 @@
+;---------------------------------------------------------------------------
+
+; Roll Forward
+[Statedef 900]
+type    = S
+movetype = I
+physics = S
+anim = 770
+sprpriority = 2
+ctrl = 0
+
+[State 900, Pause]
+type = superpause
+trigger1 = (prevstateno = [150,155])
+time = 15
+movetime = 15
+sound = s2,103
+anim = -1
+darken = 0
+poweradd = -(1000-(500*(life < p2life)))
+persistent = 0
+
+[State 900, Flash]
+type = EnvColor
+trigger1 = (prevstateno = [150,155])
+value = 255,255,255
+time = 3
+under = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 900, Playsnd]
+type = PlaySnd
+trigger1 = AnimElemTime(3) = 1
+value = s11,201
+channel = 0
+persistent = 0
+ignorehitpause = 1
+
+[State 900, Playsnd]
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 1
+value = s2,14
+persistent = 0
+ignorehitpause = 1
+
+[State 900, FX]
+type = Explod
+trigger1 = AnimElem = 1
+anim = 6322
+scale = 0.75,0.75
+pos = 0,0
+postype = p1
+bindtime = 1
+sprpriority = 5
+ownpal = 1
+removetime = -2
+removeongethit = 1
+ignorehitpause = 1
+
+[state 900, Push]
+type = PlayerPush
+trigger1 = time <= 29
+value = 0
+
+[state 900, Vuln]
+type = hitby
+trigger1 = time <= 24
+value = SCA,AT
+
+[state 900, Invuln]
+type = nothitby
+trigger1 = time = [5,24]
+value = ,AA,AP
+
+[State 900, Palfx]
+Type = PalFX
+Trigger1 = Time = [5,24]
+Time = 1
+Add = 210-time*5,210-time*5,210-time*5
+
+[State 900, Velset]
+type = VelSet
+trigger1 = time = [4,22]
+x = cond((prevstateno = 100),7.5,6)
+
+[State 900, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Roll Backward
+[Statedef 901]
+type    = S
+movetype = I
+physics = S
+anim = 780
+sprpriority = 2
+ctrl = 0
+
+[State 901, Playsnd]
+type = PlaySnd
+trigger1 = AnimElemTime(3) = 1
+value = s11,201
+channel = 0
+persistent = 0
+ignorehitpause = 1
+
+[State 901, Playsnd]
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 1
+value = s2,14
+persistent = 0
+ignorehitpause = 1        
+
+[State 901, FX]
+type = Explod
+trigger1 = AnimElem = 1
+anim = 6322
+scale = 0.75,0.75
+pos = 0,0
+postype = p1
+bindtime = 1
+facing = -1
+sprpriority = 5
+ownpal = 1
+removetime = -2
+removeongethit = 1
+ignorehitpause = 1
+
+[state 901, Push]
+type = PlayerPush
+trigger1 = time <= 32
+value = 0
+
+[state 901, Vuln]
+type = hitby
+trigger1 = time <= 24
+value = SCA,AT
+
+[state 901, Invuln]
+type = nothitby
+trigger1 = time = [5,24]
+value = ,AA,AP
+
+[State 901, Palfx]
+Type = PalFX
+Trigger1 = Time = [5,24]
+Time = 1
+Add = 210-time*5,210-time*5,210-time*5
+
+[State 901, Velset]
+type = VelSet
+trigger1 = time = [4,22]
+x = -6
+
+[State 901, 4]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+
+; Air Dodge
+[Statedef 902]
+type    = A
+movetype= I
+physics = A
+ctrl = 0
+anim = 790
+sprpriority = -1
+ctrl = 0
+
+[State 902, Pause]
+type = superpause
+trigger1 = (prevstateno = [150,155])
+time = 15
+movetime = 15
+sound = s2,103
+anim = -1
+darken = 0
+poweradd = -(1000-(500*(life < p2life)))
+persistent = 0
+
+[State 902, Flash]
+type = EnvColor
+trigger1 = (prevstateno = [150,155])
+value = 255,255,255
+time = 3
+under = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 902, Playsnd]
+type = PlaySnd
+trigger1 = AnimElemTime(3) = 1
+value = s11,201
+channel = 0
+persistent = 0
+ignorehitpause = 1
+
+[State 902, Playsnd]
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 1
+value = s2,14
+persistent = 0
+ignorehitpause = 1
+
+[State 902, Afterimage]
+type = AfterImage
+trigger1 = 1
+time = 1
+trans = add1
+length = 6
+timeGap = 3
+frameGap = 1
+palBright = 0, 0, 0
+palContrast = 128,128,150
+palAdd = 0,0,0
+palMul = 0.9,0.9,0.9
+
+[State 902, Invuln]
+type = NotHitBy
+trigger1 = time < 19
+value = ,AA,AP
+time = 1
+
+[State 902, Vuln]
+type = HitBy
+trigger1 = time < 19
+value = ,AT
+time = 1
+
+[State 902, Push]
+type = PlayerPush
+trigger1 = 1
+value = 0
+
+[State 902, Velset]
+Type = VelSet
+TriggerAll = Vel x != 0
+Trigger1 = Time = 0
+x = vel x
+
+[State 902, Turn] 
+Type = Turn
+Trigger1 = Time = 15
+Trigger1 = P2Dist x < 0
+
+[State 902, Palfx]
+Type = PalFX
+Trigger1 = Time = [0,14]
+Time = 1
+Add = 210-time*5,210-time*5,210-time*5
+
+[State 902, End]
+type = ChangeState
+trigger1 = pos y >= -10
+value = 51
+anim = 55
+ctrl = 1
+
+[State 902, End]
+type = changestate
+trigger1 = Animtime = 0
+value = 903
+ctrl = 0
+
+;---------------------------------------------------------------------------
+
+; Air Dodge End
+[Statedef 903]
+type    = A
+physics = A
+ctrl = 1
+
+[State 903, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1 
+value = 41
+persistent = 0
+
+[State 921, 1]
+type = Null
+trigger1 = 1
+
+;---------------------------------------------------------------------------
+
+; Recoil Guard
+[Statedef 910]
+type = A
+movetype = I
+physics = N
+anim = 1
+ctrl = 0
+sprpriority = var(1) := 0
+
+[State 910, TargetDrop]
+type = TargetDrop
+trigger1 = 1
+ignorehitpause = 1
+
+[State 910, Turn]
+type = Turn
+trigger1 = facing != root,facing 
+ignorehitpause = 1
+
+[State 910, BindToRoot]
+type = BindToRoot
+trigger1 = 1
+time = 1
+pos = 0,0
+
+[State 910, ChangeState]
+type = ChangeState
+triggerall = root,AIlevel = 0
+triggerall = Root,StateType = S
+triggerall = Root,command = "back"
+trigger1 = Root,Ctrl
+trigger2 = var(1) := root,movereversed && root,stateno = 916
+value = 911
+ignorehitpause = 1
+
+[State 910, ChangeState]
+type = ChangeState
+triggerall = root,AIlevel = 0
+triggerall = Root,StateType = C
+triggerall = Root,command = "back"
+trigger1 = Root,Ctrl
+trigger2 = var(1) := root,movereversed && root,stateno = 916
+value = 912
+
+[State 910, ChangeState]
+type = ChangeState
+triggerall = root,AIlevel = 0
+triggerall = Root,StateType = A
+triggerall = Root,command = "back"
+trigger1 = Root,Ctrl
+trigger2 = var(1) := root,movereversed && root,stateno = 916
+value = 913
+
+[State 910, ChangeState]
+type = ChangeState
+triggerall = Root,AIlevel > 0 && roundstate = 2
+triggerall = (random <= 999*(root,AILevel**2)/64)
+trigger1 = (root,ctrl || root,stateno <= 52 || (root,stateno = [100,101]) || (root,stateno = [120,140]))
+trigger2 = var(1) := root,movereversed && root,stateno = 916
+value = cond((root,statetype = C),912,cond((root,statetype = A),913,911))
+
+;----------------------------------------------------------------------
+
+; Recoil Guard (stand)
+[Statedef 911]
+type = S
+movetype = I
+physics = N
+anim = 900
+ctrl = 0
+sprpriority = 3
+
+[State 911, BindToRoot]
+type = BindToRoot
+trigger1 = 1
+time = 1
+pos = 0,0
+
+[State 911, Reversaldef]
+type = ReversalDef
+trigger1 = 1
+reversal.attr = SA,AA,AP
+sparkxy = 0,0
+sparkno = -1
+numhits = 0
+p1stateno = 915
+pausetime = 1,2
+ignorehitpause = 1
+
+[State 911, HitOverRide]
+type = HitOverRide
+trigger1 = 1
+attr = SCA,AA,AP
+slot = 0
+stateno = 915
+time = -1
+ignorehitpause = 1
+
+[State 911, HitBy]
+type = HitBy
+trigger1 = 1
+value = SA,AA
+ignorehitpause = 1
+
+[State 911, HitBy]
+type = HitBy
+trigger1 = 1
+value = SCA,AP
+ignorehitpause = 1
+
+[State 911, ChangeAnim]
+type = ChangeAnim
+trigger1 = Time > 10 && Root,AIlevel = 0
+trigger2 = root,statetype != S
+trigger3 = root,movetype = A && !root,movereversed
+trigger4 = root,movetype = H && root,stateno != [120,155]
+trigger5 = root,stateno = [900,903]
+value = 1
+
+[State 911, ChangeState]
+type = ChangeState
+trigger1 = Time >= 30 && (Root,Command != "holdback")
+value = 910
+
+[State 911, ChangeState]
+type = ChangeState
+trigger1 = root,stateno = 916
+value = 915
+
+;----------------------------------------------------------------------
+
+; Recoil Guard (crouch)
+[Statedef 912]
+type = C
+movetype = I
+physics = N
+anim = 901
+ctrl = 0
+sprpriority = 3
+
+[State 912, BindToRoot]
+type = BindToRoot
+trigger1 = 1
+time = 1
+pos = 0,0
+
+[State 912, Reversaldef]
+type = ReversalDef
+trigger1 = 1
+reversal.attr = C,AA,AP
+sparkxy = 0,0
+sparkno = -1
+numhits = 0
+p1stateno = 915
+pausetime = 1,2
+ignorehitpause = 1
+
+[State 912, HitOverRide]
+type = HitOverRide
+trigger1 = 1
+attr = SCA,AA,AP
+slot = 0
+stateno = 915
+time = -1
+ignorehitpause = 1
+
+[State 912, HitBy]
+type = HitBy
+trigger1 = 1
+value = C,AA
+ignorehitpause = 1
+
+[State 912, HitBy]
+type = HitBy
+trigger1 = 1
+value = SCA,AP
+ignorehitpause = 1
+
+[State 912, ChangeAnim]
+type = ChangeAnim
+trigger1 = Time > 10 && Root,AIlevel = 0
+trigger2 = root,statetype != C
+trigger3 = root,movetype = A && !root,movereversed
+trigger4 = root,movetype = H && root,stateno != [120,155]
+trigger5 = root,stateno = [900,903]
+value = 1
+
+[State 912, ChangeState]
+type = ChangeState
+trigger1 = Time >= 30 && (Root,Command != "holdback")
+value = 910
+
+[State 912, ChangeState]
+type = ChangeState
+trigger1 = root,stateno = 916
+value = 915
+
+;----------------------------------------------------------------------
+
+; Recoil Guard (air)
+[Statedef 913]
+type = A
+movetype = I
+physics = N
+anim = 902
+ctrl = 0
+sprpriority = 3
+
+[State 913, BindToRoot]
+type = BindToRoot
+trigger1 = 1
+time = 1
+pos = 0,0
+
+[State 913, Reversaldef]
+type = ReversalDef
+trigger1 = 1
+reversal.attr = SCA,AA,AP
+sparkxy = 0,0
+sparkno = -1
+numhits = 0
+p1stateno = 915
+pausetime = 1,2
+ignorehitpause = 1
+
+[State 913, HitOverRide]
+type = HitOverRide
+trigger1 = 1
+attr = SCA,AA,AP
+slot = 0
+stateno = 915
+time = -1
+ignorehitpause = 1
+
+[State 913, HitBy]
+type = HitBy
+trigger1 = 1
+value = SA,AA
+ignorehitpause = 1
+
+[State 913, HitBy]
+type = HitBy
+trigger1 = 1
+value = SCA,AP
+ignorehitpause = 1
+
+[State 913, ChangeAnim]
+type = ChangeAnim
+trigger1 = Time > 10 && Root,AIlevel = 0
+trigger2 = root,statetype != A
+trigger3 = root,movetype = A && !root,movereversed
+trigger4 = root,movetype = H && root,stateno != [120,155]
+trigger5 = root,stateno = [900,903]
+value = 1
+
+[State 913, ChangeState]
+type = ChangeState
+trigger1 = Time >= 30 && (Root,Command != "holdback")
+value = 910
+
+[State 913, ChangeState]
+type = ChangeState
+trigger1 = root,stateno = 916
+value = 915
+
+;----------------------------------------------------------------------
+
+; Recoil Guard (standby)
+[Statedef 915]
+type = U
+movetype = I
+physics = U
+anim = 1
+ctrl = 0
+sprpriority = var(1) := 0
+
+[State 915, AssertSpecial]
+type = AssertSpecial
+trigger1 = 1
+flag = invisible
+ignorehitpause = 1
+
+[State 915, FX]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 950
+PosType = P1
+Pos = 30,-50
+scale = 0.5,0.5
+Ownpal = 0
+trans = addalpha
+alpha = 128,256
+SprPriority = 5
+ID = 910
+pausemovetime = 9999
+supermovetime = 9999
+ignorehitpause = 1
+persistent = 0
+
+[State 915, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+value = S2,111
+volumescale = 250
+ignorehitpause = 0
+persistent = 0
+
+[State 915, ChangeState]
+type = ChangeState
+trigger1 = root,stateno != 916
+trigger1 = Time >= 20 && (Root,Command != "holdback" || Root,AIlevel)
+value = 910
+
+;---------------------------------------------------------------------------
+
+; Recoil Guarding
+[Statedef 916]
+type = U
+movetype = I
+physics = N
+anim = cond((statetype = S),150,cond((statetype = C),151,152))
+velset = 0,0
+ctrl = 0
+poweradd = 100
+
+[State 916, Projectile Negator]
+type = Projectile
+trigger1 = 1
+projanim = cond((statetype = C),901,cond((statetype = A),902,900))
+projremovetime = 1
+projpriority = 100
+offset = 0,0
+postype = p1
+ground.type = None
+attr = SCA,HP
+hitflag = MAFP
+sparkno = -1
+projhitanim = 1
+projremanim = 1
+projcancelanim = 1
+ignorehitpause = 1
+
+[State 916, HitOverride]
+type = HitOverride
+trigger1 = 1
+attr = SCA,AA,AP
+stateno = 140
+ignorehitpause = 1
+
+[State 916, VelSet]
+type = VelSet
+trigger1 = 1
+x = 0
+y = 0
+ignorehitpause = 1
+
+[State 916, PosFreeze]
+type = PosFreeze
+trigger1 = 1
+value = 1
+ignorehitpause = 1
+
+[State 916, ChangeState]
+type = ChangeState
+trigger1 = time > 20
+value = 140
+ctrl = 1

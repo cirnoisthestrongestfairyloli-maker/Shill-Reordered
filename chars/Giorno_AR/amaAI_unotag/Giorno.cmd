@@ -1310,6 +1310,47 @@ time = 1
 [Statedef -1]
 
 ;---------------------------------------------------------------------------
+;Abstract Reordered: only 3 divekicks per combo. ar_dkn = divekicks used, ar_dkin = already counted this one.
+[State -1, AR divekick combo over]
+type = MapSet
+triggerall = !ishelper
+trigger1 = numenemy && !(stateno = 1900 || stateno = 1910 || stateno = 1920 || stateno = 11900)
+trigger1 = enemynear, movetype != H
+map = "ar_dkn"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR divekick left]
+type = MapSet
+triggerall = !ishelper
+trigger1 = !(stateno = 1900 || stateno = 1910 || stateno = 1920 || stateno = 11900)
+map = "ar_dkin"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR divekick refused]
+type = ChangeState
+value = 50
+triggerall = !ishelper && (stateno = 1900 || stateno = 1910 || stateno = 1920 || stateno = 11900)
+trigger1 = map(ar_dkin) = 0 && map(ar_dkn) >= 3
+
+[State -1, AR divekick count]
+type = MapAdd
+triggerall = !ishelper && (stateno = 1900 || stateno = 1910 || stateno = 1920 || stateno = 11900)
+trigger1 = map(ar_dkin) = 0
+map = "ar_dkn"
+value = 1
+
+[State -1, AR divekick counted]
+type = MapSet
+triggerall = !ishelper
+trigger1 = (stateno = 1900 || stateno = 1910 || stateno = 1920 || stateno = 11900)
+map = "ar_dkin"
+value = 1
+ignorehitpause = 1
+
+
+;---------------------------------------------------------------------------
 ;Abstract Reordered: burst (Kamijo's) - A+B+C while being hit, recharges in 75 s (var(52))
 [State -1, AR burst round reset]
 type = VarSet

@@ -112,8 +112,8 @@ y = 10
 [State 0, super]
 type = superpause
 trigger1 = time = 1
-time = 29
-movetime = 29
+time = 12   ;AR: short, so the cancel combos
+movetime = 12
 anim = -1
 sound = -1
 darken = 0
@@ -126,7 +126,7 @@ persistent = 0
 type = BGPalfx
 trigger1 = time = 1
 mul = 128,128,128
-time = 29
+time = 12
 ignorehitpause = 1
 persistent = 0
 
@@ -139,47 +139,44 @@ persistent = 0
 
 [state 0 - More power next use]
 type = varadd
-trigger1 = time = 20
+trigger1 = time = 8
 var(50) = 1
 
-[State 0, end]
-type = changestate
-trigger1 = time = 30
-;Abstract Reordered: the cancel also switches Gold Experience (stays as it is when it cannot)
-value = ifelse(var(49), ifelse(var(47) = 0 && NumHelper(5656) = 0 && PalNo != 9999, 830, 0), ifelse(var(7) = 0 && numhelper(1001) = 0 && NumHelper(2) = 0 && ifelse(NumHelper(10000), helper(10000),stateno = 999, 1) && (PalNo != 9999 || fvar(1) = 80), 10820, 0))
+;Abstract Reordered: the cancel switches Gold Experience instantly and returns control, so it chains into moves
+[State 700, AR stand helper]
+type = Helper
+triggerall = !var(49)
+triggerall = var(7) = 0 && numhelper(1001) = 0 && NumHelper(2) = 0
+triggerall = ifelse(NumHelper(10000), helper(10000), stateno = 999, 1) && (PalNo != 9999 || fvar(1) = 80)
+trigger1 = time = 13
+helpertype = normal
+name = "are"
+pos = 0,0
+postype = p1
+stateno = 5656
+ownpal = 1
+
+[State 700, AR stand helper flag]
+type = VarSet
+triggerall = !var(49)
+triggerall = var(7) = 0 && numhelper(1001) = 0 && NumHelper(2) = 0
+triggerall = ifelse(NumHelper(10000), helper(10000), stateno = 999, 1) && (PalNo != 9999 || fvar(1) = 80)
+trigger1 = time = 13
+var(2) = 1
+
+[State 700, AR stand toggle]
+type = VarSet
+trigger1 = time = 13
+var(49) = cond(var(49), cond(var(47) = 0 && NumHelper(5656) = 0 && PalNo != 9999, 0, var(49)), cond(var(7) = 0 && numhelper(1001) = 0 && NumHelper(2) = 0 && cond(NumHelper(10000), helper(10000), stateno = 999, 1) && (PalNo != 9999 || fvar(1) = 80), cond(var(51) = 1, 40000, 10000), 0))
+
+[State 700, AR end]
+type = ChangeState
+trigger1 = time = 13
+value = 0
 ctrl = 1
 ignorehitpause = 1
-persistent = 0
 
-; Common state file for M.U.G.E.N beta 2002.04.14
-;
-; System variables usage
-; ----------------------
-; Var name    Type   Purpose
-; --------    ----   -------
-; sysvar(0)   Temp   Set by state 5081 (HITL_SLIDE) to 1 to prevent
-;                    showing ground hit frame in state 5110 (HIT_LIEDOWN).
-;                    Used by guarding states.
-; sysvar(1)   Temp   Used by state 40 (Jump Start) amd 45 (Air Jump Start)
-;                    to keep track of which way to jump.
-;                    Used by state 5100 and 5110 to remember downward
-;                    velocity of player just before hitting the ground.
-;                    Used in state 5080 for storing the anim # to display.
 
-; The following states have special handling within MUGEN, and should be
-; overridden with caution:
-; Jump Start (40): airjumping bookkeeping at time = 0
-; All guard states (120-155): guard handling throughout state
-; Hit_trip, shaking (5070): defence increases at time = 0
-; Hit_bounce (5100): defence increases at time = 0, player becomes
-;                    invincible if within 10 ticks of getting up
-; Hit_liedown (5110): player changes to get-up state (5120) when ready
-; Hit_getup (5120): player's defence is restored to normal at time = 0
-; Hitfall_recover (5200): player's defence is restored at time = 0
-; Hitfall_airrecover (5210): player's defence is restored at time = 0
-
-;---------------------------------------------------------------------------
-; Stand
 [Statedef 0]
 type = S
 physics = S

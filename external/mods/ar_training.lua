@@ -45,7 +45,13 @@ local function tick()
 		D.last, D.combo, pct, D.hits, D.max, D.maxhits)
 	local ts = motif.title_info.textinput.TextSpriteData
 	textImgReset(ts)
-	pcall(textImgSetPos, ts, 40, 190)
+	-- matches run at the stage's own shape (often 4:3), which cuts the sides off the 1280x720 menu space:
+	-- start from the edge that is really visible
+	local aspect = 4 / 3
+	local ok, w, h = pcall(function() return screenWidth(), screenHeight() end)
+	if ok and tonumber(w) and tonumber(h) and h > 0 then aspect = w / h end
+	local left = math.max(0, (1280 - 720 * aspect) / 2)
+	pcall(textImgSetPos, ts, math.floor(left) + 24, 250)
 	pcall(textImgSetScale, ts, 0.6, 0.6)
 	pcall(textImgSetLayerno, ts, 1)
 	textImgSetText(ts, text)

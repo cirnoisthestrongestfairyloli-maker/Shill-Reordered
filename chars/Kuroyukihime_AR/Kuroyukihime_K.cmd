@@ -1342,6 +1342,7 @@ trigger5 = Time <= 32
 
 [State -1, Flashing EX]
 type = Changestate
+triggerall = !numhelper(2101) && !numhelper(2201)   ;AR: her stand is still busy
 value = 2200
 triggerall = command = "Flashing EX"
 triggerall = statetype != A
@@ -1360,6 +1361,7 @@ trigger7 = Time <= 32
 
 [State -1, AP Flashing EX]
 type = Changestate
+triggerall = !numhelper(2101) && !numhelper(2201)   ;AR: her stand is still busy
 value = 2200
 triggerall = command = "Flashing EX"
 triggerall = statetype != A
@@ -1378,6 +1380,7 @@ trigger7 = Time <= 32
 
 [State -1, Air Flashing EX]
 type = Changestate
+triggerall = !numhelper(2101) && !numhelper(2201)   ;AR: her stand is still busy
 value = 2230
 triggerall = command = "Flashing EX"
 triggerall = statetype = A
@@ -1394,6 +1397,7 @@ trigger5 = Time <= 32
 
 [State -1, AP Air Flashing EX]
 type = Changestate
+triggerall = !numhelper(2101) && !numhelper(2201)   ;AR: her stand is still busy
 value = 2230
 triggerall = command = "Flashing EX"
 triggerall = statetype = A
@@ -1410,6 +1414,7 @@ trigger5 = Time <= 32
 
 [State -1, Barraging EX]
 type = Changestate
+triggerall = !numhelper(2101) && !numhelper(2201)   ;AR: her stand is still busy
 value = 2100
 triggerall = command = "Barraging EX"
 triggerall = statetype != A
@@ -1429,6 +1434,7 @@ trigger8 = StateNo = 5120 && time = [4,9]
 
 [State -1, AP Barraging EX]
 type = Changestate
+triggerall = !numhelper(2101) && !numhelper(2201)   ;AR: her stand is still busy
 value = 2100
 triggerall = command = "Barraging EX"
 triggerall = statetype != A
@@ -1448,6 +1454,7 @@ trigger8 = StateNo = 5120 && time = [4,9]
 
 [State -1, Piercing EX]
 type = Changestate
+triggerall = !numhelper(2101) && !numhelper(2201)   ;AR: her stand is still busy
 value = 2000
 triggerall = command = "Piercing EX"
 triggerall = statetype != A
@@ -1466,6 +1473,7 @@ trigger7 = Time <= 32
 
 [State -1, AP Piercing EX]
 type = Changestate
+triggerall = !numhelper(2101) && !numhelper(2201)   ;AR: her stand is still busy
 value = 2000
 triggerall = command = "Piercing EX"
 triggerall = statetype != A
@@ -1484,6 +1492,7 @@ trigger7 = Time <= 32
 
 [State -1, Air Piercing EX]
 type = Changestate
+triggerall = !numhelper(2101) && !numhelper(2201)   ;AR: her stand is still busy
 value = 2030
 triggerall = command = "Piercing EX"
 triggerall = statetype = A
@@ -1500,6 +1509,7 @@ trigger5 = Time <= 32
 
 [State -1, AP Air Piercing EX]
 type = Changestate
+triggerall = !numhelper(2101) && !numhelper(2201)   ;AR: her stand is still busy
 value = 2030
 triggerall = command = "Piercing EX"
 triggerall = statetype = A
@@ -1867,3 +1877,56 @@ trigger1=movecontact
 trigger2 = Var(49) > 0
 trigger2 = Command = "holdup"
 trigger2 = StateNo = 1100 && Time > 25
+
+;===========================================================================
+; Abstract Reordered: EX desync. Once an EX special has hit or been blocked she is free to move, attack or use
+; a super, while her stand carries on with the attack. (A couple of frames after contact, so the hit effects start.)
+[State -1, AR desync clear]
+type = MapSet
+triggerall = !ishelper
+trigger1 = !numhelper(2201)
+map = "ar_desync"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR desync flag Genocide]
+type = MapSet
+triggerall = !ishelper && numhelper(2201)
+trigger1 = (stateno = 2200 || stateno = 2230) && (helper(2201), movecontact) >= 2
+map = "ar_desync"
+value = 1
+
+[State -1, AR desync Vorpal Strike]
+type = ChangeState
+value = 0
+ctrl = 1
+triggerall = !ishelper && roundstate = 2
+trigger1 = stateno = 2000 && movecontact >= 2
+
+[State -1, AR desync Vorpal Strike air]
+type = ChangeState
+value = 50
+ctrl = 1
+triggerall = !ishelper && roundstate = 2
+trigger1 = stateno = 2030 && movecontact >= 2
+
+[State -1, AR desync Eclipse]
+type = ChangeState
+value = 0
+ctrl = 1
+triggerall = !ishelper && roundstate = 2 && numhelper(2101)
+trigger1 = stateno = 2100 && (helper(2101), movecontact) >= 2
+
+[State -1, AR desync Genocide Ripper]
+type = ChangeState
+value = 0
+ctrl = 1
+triggerall = !ishelper && roundstate = 2 && map(ar_desync) = 1
+trigger1 = stateno = 2200
+
+[State -1, AR desync Genocide Ripper air]
+type = ChangeState
+value = 50
+ctrl = 1
+triggerall = !ishelper && roundstate = 2 && map(ar_desync) = 1
+trigger1 = stateno = 2230

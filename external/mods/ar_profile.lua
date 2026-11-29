@@ -161,6 +161,16 @@ P.icons = {
 }
 local custom = {}
 
+-- backgrounds the player added with "Add card backgrounds.bat": id|name|frames|ticks|zoom|file
+for line in readFile('data/AbstractReordered/lobby/cardbg_user.txt'):gmatch('[^\r\n]+') do
+	local id, name, frames, ticks, zoom = line:match('^(%d+)|([^|]*)|(%d+)|(%d+)|(%d+)|')
+	if id then
+		local b = {id = tonumber(id), name = clean(name, 40), zoom = tonumber(zoom)}
+		if tonumber(frames) > 1 then b.frames, b.ticks = tonumber(frames), math.max(1, tonumber(ticks)) end
+		P.backgrounds[#P.backgrounds + 1] = b
+	end
+end
+
 -- roster: folder key -> sprite number in cadenza.sff, in select.def order
 local roster, spriteOf
 local function loadRoster()

@@ -1625,3 +1625,280 @@ trigger1 = ctrl
 trigger2 = stateno = [400,430]
 trigger2 = (movecontact || movereversed)
 ignorehitpause = 1
+
+;===========================================================================
+; Abstract Reordered: reverse beat. A normal that hit or was blocked cancels into any other normal,
+; heavy into light included, each one once per string.
+[State -1, AR rb used 200]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 200
+map = "ar_rb200"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb used 210]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 210
+map = "ar_rb210"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb used 220]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 220
+map = "ar_rb220"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb used 300]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 300
+map = "ar_rb300"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb used 310]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 310
+map = "ar_rb310"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb used 320]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 320
+map = "ar_rb320"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb used 330]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 330
+map = "ar_rb330"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb used 400]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 400
+map = "ar_rb400"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb used 410]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 410
+map = "ar_rb410"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb used 415]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 415
+map = "ar_rb415"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb used 420]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 420
+map = "ar_rb420"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb used 430]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 430
+map = "ar_rb430"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR rb clear 200]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb200"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR rb clear 210]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb210"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR rb clear 220]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb220"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR rb clear 300]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb300"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR rb clear 310]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb310"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR rb clear 320]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb320"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR rb clear 330]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb330"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR rb clear 400]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb400"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR rb clear 410]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb410"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR rb clear 415]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb415"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR rb clear 420]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb420"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR rb clear 430]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl || movetype != A
+map = "ar_rb430"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR reverse beat 200]
+type = ChangeState
+value = 200
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype != A
+triggerall = movecontact && map(ar_rb200) = 0
+triggerall = numhelper(10371) && (helper(10371), var(0) = [1,3]) && !(helper(10371), sysvar(1) & 8)
+trigger1 = stateno = 210 || stateno = 220 || stateno = 300 || stateno = 310 || stateno = 320 || stateno = 330
+
+[State -1, AR reverse beat 210]
+type = ChangeState
+value = 210
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype != A
+triggerall = movecontact && map(ar_rb210) = 0
+triggerall = numhelper(10371) && (helper(10371), var(1) = [1,3]) && !(helper(10371), sysvar(1) & 8)
+trigger1 = stateno = 200 || stateno = 220 || stateno = 300 || stateno = 310 || stateno = 320 || stateno = 330
+
+[State -1, AR reverse beat 220]
+type = ChangeState
+value = 220
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype != A
+triggerall = movecontact && map(ar_rb220) = 0
+triggerall = numhelper(10371) && (helper(10371), var(2) = [1,3]) && !(helper(10371), sysvar(1) & 8)
+trigger1 = stateno = 200 || stateno = 210 || stateno = 300 || stateno = 310 || stateno = 320 || stateno = 330
+
+[State -1, AR reverse beat 300]
+type = ChangeState
+value = 300
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype != A
+triggerall = movecontact && map(ar_rb300) = 0
+triggerall = numhelper(10371) && (helper(10371), var(0) = [1,3]) && (helper(10371), sysvar(1) & 8)
+trigger1 = stateno = 200 || stateno = 210 || stateno = 220 || stateno = 310 || stateno = 320 || stateno = 330
+
+[State -1, AR reverse beat 310]
+type = ChangeState
+value = 310
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype != A
+triggerall = movecontact && map(ar_rb310) = 0
+triggerall = numhelper(10371) && (helper(10371), var(1) = [1,3]) && (helper(10371), sysvar(1) & 8)
+trigger1 = stateno = 200 || stateno = 210 || stateno = 220 || stateno = 300 || stateno = 320 || stateno = 330
+
+[State -1, AR reverse beat 330]
+type = ChangeState
+value = 330
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype != A
+triggerall = movecontact && map(ar_rb330) = 0
+triggerall = numhelper(10371) && (helper(10371), var(2) = [1,3]) && (helper(10371), sysvar(1) & 8)
+trigger1 = stateno = 200 || stateno = 210 || stateno = 220 || stateno = 300 || stateno = 310 || stateno = 320
+
+[State -1, AR reverse beat 400]
+type = ChangeState
+value = 400
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype = A
+triggerall = movecontact && map(ar_rb400) = 0
+triggerall = numhelper(10371) && (helper(10371), var(0) = [1,3])
+trigger1 = stateno = 410 || stateno = 415 || stateno = 420 || stateno = 430
+
+[State -1, AR reverse beat 410]
+type = ChangeState
+value = 410
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype = A
+triggerall = movecontact && map(ar_rb410) = 0
+triggerall = numhelper(10371) && (helper(10371), var(1) = [1,3])
+trigger1 = stateno = 400 || stateno = 415 || stateno = 420 || stateno = 430
+
+[State -1, AR reverse beat 420]
+type = ChangeState
+value = 420
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype = A
+triggerall = movecontact && map(ar_rb420) = 0
+triggerall = numhelper(10371) && (helper(10371), var(2) = [1,3])
+trigger1 = stateno = 400 || stateno = 410 || stateno = 415 || stateno = 430
+

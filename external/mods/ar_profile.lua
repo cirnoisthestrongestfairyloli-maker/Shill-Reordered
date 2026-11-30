@@ -160,6 +160,13 @@ P.icons = {
 	{key = 'photo_glasses', name = 'Glasses', i = 0},
 }
 local custom = {}
+-- icons made with "Card Maker.bat": key|name|image|file, pictures in lobby/cardbg.sff group 100
+for line in readFile('data/AbstractReordered/lobby/icons_user.txt'):gmatch('[^\r\n]+') do
+	local key, name, i = line:match('^([%w_]+)|([^|]*)|(%d+)|')
+	if key then
+		P.icons[#P.icons + 1] = {key = key:lower(), name = name, i = tonumber(i), user = true}
+	end
+end
 
 -- backgrounds the player added with "Add card backgrounds.bat": id|name|frames|ticks|zoom|file
 for line in readFile('data/AbstractReordered/lobby/cardbg_user.txt'):gmatch('[^\r\n]+') do
@@ -293,7 +300,11 @@ end
 local function putIcon(key, x, y, s, clip, animKey, layer)
 	local c = custom[key]
 	if c then
-		put(sprite(LOBBY, 25, c.i, animKey, layer), x, y, s, clip)
+		if c.user then
+			put(sprite('data/AbstractReordered/lobby/cardbg.sff', 100, c.i, animKey, layer), x, y, s, clip)
+		else
+			put(sprite(LOBBY, 25, c.i, animKey, layer), x, y, s, clip)
+		end
 		return
 	end
 	local n = spriteOf[key] or spriteOf[roster[1]]

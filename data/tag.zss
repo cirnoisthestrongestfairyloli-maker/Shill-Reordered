@@ -518,7 +518,7 @@ if !isHelper && map(_ar_asOn) = 1 && map(_ar_asKind) = 4 {
 			powerAdd{value: (map(_ar_fuPw) - map(_ar_fuCost)) - power}
 		}
 		# it always hits: hold the opponent in place until the super touches them
-		if map(_ar_fuHit) = 0 && $n < 150 {
+		if map(_ar_fuHit) = 0 && $n < cond(map(_ar_fuState) = 3400 || map(_ar_fuState) = 3410, 600, 150) {
 			let ldr = enemy, teamLeader;
 			let vic = player($ldr), id;
 			if (playerId($vic), map(_ar_heldDone)) = 1 {
@@ -526,6 +526,11 @@ if !isHelper && map(_ar_asOn) = 1 && map(_ar_asKind) = 4 {
 			} else {
 				mapSet{map: "_ar_held"; value: 3; redirectid: $vic}
 			}
+		}
+		# Hellzone Grenade: the first part only places the balls, so launch them as soon as he is done
+		if map(_ar_fuState) = 3400 && name = "Piccolo Z2" && $n > 30 && (stateNo = const(StateStand) || ctrl) {
+			map(_ar_fuState) := 3410;
+			selfState{value: 3410}
 		}
 		if ($n > 30 && ctrl && stateType != A) || ($n > 60 && stateNo = const(StateStand)) || $n > 900 {
 			map(_ar_asOn) := 0;
@@ -577,22 +582,22 @@ if !isHelper && map(_ar_lv1) = 0 && numPartner > 0 {
 	} else if name = "Satsuki Kiryuin" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3100; map(_ar_c3) := 3000;
 	} else if name = "Weiss Schnee" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3900; map(_ar_c3) := 5000;
 	} else if name = "Yang Xiao Long" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3900; map(_ar_c3) := 5000;
-	} else if name = "Batman" { map(_ar_lv1) := 3100; map(_ar_c1) := 1000; map(_ar_lv3) := 3200; map(_ar_c3) := 3000;
-	} else if name = "Alucard" { map(_ar_lv1) := 568; map(_ar_c1) := 1000; map(_ar_lv3) := 8800; map(_ar_c3) := 3000;
+	} else if name = "Batman" { map(_ar_lv1) := 2100; map(_ar_c1) := 1000; map(_ar_lv3) := 3200; map(_ar_c3) := 3000;
+	} else if name = "Alucard" { map(_ar_lv1) := 568; map(_ar_c1) := 1000; map(_ar_lv3) := 1200; map(_ar_c3) := 1000;
 	} else if name = "Lilith" { map(_ar_lv1) := 1000; map(_ar_c1) := 1000; map(_ar_lv3) := 900; map(_ar_c3) := 3000;
 	} else if name = "Ryu" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3300; map(_ar_c3) := 5000;
 	} else if name = "Alex" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3300; map(_ar_c3) := 5000;
 	} else if name = "Rose" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3200; map(_ar_c3) := 5000;
 	} else if name = "Akira Kazama" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3400; map(_ar_c3) := 5000;
 	} else if name = "Terry Bogard" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3400; map(_ar_c3) := 3000;
-	} else if name = "Iori Yagami" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3600; map(_ar_c3) := 3000;
+	} else if name = "Iori Yagami" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 4000; map(_ar_c3) := 3000;
 	} else if name = "Ash Crimson" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3500; map(_ar_c3) := 3000;
 	} else if name = "Angel" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3200; map(_ar_c3) := 5000;
 	} else if name = "Kuroyukihime_K" { map(_ar_lv1) := 4000; map(_ar_c1) := 1000; map(_ar_lv3) := 4100; map(_ar_c3) := 3000;
 	} else if name = "Mokou_RP" { map(_ar_lv1) := 2100; map(_ar_c1) := 1000; map(_ar_lv3) := 4200; map(_ar_c3) := 3000;
 	} else if name = "Yuuka_RP" { map(_ar_lv1) := 2100; map(_ar_c1) := 1000; map(_ar_lv3) := 4100; map(_ar_c3) := 3000;
 	} else if name = "Eri Hasumi" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3300; map(_ar_c3) := 3000;
-	} else if name = "Gohan Z2" { map(_ar_lv1) := 2330; map(_ar_c1) := 1000; map(_ar_lv3) := 2700; map(_ar_c3) := 3000;
+	} else if name = "Gohan Z2" { map(_ar_lv1) := 2330; map(_ar_c1) := 1000; map(_ar_lv3) := 2900; map(_ar_c3) := 3000;
 	} else if name = "Shin Akuma" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 4000; map(_ar_c3) := 3000;
 	} else if name = "Piccolo Z2" { map(_ar_lv1) := 3200; map(_ar_c1) := 1000; map(_ar_lv3) := 3400; map(_ar_c3) := 3000;
 	}
@@ -871,6 +876,6 @@ if time = 0 {
 	posSet{y: 0}
 	changeAnim{value: cond(selfAnimExist(5000), 5000, 0)}
 }
-if time > 150 {
+if time > 600 {
 	selfState{value: const(StateStand); ctrl: 1}
 }

@@ -386,7 +386,7 @@ type = MapSet
 triggerall = !IsHelper
 trigger1 = 1
 map = "_ar_lv3"
-value = 3600
+value = 4000
 ignorehitpause = 1
 
 [State -1, AR tag super _ar_c3]

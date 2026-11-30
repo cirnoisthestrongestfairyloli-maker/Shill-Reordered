@@ -648,7 +648,7 @@ type = MapSet
 triggerall = !IsHelper
 trigger1 = 1
 map = "_ar_lv3"
-value = 8800
+value = 1200
 ignorehitpause = 1
 
 [State -1, AR tag super _ar_c3]
@@ -656,7 +656,7 @@ type = MapSet
 triggerall = !IsHelper
 trigger1 = 1
 map = "_ar_c3"
-value = 3000
+value = 1000
 ignorehitpause = 1
 
 [State -1, AR shared burst]

@@ -1,3 +1,7 @@
+[Defaults]
+command.time = 15
+command.buffer.time = 4
+
 
 [Command]
 name="el"
@@ -478,7 +482,133 @@ name="AI50"
 command=U,a,D,y,F,z,b,B,a,c,x,y
 time=0
 
+;Abstract Reordered: burst
+[Command]
+name = "ar_burst"
+command = a+b+c
+time = 1
+
 [Statedef -1]
+;=== AR BURST LOGIC ===
+;Abstract Reordered: burst - A+B+C while being hit, recharges in 75 s
+[State -1, AR lifebar ar_bhas]
+type = MapSet
+triggerall = !ishelper
+trigger1 = 1
+map = "ar_bhas"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR lifebar ar_bcd]
+type = MapSet
+triggerall = !ishelper
+trigger1 = 1
+map = "ar_bcd"
+value = map(ar_cd)
+ignorehitpause = 1
+
+[State -1, AR burst round reset]
+type = MapSet
+triggerall = !ishelper
+trigger1 = RoundState < 2
+map = "ar_cd"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR burst recharge]
+type = MapAdd
+triggerall = !ishelper
+trigger1 = RoundState = 2 && map(ar_cd) > 0
+map = "ar_cd"
+value = -1
+ignorehitpause = 1
+
+[State -1, AR burst comeback]
+type = MapAdd
+triggerall = !ishelper
+trigger1 = map(ar_cd) > 0 && movetype = H && life < map(ar_lastlife) && map(ar_start) - life > lifemax * 0.15
+map = "ar_cd"
+value = -30
+ignorehitpause = 1
+
+[State -1, AR burst comeback clamp]
+type = MapSet
+triggerall = !ishelper
+trigger1 = map(ar_cd) < 0
+map = "ar_cd"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_lv1]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_lv1"
+value = 2150
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_c1]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_c1"
+value = 1000
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_lv3]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_lv3"
+value = 2060
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_c3]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_c3"
+value = 2000
+ignorehitpause = 1
+
+[State -1, AR shared burst]
+type = MapSet
+triggerall = !IsHelper && map(_ar_bshare) > 0
+trigger1 = 1
+map = "ar_cd"
+value = map(_ar_bshare) - 1
+ignorehitpause = 1
+
+[State -1, AR burst combo start]
+type = MapSet
+triggerall = !ishelper
+trigger1 = movetype != H
+map = "ar_start"
+value = life
+ignorehitpause = 1
+
+[State -1, AR burst last life]
+type = MapSet
+triggerall = !ishelper
+trigger1 = 1
+map = "ar_lastlife"
+value = life
+ignorehitpause = 1
+
+[State -1, AR burst]
+type = ChangeState
+value = ifelse(StateType = A, 7751, 7750)
+triggerall = !ishelper
+triggerall = command = "ar_burst"
+triggerall = map(ar_cd) = 0
+triggerall = RoundState = 2
+triggerall = Alive
+trigger1 = (stateno = 5000 || stateno = 5010 || stateno = 5020 || stateno = 5070) && Time > 0
+trigger2 = stateno = [5001, 5099]
+trigger2 = stateno != 5000 && stateno != 5010 && stateno != 5020 && stateno != 5070
+
+;=== END AR BURST ===
+
 
 [State ];Lv2 Max Heart Rush (236236 + A+B, 2 bars)
 type=ChangeState

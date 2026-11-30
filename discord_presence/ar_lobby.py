@@ -198,7 +198,9 @@ class Lobby(threading.Thread):
         if self.hosting:
             return "online" if self.room_taken else "hosting"
         if self.searching:
-            return "ranked" if self.ranked else "searching"
+            if self.ranked:
+                return "ranktag" if self.ranked.get("tag") else "ranked"
+            return "searching"
         if self.lobby_open:
             return "lobby"
         try:
@@ -382,7 +384,7 @@ class Lobby(threading.Thread):
                 # answer straight from the lobby socket: they learn us at once, and it lets their replies in
                 self.send({"t": "hello", "status": self.game_status(), "build": self.build,
                            "rank": self.rank_info()}, ip)
-            if p["status"] not in ("searching", "ranked"):
+            if p["status"] not in ("searching", "ranked", "ranktag"):
                 p.pop("searching_since", None)
             else:
                 p.setdefault("searching_since", now)
@@ -391,7 +393,8 @@ class Lobby(threading.Thread):
             cid = str(msg.get("cid", ""))
             theirs = msg.get("ranked") if isinstance(msg.get("ranked"), dict) else None
             # ranked only pairs with ranked (the challenger already waited for a same-build opponent)
-            fits = bool(theirs) == bool(self.ranked)
+            fits = bool(theirs) == bool(self.ranked) and (
+                not theirs or bool(theirs.get("tag")) == bool(self.ranked.get("tag")))
             if self.searching and not self.match and not self.outgoing and fits:
                 auto = bool(msg.get("auto"))
                 reply = {"t": "reply", "cid": cid, "answer": "accept", "port": self.listen_port_of_game(), "auto": auto}
@@ -474,10 +477,12 @@ class Lobby(threading.Thread):
         elif cmd in ("search", "rsearch"):
             self.rmatch = None
             self.ranked = None
-            if cmd == "rsearch":           # arg: char def path | palette | rating
+            if cmd == "rsearch":           # arg: char def path | palette | rating [| char 2 | palette 2 | assist 1 | assist 2]
                 parts = arg.split("|")
                 try:
                     self.ranked = {"char": parts[0][:120], "pal": int(parts[1]), "rating": int(parts[2])}
+                    if len(parts) >= 7:   # 2v2 tag: the second fighter and both assists
+                        self.ranked["tag"] = [parts[3][:120], int(parts[4]), int(parts[5]), int(parts[6])]
                 except (IndexError, ValueError):
                     self.ranked = None
                 arg = "1" if self.ranked else "0"
@@ -524,10 +529,13 @@ class Lobby(threading.Thread):
         try:
             self.rmatch = {"side": side, "opp": opp, "char": _clean(theirs.get("char", ""), 120),
                            "pal": int(theirs.get("pal", 1)), "rating": int(theirs.get("rating", 1000)),
-                           "seed": int(seed or 0)}
+                           "seed": int(seed or 0), "tag": None}
+            tag = theirs.get("tag")
+            if tag:
+                self.rmatch["tag"] = [_clean(tag[0], 120), int(tag[1]), int(tag[2]), int(tag[3])]
             self.log(f"lobby: ranked match vs {opp}: their pick {self.rmatch['char']} pal {self.rmatch['pal']} "
                      f"rating {self.rmatch['rating']}, we are P{side}")
-        except (TypeError, ValueError, AttributeError):
+        except (TypeError, ValueError, AttributeError, IndexError, KeyError):
             self.rmatch = None
 
     def matchmake(self):
@@ -538,7 +546,7 @@ class Lobby(threading.Thread):
         def same_build(p):
             return not self.build or not p.get("build") or p["build"] == self.build
 
-        want = "ranked" if self.ranked else "searching"
+        want = self.game_status() if self.ranked else "searching"
         for pid, p in sorted(self.peers.items(), key=lambda kv: (not same_build(kv[1]), kv[0])):
             if p.get("status") != want or now - self.mm_skip.get(pid, 0) <= 10:
                 continue
@@ -597,6 +605,8 @@ class Lobby(threading.Thread):
         if self.incoming:
             i = self.incoming
             lines.append(f"incoming\t{i['cid']}\t{i['id']}\t{i['name']}\t{int(CHALLENGE_TIMEOUT - (now - i['t']))}")
+        for pid in self.peers:
+            lines.append(self.card_line("peercard:" + str(pid), pid) or "nocard")
         if self.incoming:
             lines.append(self.card_line("inccard", self.incoming.get("id")) or "nocard")
         if self.online:
@@ -608,11 +618,13 @@ class Lobby(threading.Thread):
             opp = self.peers.get(self.online.get("id"), {})
             lines.append(f"online\t{self.online['opp']}\t{self.online['side']}\t{int(opp.get('rtt') or 0)}")
         if self.searching:
-            n = sum(1 for p in self.peers.values() if p.get("status") == ("ranked" if self.ranked else "searching"))
+            want = self.game_status() if self.ranked else "searching"
+            n = sum(1 for p in self.peers.values() if p.get("status") == want)
             lines.append(f"search	{int(now - self.search_since)}	{n}")
         if self.rmatch:
             r = self.rmatch
-            lines.append(f"ranked	{r['side']}	{r['opp']}	{r['char']}	{r['pal']}	{r['rating']}	{r['seed']}")
+            extra = "".join(f"\t{v}" for v in (r.get("tag") or []))
+            lines.append(f"ranked	{r['side']}	{r['opp']}	{r['char']}	{r['pal']}	{r['rating']}	{r['seed']}" + extra)
         if self.match:
             lines.append(f"match\thost\t{self.match['name']}\t{1 if self.match.get('auto') else 0}")
         if self.outgoing:

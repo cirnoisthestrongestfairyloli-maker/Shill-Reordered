@@ -518,6 +518,73 @@ function P.pick(field, p)
 	end
 end
 
+-------------------------------------------------------------------------- lobby and queue screens
+local function ease(k)
+	k = math.max(0, math.min(1, k))
+	return 1 - (1 - k) * (1 - k) * (1 - k)
+end
+
+-- queue screen (matchmaking and ranked): your card on the left; the opponent's slides in once found.
+-- q = {title, lines = {...}, opp = card or nil, found = frames since the opponent was found or nil}
+function P.drawQueue(q, tick)
+	loadRoster()
+	background()
+	text(q.title, 40, 120, 1.0)
+	local mine, rec = P.load(), myRecord()
+	text('YOU', 40, 214, 0.55)
+	P.drawCard(24, 224, mine, rec, 0.98, 0, 'qme')
+	if q.found and q.opp then
+		local x = 668 + (1280 - 668) * (1 - ease(q.found / 30))
+		text('OPPONENT', math.floor(x) + 16, 214, 0.55, 1)
+		P.drawCard(math.floor(x), 224, q.opp.p, q.opp.rec, 0.98, 0, 'qopp')
+		if q.found > 30 then text('VS', 623, 346, 0.9) end
+	else
+		-- an empty slot that breathes while we wait
+		for i = 0, 3 do
+			put(sprite(LOBBY, 21, 0, 'wait' .. i), 668, 228 + i * 53)
+		end
+		text('Waiting for an opponent' .. string.rep('.', math.floor(tick / 20) % 4), 760, 346, 0.6)
+	end
+	for i, line in ipairs(q.lines or {}) do
+		text(line, 40, 500 + (i - 1) * 38, 0.55)
+	end
+end
+
+-- lobby list: rows on the left, the highlighted player's card on the right.
+-- l = {title, entries = {{label, note, card}}, sel, message, hint}
+function P.drawLobby(l)
+	loadRoster()
+	background()
+	text(l.title, 40, 100, 1.0)
+	local visible = 8
+	local top = math.max(1, math.min(l.sel - visible + 1, math.max(1, #l.entries - visible + 1)))
+	if l.sel < top then top = l.sel end
+	for slot = 1, math.min(visible, #l.entries) do
+		local i = top + slot - 1
+		local e, y = l.entries[i], 140 + (slot - 1) * 60
+		put(sprite(LOBBY, 21, i == l.sel and 1 or 0, 'lb' .. slot), 32, y)
+		local textX = 56
+		if e.card then
+			putIcon(e.card.p.icon, 50, y + 2, 0.82, {51, y + 3, 95, y + 47}, 'lbi' .. slot, 0)
+			textX = 108
+		end
+		text(e.label, textX, y + 33, 0.55)
+		if e.note then text(e.note, 420, y + 33, 0.45) end
+	end
+	if #l.entries == 0 then text(l.empty or '', 56, 180, 0.55) end
+	local e = l.entries[l.sel]
+	if e and e.card then
+		P.drawCard(640, 160, e.card.p, e.card.rec, 1, 0, 'lbcard')
+		if e.detail then text(e.detail, 656, 416, 0.55) end
+	else
+		local mine, rec = P.load(), myRecord()
+		P.drawCard(640, 160, mine, rec, 1, 0, 'lbmine')
+		text('This is your card', 656, 416, 0.55)
+	end
+	if l.message then text(l.message, 656, 480, 0.65) end
+	text(l.hint or '', 40, 660, 0.5)
+end
+
 -------------------------------------------------------------------------- CUSTOMIZE
 function P.customize()
 	loadRoster()

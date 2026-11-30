@@ -143,7 +143,7 @@ command.time = 30
 
 ; Default value for the "buffer.time" parameter of a Command. Minimum 1,
 ; maximum 30.
-command.buffer.time = 1
+command.buffer.time = 4
 
 ;-| AI |------------------------------------------------------
 [Command]
@@ -628,7 +628,63 @@ ignorehitpause = 1
 
 ;Abstract Reordered: burst HUD - Touma's BURST gauge, recoloured, just under the lifebar.
 ;var(40) = cooldown ticks (4500 = just used, 0 = ready). Anims 9660-9668, explod IDs = anims.
+[State -1, AR lifebar ar_bhas]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_bhas"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR lifebar ar_bcd]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_bcd"
+value = var(40)
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_lv1]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_lv1"
+value = 3020
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_c1]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_c1"
+value = 1000
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_lv3]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_lv3"
+value = 3060
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_c3]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_c3"
+value = 3000
+ignorehitpause = 1
+
+[State -1, AR shared burst]
+type = VarSet
+triggerall = !IsHelper && map(_ar_bshare) > 0
+trigger1 = 1
+var(40) = map(_ar_bshare) - 1
+ignorehitpause = 1
+
 [State -1, AR burst gauge 9668 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -651,6 +707,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9661 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -673,6 +730,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9660 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -695,6 +753,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9662 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -717,6 +776,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9663 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -739,6 +799,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9664 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -761,6 +822,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9665 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -783,6 +845,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9666 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -805,6 +868,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9667 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -827,6 +891,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9668 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -849,6 +914,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9661 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -871,6 +937,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9660 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -893,6 +960,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9662 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -915,6 +983,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9663 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -937,6 +1006,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9664 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -959,6 +1029,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9665 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -981,6 +1052,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9666 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -1003,6 +1075,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9667 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -1025,6 +1098,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9668 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9668)
@@ -1033,6 +1107,7 @@ ID = 9668
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9661 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9661)
@@ -1041,6 +1116,7 @@ ID = 9661
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9660 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9660)
@@ -1049,6 +1125,7 @@ ID = 9660
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9662 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9662)
@@ -1057,6 +1134,7 @@ ID = 9662
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9663 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9663)
@@ -1065,6 +1143,7 @@ ID = 9663
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9664 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9664)
@@ -1073,6 +1152,7 @@ ID = 9664
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9665 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9665)
@@ -1081,6 +1161,7 @@ ID = 9665
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9666 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9666)
@@ -1089,6 +1170,7 @@ ID = 9666
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9667 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9667)

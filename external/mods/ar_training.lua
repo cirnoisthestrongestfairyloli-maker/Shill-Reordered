@@ -51,7 +51,7 @@ local function tick()
 	local ok, w, h = pcall(function() return screenWidth(), screenHeight() end)
 	if ok and tonumber(w) and tonumber(h) and h > 0 then aspect = w / h end
 	local left = math.max(0, (1280 - 720 * aspect) / 2)
-	pcall(textImgSetPos, ts, math.floor(left) + 24, 250)
+	pcall(textImgSetPos, ts, math.floor(1280 - left) - 250, 250)
 	pcall(textImgSetScale, ts, 0.6, 0.6)
 	pcall(textImgSetLayerno, ts, 1)
 	textImgSetText(ts, text)

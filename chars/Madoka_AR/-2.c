@@ -191,6 +191,7 @@ ignorehitpause = 1
 ;Abstract Reordered: mechanic meter HUD - Kuroko's MAGIC CIRCUIT bar, fill in the parry colour,
 ;bottom corner of the screen (P1 bottom-left, P2 bottom-right), no icon. Only the look changed; the meter logic is untouched.
 [state -2, AR meter HUD frame P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -212,6 +213,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD back P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -233,6 +235,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD fill 7791 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -254,6 +257,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD tick 0 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -275,6 +279,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD frame P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -296,6 +301,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD back P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -317,6 +323,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD fill 7791 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -339,6 +346,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD tick 0 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -360,6 +368,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD scale 7791]
+triggerall = 0   ;AR: shown on the lifebar now
 type = ModifyExplod
 triggerall = !ishelper
 trigger1 = NumExplod(7791)

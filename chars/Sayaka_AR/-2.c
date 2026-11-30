@@ -369,6 +369,7 @@ ignorehitpause = 1
 ;Abstract Reordered: mechanic meter HUD - Kuroko's MAGIC CIRCUIT bar, fill in the parry colour,
 ;bottom of the screen (P1 left, P2 right). Only the look changed; the meter logic is untouched.
 [state -2, AR meter HUD frame P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -390,6 +391,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD back P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -411,6 +413,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD fill 7791 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -432,6 +435,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD fill 7795 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -453,6 +457,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD fill 7796 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -474,6 +479,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD icon 7797 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -495,6 +501,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD icon 7798 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -516,6 +523,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD frame P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -537,6 +545,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD back P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -558,6 +567,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD fill 7791 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -580,6 +590,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD fill 7795 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -602,6 +613,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD fill 7796 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -624,6 +636,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD icon 7797 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -645,6 +658,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD icon 7798 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -666,6 +680,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [state -2, AR meter HUD off 7791]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(7791)
@@ -674,6 +689,7 @@ ID = 7791
 ignorehitpause = 1
 
 [state -2, AR meter HUD off 7795]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(7795)
@@ -682,6 +698,7 @@ ID = 7795
 ignorehitpause = 1
 
 [state -2, AR meter HUD off 7796]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(7796)
@@ -690,6 +707,7 @@ ID = 7796
 ignorehitpause = 1
 
 [state -2, AR meter HUD off 7797]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(7797)
@@ -698,6 +716,7 @@ ID = 7797
 ignorehitpause = 1
 
 [state -2, AR meter HUD off 7798]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(7798)
@@ -706,6 +725,7 @@ ID = 7798
 ignorehitpause = 1
 
 [state -2, AR meter HUD scale 7791]
+triggerall = 0   ;AR: shown on the lifebar now
 type = ModifyExplod
 triggerall = !ishelper
 trigger1 = NumExplod(7791)
@@ -714,6 +734,7 @@ scale = 0.5 * (ifelse((ifelse(var(39) = 0, (RedLife - Life) / (LifeMax * 0.25), 
 ignorehitpause = 1
 
 [state -2, AR meter HUD scale 7795]
+triggerall = 0   ;AR: shown on the lifebar now
 type = ModifyExplod
 triggerall = !ishelper
 trigger1 = NumExplod(7795)
@@ -722,6 +743,7 @@ scale = 0.5 * (1) + 0.00005, .5
 ignorehitpause = 1
 
 [state -2, AR meter HUD scale 7796]
+triggerall = 0   ;AR: shown on the lifebar now
 type = ModifyExplod
 triggerall = !ishelper
 trigger1 = NumExplod(7796)

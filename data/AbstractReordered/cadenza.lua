@@ -70,6 +70,9 @@ AR.data = {
 	['reimu_ar'] = {n = 14, plate_w = 192, bio_w = 1741, q = 40, vphd = true},
 	['eri_ar'] = {n = 55, plate_w = 192, bio_w = 1325, q = 3, vphd = true},
 	['avdol_ar'] = {n = 56, plate_w = 328, bio_w = 1655, q = 3, vphd = true},
+	['gohan_ar'] = {n = 57, plate_w = 146, bio_w = 1829, q = 3, vphd = true},
+	['piccolo_ar'] = {n = 58, plate_w = 192, bio_w = 1659, q = 3, vphd = true},
+	['akuma_ar'] = {n = 59, plate_w = 147, bio_w = 1513, q = 3, vphd = true},
 }
 AR.random = {n = 99, plate_w = 185, bio_w = 758}
 AR.timeW = 169
@@ -181,6 +184,7 @@ function AR.addComingSoon(list)
 	end
 end
 
+AR.silhouette = {}   -- characters that have no select art yet
 -- swap grid portraits for the custom ones (drawn at their own size)
 local function swapPortraits()
 	if not wrapped then
@@ -201,6 +205,14 @@ local function swapPortraits()
 	for _, ch in ipairs(main.t_selChars) do
 		if not ch.ar_portrait and ch.char ~= nil then
 			local d = AR.data[keyOf(ch)]
+			if d == nil and AR.silhouette[keyOf(ch)] then
+				local a = anim(7400, 98)
+				ch.cell_data = a
+				ch.cell_data_ready = true
+				ch.ar_portrait = true
+				portraitAnims[a] = true
+				changed = true
+			end
 			if d ~= nil then
 				local a = anim(7400, d.n)
 				ch.cell_data = a
@@ -854,7 +866,7 @@ AR.rank.bonus = {0, 4, 8, 13, 20, 30}
 AR.rank.modes = {'versus', 'teamversus', 'freebattle', 'arcade', 'netplayversus'}
 AR.rank.file = 'save/ar_ranks.txt'
 -- RANKED (online, one rating per player): arRanked is set by external/mods/ar_lobby.lua for a ranked match
-AR.ranked = {file = 'save/ar_ranked.txt', start = 1000, k = 32, tiers = {0, 1100, 1250, 1400, 1550, 1700},
+AR.ranked = {file = 'save/ar_ranked.txt', tagFile = 'save/ar_ranked_tag.txt', start = 1000, k = 32, tiers = {0, 1100, 1250, 1400, 1550, 1700},
 	bonus = {0, 0, 0, 2, 4, 6}}
 
 local function rcall(names)
@@ -1010,10 +1022,10 @@ function AR.rankedTier(p)
 	return tier
 end
 
-local function rankedLoad()
+local function rankedLoad(file)
 	local c = AR.ranked
 	local t = {rating = c.start, wins = 0, losses = 0, peak = c.start}
-	local f = io.open(c.file, 'r')
+	local f = io.open(file or c.file, 'r')
 	if f then
 		for line in f:lines() do
 			local k, v = line:match('^([%w_]+)=(%-?%d+)')
@@ -1026,9 +1038,10 @@ local function rankedLoad()
 	return t
 end
 
-local function rankedSave(t)
-	pcall(os.remove, AR.ranked.file)          -- io.open 'w' may not truncate in Ikemen
-	local f = io.open(AR.ranked.file, 'w')
+local function rankedSave(t, file)
+	file = file or AR.ranked.file
+	pcall(os.remove, file)          -- io.open 'w' may not truncate in Ikemen
+	local f = io.open(file, 'w')
 	if f then
 		for _, k in ipairs({'rating', 'wins', 'losses', 'peak'}) do
 			f:write(k .. '=' .. math.floor(t[k] or 0) .. '\n')
@@ -1054,7 +1067,8 @@ function AR.rankedFinish(w, g, rk)
 		local new = math.max(0, old + delta(old, rk.ratings[3 - s] or c.start, s == w))
 		out.sides[s] = {old = old, new = new, delta = new - old, tierOld = AR.rankedTier(old), tier = AR.rankedTier(new)}
 	end
-	local t = rankedLoad()
+	local file = rk.tag and c.tagFile or c.file   -- 2v2 tag has its own rating
+	local t = rankedLoad(file)
 	local me = out.sides[rk.side]
 	t.rating = me.new
 	if rk.side == w then
@@ -1064,7 +1078,7 @@ function AR.rankedFinish(w, g, rk)
 	end
 	t.peak = math.max(t.peak or 0, me.new)
 	if not rk.playback then   -- watching a replay must not change the rating
-		rankedSave(t)
+		rankedSave(t, file)
 	end
 	rk.result = out
 	return out
@@ -1456,11 +1470,11 @@ hook.add('start.postMatch', 'abstractReorderedPostMatch', function()
 end)
 
 -- pause menu Command List: the character's art on the left, beside their movelist
-AR.movelistChars = {['saber_ar'] = true, ['reimu_ar'] = true, ['haruhi_ar'] = true, ['ichigo_ar'] = true, ['homura_ar'] = true, ['broly_ar'] = true, ['kuroko_ar'] = true,
+AR.movelistChars = {['akuma_ar'] = true, ['piccolo_ar'] = true, ['saber_ar'] = true, ['reimu_ar'] = true, ['haruhi_ar'] = true, ['ichigo_ar'] = true, ['homura_ar'] = true, ['broly_ar'] = true, ['kuroko_ar'] = true,
 	['meisaku_ar'] = true, ['stocking_ar'] = true, ['sailor_mercury_ar'] = true, ['cureblack_ar'] = true, ['aoko_ar'] = true,
 	['jotaro_ar'] = true, ['ippo_ar'] = true, ['kamijo_ar'] = true, ['gokublack_ar'] = true, ['vegeta_ar'] = true,
 	['madoka_ar'] = true, ['sayaka_ar'] = true, ['sol_ar'] = true, ['kumagawa_ar'] = true, ['shiki_ar'] = true, ['taiga_ar'] = true, ['panty_ar'] = true,
-	['saitama_ar'] = true, ['dio_ar'] = true, ['ryuko_ar'] = true, ['satsuki_ar'] = true, ['sailor_moon_ar'] = true, ['lilith_ar'] = true, ['mitsuru_ar'] = true, ['giorno_ar'] = true, ['weiss_ar'] = true, ['shana_ar'] = true, ['rentaro_ar'] = true, ['batman_ar'] = true, ['yang_ar'] = true, ['johnny_ar'] = true, ['alucard_ar'] = true, ['youmu_ar'] = true, ['iori_ar'] = true, ['rose_ar'] = true, ['kuroyukihime_ar'] = true, ['mokou_ar'] = true, ['yuuka_ar'] = true, ['eri_ar'] = true, ['avdol_ar'] = true}
+	['saitama_ar'] = true, ['dio_ar'] = true, ['ryuko_ar'] = true, ['satsuki_ar'] = true, ['sailor_moon_ar'] = true, ['lilith_ar'] = true, ['mitsuru_ar'] = true, ['giorno_ar'] = true, ['weiss_ar'] = true, ['shana_ar'] = true, ['rentaro_ar'] = true, ['batman_ar'] = true, ['yang_ar'] = true, ['johnny_ar'] = true, ['alucard_ar'] = true, ['youmu_ar'] = true, ['iori_ar'] = true, ['rose_ar'] = true, ['kuroyukihime_ar'] = true, ['mokou_ar'] = true, ['yuuka_ar'] = true, ['eri_ar'] = true, ['avdol_ar'] = true, ['gohan_ar'] = true}
 AR.movelistArtX = 1040
 AR.movelistArtY = 712
 AR.movelistArtScale = 1.0

@@ -269,6 +269,147 @@ ignoreHitPause if !const(Default.Enable.Tag) || isHelper || teamSide = 0 {
 		{
 			let beingHit = 1;
 		}
+		# Abstract Reordered: one Burst and one mechanic gauge per team. The partner mirrors the active fighter's
+		# (value + 1 is handed over, 0 = leave alone), so whoever swaps in carries on from the same place.
+		if playerNo = teamLeader && numPartner > 0 {
+			map(_ar_bshare) := 0;
+			map(_ar_gshare) := 0;
+			if roundState = 2 {
+				mapSet{map: "_ar_bshare"; value: max(0, ceil(map(ar_bcd))) + 1; redirectid: partner, id}
+				mapSet{map: "_ar_gshare"; value: cond(map(ar_mlabel) > 0, max(0, min(1000, map(ar_meter))) + 1, 0); redirectid: partner, id}
+			}
+		}
+		# Abstract Reordered: D (or W outside training): tap = assist, hold = swap, hold mid-combo = swap for 1 bar
+		if playerNo = teamLeader && roundState = 2 && numPartner > 0 {
+			if map(_ar_assistCd) > 0 {
+				mapAdd{map: "_ar_assistCd"; value: -1}
+			}
+			# one cooldown for swapping and assisting: at least 5 seconds for whoever has just come in
+			if map(_ar_wasLeader) = 0 && map(_ar_assistCd) < 300 {
+				map(_ar_assistCd) := 300;
+				map(_ar_assistMax) := 300;
+			}
+			# it belongs to the team, so swapping does not refresh it
+			mapSet{map: "_ar_assistCd"; value: map(_ar_assistCd); redirectid: partner, id}
+			mapSet{map: "_ar_assistMax"; value: map(_ar_assistMax); redirectid: partner, id}
+			let held = 0;
+			if inputTime(d) > 0 || (gameMode != "training" && inputTime(w) > 0) {
+				let held = 1;
+			}
+			let assist = 0;
+			map(_ar_tagSwap) := 0;
+			if $held = 1 {
+				map(_ar_tagHold) := map(_ar_tagHold) + 1;
+				if map(_ar_tagHold) >= 18 && map(_ar_assistCd) = 0 {
+					map(_ar_tagSwap) := 1;
+				}
+			} else {
+				if map(_ar_tagHold) > 0 && map(_ar_tagHold) < 12 {
+					let assist = 1;
+				}
+				map(_ar_tagHold) := 0;
+			}
+			# the computer uses its partner now and then
+			if aiLevel > 0 && ctrl && random < 6 && p2BodyDist X < const240p(120) {
+				let assist = 1;
+			}
+			let ready = 0;
+			if partner, alive && partner, stateNo = partner, const(StateTagWaitingOutside) {
+				let ready = 1;
+			}
+			map(_ar_ready) := $ready;   # for the lifebar lamps
+			map(_ar_queued) := cond(map(_ar_dhc) > 0 && map(_ar_fuQ) > 0, 1, 0);
+			# Abstract Reordered: super follow-ups. A drop of a bar or more while attacking is a super: during it,
+			# the assist button queues the partner's level 1 (back + assist during a 1 bar super: their level 3)
+			let spent = map(_ar_pw) - power;
+			if map(_ar_dhc) = 0 && $spent >= 900 && moveType = A && map(_ar_asOn) = 0 && (partner, map(_ar_asOn)) = 0 {
+				map(_ar_dhc) := cond($spent >= 1900, 2, 1);
+				map(_ar_dhcT) := 0;
+				map(_ar_fuQ) := 0;
+				map(_ar_fuStay) := 0;
+				map(_ar_fuWait) := 0;
+				if aiLevel > 0 && random < 400 {
+					map(_ar_fuQ) := 1;
+				}
+			}
+			if map(_ar_dhc) > 0 {
+				map(_ar_dhcT) := map(_ar_dhcT) + 1;
+				# a tap or a hold both count, even during the super flash (read in StateDef +1)
+				if map(_ar_prs) > 0 && map(_ar_fuQ) = 0 {
+					map(_ar_fuQ) := cond(map(_ar_prs) = 3 && map(_ar_dhc) = 1, 3, 1);
+				}
+				# once queued, whoever your super hits cannot tech, get up or recover before the partner arrives
+				if map(_ar_fuQ) > 0 {
+					let ldr = enemy, teamLeader;
+					let vic = player($ldr), id;
+					mapSet{map: "_ar_noTech"; value: 3; redirectid: $vic}
+				}
+				# held: the partner switches in with their super and stays
+				if map(_ar_prsT) >= 18 {
+					map(_ar_fuStay) := 1;
+				}
+				let assist = 0;
+				map(_ar_tagSwap) := 0;
+				if moveType = H || map(_ar_dhcT) > 600 {
+					map(_ar_dhc) := 0;
+					map(_ar_fuQ) := 0;
+				} else if map(_ar_dhcT) > 10 && (ctrl || (moveType = I && stateNo = [0, 199])) {
+					# your super is over
+					map(_ar_fuWait) := map(_ar_fuWait) + 1;
+					if map(_ar_fuQ) = 0 || map(_ar_fuWait) > 90 {
+						map(_ar_dhc) := 0;
+					} else if $ready = 1 {
+						let fuState = cond(map(_ar_fuQ) = 3, (partner, map(_ar_lv3)), (partner, map(_ar_lv1)));
+						let fuCost = cond(map(_ar_fuQ) = 3, (partner, map(_ar_c3)), (partner, map(_ar_c1)));
+						let stay = map(_ar_fuStay);
+						map(_ar_dhc) := 0;
+						map(_ar_fuQ) := 0;
+						if $fuState > 0 && power >= $fuCost {
+							mapSet{map: "_ar_fuState"; value: $fuState; redirectid: partner, id}
+							mapSet{map: "_ar_fuCost"; value: $fuCost; redirectid: partner, id}
+							mapSet{map: "_ar_fuHit"; value: 0; redirectid: partner, id}
+							mapSet{map: "_ar_fuStay"; value: $stay; redirectid: partner, id}
+							mapSet{map: "_ar_asKind"; value: 4; redirectid: partner, id}
+							mapSet{map: "_ar_asOn"; value: 1; redirectid: partner, id}
+							mapSet{map: "_ar_asT"; value: 0; redirectid: partner, id}
+							lifebarAction{spr: const(MsgPartnerChange), 0; top: 1}
+							tagIn{stateno: 7961; redirectid: partner, id}
+							let ldr = enemy, teamLeader;
+							let vic = player($ldr), id;
+							mapSet{map: "_ar_held"; value: 3; redirectid: $vic}
+							mapSet{map: "_ar_heldDone"; value: 0; redirectid: $vic}
+							if $stay = 1 {
+								map(_ar_tagHold) := 19;
+								tagOut{}
+								selfState{value: const(StateTagLeavingScreen)}
+							}
+						}
+					}
+				}
+			}
+			map(_ar_prs) := 0;
+			if $assist = 1 && $ready = 1 && map(_ar_assistCd) = 0 && $beingHit = 0 {
+				# the assist picked for that character on the select screen (external/mods/ar_tagpick.lua)
+				let kind = cond((partner, map(_ar_asPick)) > 0, (partner, map(_ar_asPick)), 1);
+				map(_ar_assistCd) := 360;
+				mapSet{map: "_ar_asSeq"; value: cond($kind = 3, (partner, map(_ar_m3)), cond($kind = 2, (partner, map(_ar_m2)), (partner, map(_ar_m1)))); redirectid: partner, id}
+				map(_ar_assistMax) := map(_ar_assistCd);
+				mapSet{map: "_ar_asKind"; value: $kind; redirectid: partner, id}
+				mapSet{map: "_ar_asOn"; value: 1; redirectid: partner, id}
+				mapSet{map: "_ar_asT"; value: 0; redirectid: partner, id}
+				tagIn{stateno: 7960; redirectid: partner, id}
+			}
+			# combo swap: only while one of your attacks has connected, costs a bar
+			if map(_ar_dhc) = 0 && map(_ar_tagHold) = 18 && map(_ar_assistCd) = 0 && $ready = 1 && $beingHit = 0 && moveType = A && moveContact && power >= 1000 {
+				powerAdd{value: -1000}
+				map(_ar_tagHold) := 19;
+				map(_ar_tagSwap) := 0;
+				lifebarAction{spr: const(MsgPartnerChange), 0; top: 1}
+				tagOut{}
+				tagIn{stateno: partner, const(StateTagEnteringScreen); redirectid: partner, id}
+				selfState{value: const(StateTagLeavingScreen)}
+			}
+		}
 		# active player
 		if playerNo = teamLeader {
 			# delay next check if cooldown is active
@@ -292,10 +433,8 @@ ignoreHitPause if !const(Default.Enable.Tag) || isHelper || teamSide = 0 {
 							map(_iksys_tagPartnerId) := $partnerId;
 						}
 						let partnerId = map(_iksys_tagPartnerId);
-					} else if command = "TagShiftFwd" {
+					} else if map(_ar_tagSwap) = 1 {
 						let partnerId = $nextPartnerId;
-					} else if command = "TagShiftBack" {
-						let partnerId = $previousPartnerId;
 					}
 					# having control, command buffered, partner standby
 					if ctrl && $partnerId > 0 && playerId($partnerId),stateNo = playerId($partnerId),const(StateTagWaitingOutside) {
@@ -310,7 +449,7 @@ ignoreHitPause if !const(Default.Enable.Tag) || isHelper || teamSide = 0 {
 				}
 			}
 		# partners (not hit)
-		} else if $beingHit = 0 {
+		} else if $beingHit = 0 && map(_ar_asOn) = 0 {
 			# on screen, at the round start / during round
 			if roundState = 2
 				&& (ctrl || standby || map(_iksys_tagIntroFlag) = 0)
@@ -363,10 +502,304 @@ ignoreHitPause if !const(Default.Enable.Tag) || isHelper || teamSide = 0 {
 	}
 }
 
+# Abstract Reordered: presses the assisting partner's move for them (entered through state 7960)
+if !isHelper && map(_ar_asOn) = 1 && map(_ar_asKind) = 4 {
+	if !alive || moveType = H || roundState != 2 {
+		map(_ar_asOn) := 0;
+	} else if stateNo != 7961 {
+		map(_ar_asT) := map(_ar_asT) + 1;
+		let n = map(_ar_asT);
+		# the combo scaling goes easy on a DHC (data/AbstractReordered/ar_combo_scaling.zss reads this)
+		let dhcLdr = enemy, teamLeader;
+		let dhcVic = player($dhcLdr), id;
+		mapSet{map: "_ar_dhcHit"; value: 90; redirectid: $dhcVic}
+		# if the move did not take its own cost, take it now
+		if $n = 20 && power > map(_ar_fuPw) - map(_ar_fuCost) {
+			powerAdd{value: (map(_ar_fuPw) - map(_ar_fuCost)) - power}
+		}
+		# it always hits: hold the opponent in place until the super touches them
+		if map(_ar_fuHit) = 0 && $n < 150 {
+			let ldr = enemy, teamLeader;
+			let vic = player($ldr), id;
+			if (playerId($vic), map(_ar_heldDone)) = 1 {
+				map(_ar_fuHit) := 1;
+			} else {
+				mapSet{map: "_ar_held"; value: 3; redirectid: $vic}
+			}
+		}
+		if ($n > 30 && ctrl && stateType != A) || ($n > 60 && stateNo = const(StateStand)) || $n > 900 {
+			map(_ar_asOn) := 0;
+			if map(_ar_fuStay) = 0 {
+				tagOut{}
+				selfState{value: const(StateTagLeavingScreen)}
+			}
+		}
+	}
+}
+
+# Abstract Reordered: each fighter's level 1 / level 3 states for the tag follow-ups. Set here as well as in their
+# command files, because a partner who has not been out yet may not have run those.
+if !isHelper && map(_ar_lv1) = 0 && numPartner > 0 {
+	if name = "Haruhi Suzumiya" { map(_ar_lv1) := 4300; map(_ar_c1) := 1000; map(_ar_lv3) := 104200; map(_ar_c3) := 5000;
+	} else if name = "Ichigo Kurosaki" { map(_ar_lv1) := 2000; map(_ar_c1) := 2000; map(_ar_lv3) := 2100; map(_ar_c3) := 2000;
+	} else if name = "Akemi-Homura" { map(_ar_lv1) := 3020; map(_ar_c1) := 1000; map(_ar_lv3) := 1503; map(_ar_c3) := 2000;
+	} else if name = "kaname madoka" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3300; map(_ar_c3) := 3000;
+	} else if name = "miki sayaka" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 7790; map(_ar_c3) := 3000;
+	} else if name = "Broly" { map(_ar_lv1) := 3300; map(_ar_c1) := 1000; map(_ar_lv3) := 4100; map(_ar_c3) := 3000;
+	} else if name = "SSJ Vegeta Z2" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3610; map(_ar_c3) := 3000;
+	} else if name = "Black Z2" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3500; map(_ar_c3) := 3000;
+	} else if name = "Kamijou Touma" { map(_ar_lv1) := 2300; map(_ar_c1) := 1000; map(_ar_lv3) := 3000; map(_ar_c3) := 3000;
+	} else if name = "kuroko_s" { map(_ar_lv1) := 2300; map(_ar_c1) := 2000; map(_ar_lv3) := 3000; map(_ar_c3) := 3000;
+	} else if name = "Reimu_RP" { map(_ar_lv1) := 2100; map(_ar_c1) := 1000; map(_ar_lv3) := 4000; map(_ar_c3) := 3000;
+	} else if name = "Meiling_RP" { map(_ar_lv1) := 2000; map(_ar_c1) := 1000; map(_ar_lv3) := 4000; map(_ar_c3) := 3000;
+	} else if name = "Youmu_RP" { map(_ar_lv1) := 2000; map(_ar_c1) := 1000; map(_ar_lv3) := 4000; map(_ar_c3) := 3000;
+	} else if name = "Sailor Moon" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 7780; map(_ar_c3) := 3000;
+	} else if name = "Sailor Mercury" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3100; map(_ar_c3) := 1000;
+	} else if name = "CURE BLACK" { map(_ar_lv1) := 2150; map(_ar_c1) := 1000; map(_ar_lv3) := 2060; map(_ar_c3) := 2000;
+	} else if name = "ZSAoko" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3010; map(_ar_c3) := 2000;
+	} else if name = "ZSShiki" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3020; map(_ar_c3) := 3000;
+	} else if name = "Saber" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3100; map(_ar_c3) := 3000;
+	} else if name = "Jotaro Kujo" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3300; map(_ar_c3) := 3000;
+	} else if name = "dio" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3300; map(_ar_c3) := 3000;
+	} else if name = "Giorno Giovanna" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 17000; map(_ar_c3) := 3000;
+	} else if name = "Avdul" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3200; map(_ar_c3) := 3000;
+	} else if name = "johnny" { map(_ar_lv1) := 3000; map(_ar_c1) := 2000; map(_ar_lv3) := 3000; map(_ar_c3) := 2000;
+	} else if name = "Makunouchi Ippo" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3200; map(_ar_c3) := 3000;
+	} else if name = "Panty Anarchy" { map(_ar_lv1) := 3020; map(_ar_c1) := 1000; map(_ar_lv3) := 3040; map(_ar_c3) := 3000;
+	} else if name = "Stocking Anarchy" { map(_ar_lv1) := 3020; map(_ar_c1) := 1000; map(_ar_lv3) := 3060; map(_ar_c3) := 3000;
+	} else if name = "sol" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 4001; map(_ar_c3) := 3000;
+	} else if name = "Taiga_K" { map(_ar_lv1) := 4020; map(_ar_c1) := 1000; map(_ar_lv3) := 4000; map(_ar_c3) := 3000;
+	} else if name = "Kumagawa Misogi" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 2900; map(_ar_c3) := 3000;
+	} else if name = "Shana_K" { map(_ar_lv1) := 4100; map(_ar_c1) := 1000; map(_ar_lv3) := 4000; map(_ar_c3) := 3000;
+	} else if name = "Rentaro_K" { map(_ar_lv1) := 4100; map(_ar_c1) := 1000; map(_ar_lv3) := 4000; map(_ar_c3) := 3000;
+	} else if name = "Caped_Baldy" { map(_ar_lv1) := 1400; map(_ar_c1) := 1000; map(_ar_lv3) := 3100; map(_ar_c3) := 3000;
+	} else if name = "Ryuko Matoi" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3100; map(_ar_c3) := 3000;
+	} else if name = "Satsuki Kiryuin" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3100; map(_ar_c3) := 3000;
+	} else if name = "Weiss Schnee" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3900; map(_ar_c3) := 5000;
+	} else if name = "Yang Xiao Long" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3900; map(_ar_c3) := 5000;
+	} else if name = "Batman" { map(_ar_lv1) := 3100; map(_ar_c1) := 1000; map(_ar_lv3) := 3200; map(_ar_c3) := 3000;
+	} else if name = "Alucard" { map(_ar_lv1) := 568; map(_ar_c1) := 1000; map(_ar_lv3) := 8800; map(_ar_c3) := 3000;
+	} else if name = "Lilith" { map(_ar_lv1) := 1000; map(_ar_c1) := 1000; map(_ar_lv3) := 900; map(_ar_c3) := 3000;
+	} else if name = "Ryu" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3300; map(_ar_c3) := 5000;
+	} else if name = "Alex" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3300; map(_ar_c3) := 5000;
+	} else if name = "Rose" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3200; map(_ar_c3) := 5000;
+	} else if name = "Akira Kazama" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3400; map(_ar_c3) := 5000;
+	} else if name = "Terry Bogard" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3400; map(_ar_c3) := 3000;
+	} else if name = "Iori Yagami" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3600; map(_ar_c3) := 3000;
+	} else if name = "Ash Crimson" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3500; map(_ar_c3) := 3000;
+	} else if name = "Angel" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3200; map(_ar_c3) := 5000;
+	} else if name = "Kuroyukihime_K" { map(_ar_lv1) := 4000; map(_ar_c1) := 1000; map(_ar_lv3) := 4100; map(_ar_c3) := 3000;
+	} else if name = "Mokou_RP" { map(_ar_lv1) := 2100; map(_ar_c1) := 1000; map(_ar_lv3) := 4200; map(_ar_c3) := 3000;
+	} else if name = "Yuuka_RP" { map(_ar_lv1) := 2100; map(_ar_c1) := 1000; map(_ar_lv3) := 4100; map(_ar_c3) := 3000;
+	} else if name = "Eri Hasumi" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 3300; map(_ar_c3) := 3000;
+	} else if name = "Gohan Z2" { map(_ar_lv1) := 2330; map(_ar_c1) := 1000; map(_ar_lv3) := 2700; map(_ar_c3) := 3000;
+	} else if name = "Shin Akuma" { map(_ar_lv1) := 3000; map(_ar_c1) := 1000; map(_ar_lv3) := 4000; map(_ar_c3) := 3000;
+	} else if name = "Piccolo Z2" { map(_ar_lv1) := 3200; map(_ar_c1) := 1000; map(_ar_lv3) := 3400; map(_ar_c3) := 3000;
+	}
+}
+
+# Abstract Reordered: each fighter's three assist moves as inputs: digits (numpad) then button 1/2/3 = a/b/c;
+# a leading 1000000 means the first direction is charged. Names are shown by external/mods/ar_tagpick.lua.
+if !isHelper && map(_ar_m1) = 0 && numPartner > 0 {
+	if name = "Haruhi Suzumiya" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Ichigo Kurosaki" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 412361;
+	} else if name = "Akemi-Homura" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "kaname madoka" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "miki sayaka" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 2362;
+	} else if name = "Broly" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "SSJ Vegeta Z2" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Black Z2" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 221;
+	} else if name = "Kamijou Touma" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "kuroko_s" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 2362;
+	} else if name = "Reimu_RP" { map(_ar_m1) := 6231; map(_ar_m2) := 4211; map(_ar_m3) := 1000461;
+	} else if name = "Meiling_RP" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 221;
+	} else if name = "Youmu_RP" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 412361;
+	} else if name = "Sailor Moon" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Sailor Mercury" { map(_ar_m1) := 2141; map(_ar_m2) := 2361; map(_ar_m3) := 1000461;
+	} else if name = "CURE BLACK" { map(_ar_m1) := 2361; map(_ar_m2) := 221; map(_ar_m3) := 2362;
+	} else if name = "ZSAoko" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "ZSShiki" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Saber" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Jotaro Kujo" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "dio" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Giorno Giovanna" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 4211;
+	} else if name = "Avdul" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "johnny" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Makunouchi Ippo" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Panty Anarchy" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Stocking Anarchy" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "sol" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Taiga_K" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Kumagawa Misogi" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Shana_K" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Rentaro_K" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Caped_Baldy" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 221;
+	} else if name = "Ryuko Matoi" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Satsuki Kiryuin" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Weiss Schnee" { map(_ar_m1) := 2361; map(_ar_m2) := 221; map(_ar_m3) := 2141;
+	} else if name = "Yang Xiao Long" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 2142;
+	} else if name = "Batman" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 221;
+	} else if name = "Alucard" { map(_ar_m1) := 2361; map(_ar_m2) := 1000461; map(_ar_m3) := 632141;
+	} else if name = "Lilith" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Ryu" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Alex" { map(_ar_m1) := 2361; map(_ar_m2) := 632141; map(_ar_m3) := 2362;
+	} else if name = "Rose" { map(_ar_m1) := 412361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Akira Kazama" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 2362;
+	} else if name = "Terry Bogard" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Iori Yagami" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Ash Crimson" { map(_ar_m1) := 1000461; map(_ar_m2) := 1000281; map(_ar_m3) := 2141;
+	} else if name = "Angel" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 632141;
+	} else if name = "Kuroyukihime_K" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Mokou_RP" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 4211;
+	} else if name = "Yuuka_RP" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 221;
+	} else if name = "Eri Hasumi" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Gohan Z2" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Shin Akuma" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Piccolo Z2" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	}
+}
+
+# a follow-up is queued against us: once hit, stay hit (blocking does not count)
+if !isHelper && map(_ar_noTech) > 0 {
+	map(_ar_noTech) := map(_ar_noTech) - 1;
+	assertSpecial{flag: noGetUpFromLieDown; flag2: noFastRecoverFromLieDown}
+	if moveType = H && !(stateNo = [120, 155]) {
+		map(_ar_got) := 1;
+	}
+	if map(_ar_got) = 1 && alive && stateNo != 7970 && (moveType != H || stateNo = 5120 || stateNo = [5200, 5210]) {
+		selfState{value: 7970}
+	}
+	if map(_ar_noTech) = 0 {
+		map(_ar_got) := 0;
+		if map(_ar_held) = 0 && stateNo = 7970 {
+			selfState{value: const(StateStand); ctrl: 1}
+		}
+	}
+}
+
+# the opponent of a follow-up: stand there (no guard) until it connects
+if !isHelper && map(_ar_held) > 0 {
+	map(_ar_held) := map(_ar_held) - 1;
+	if map(_ar_heldDone) = 0 && alive {
+		if map(_ar_wasHeld) = 1 && stateNo != 7970 && moveType = H {
+			map(_ar_heldDone) := 1;
+		} else if stateNo != 7970 {
+			map(_ar_wasHeld) := 1;
+			selfState{value: 7970}
+		}
+	}
+	if map(_ar_held) = 0 {
+		map(_ar_heldDone) := 0;
+		map(_ar_wasHeld) := 0;
+		if stateNo = 7970 {
+			selfState{value: const(StateStand); ctrl: 1}
+		}
+	}
+}
+if !isHelper {
+	map(_ar_pw) := power;
+	map(_ar_wasLeader) := cond(playerNo = teamLeader, 1, 0);
+	# an assisting partner must not hear your buttons (external/mods/ar_tagpick.lua unplugs it meanwhile)
+	map(_ar_mute) := cond(map(_ar_asOn) = 1 && playerNo != teamLeader && aiLevel = 0, 1, 0);
+}
+
+if !isHelper && map(_ar_asOn) = 1 && map(_ar_asKind) != 4 {
+	if !alive || moveType = H || roundState != 2 {
+		# knocked out of it: the normal tag rules take over
+		map(_ar_asOn) := 0;
+	} else if stateNo != 7960 {
+		map(_ar_asT) := map(_ar_asT) + 1;
+		let n = map(_ar_asT);
+		# press the chosen move's inputs (see the _ar_m table below)
+		let code = map(_ar_asSeq);
+		let hold = cond($code >= 1000000, 50, 3);
+		let btn = ($code % 1000000) % 10;
+		let mot = floor(($code % 1000000) / 10);
+		let len = cond($mot >= 10000, 5, cond($mot >= 1000, 4, cond($mot >= 100, 3, cond($mot >= 10, 2, 1))));
+		let seqEnd = 2 + $hold + ($len - 1) * 3;
+		if $n >= 2 && $n < $seqEnd {
+			let idx = cond($n - 2 < $hold, 0, 1 + floor(($n - 2 - $hold) / 3));
+			# the same direction twice in a row (22) needs a gap between the two
+			let gap = 0;
+			if $idx > 0 && ($n - 2 - $hold) % 3 = 0 && floor($mot / (10 ** ($len - 1 - $idx))) % 10 = floor($mot / (10 ** ($len - $idx))) % 10 {
+				let gap = 1;
+			}
+			if $gap = 0 {
+				let d = floor($mot / (10 ** ($len - 1 - $idx))) % 10;
+				if $d = 1 || $d = 2 || $d = 3 {
+					assertInput{flag: D}
+				}
+				if $d = 3 || $d = 6 {
+					assertInput{flag: F}
+				}
+				if $d = 1 || $d = 4 {
+					assertInput{flag: B}
+				}
+				if $d = 8 {
+					assertInput{flag: U}
+				}
+				if $idx = $len - 1 {
+					if $btn = 1 {
+						assertInput{flag: a}
+					} else if $btn = 2 {
+						assertInput{flag: b}
+					} else {
+						assertInput{flag: c}
+					}
+				}
+			}
+		}
+		# rekka assists: while the move is connecting, keep entering it so every follow-up comes out
+		if $n >= $seqEnd + 3 && moveType = A && moveContact {
+			let idx = floor(($n % ($len * 3 + 3)) / 3);
+			if $idx < $len {
+				let d = floor($mot / (10 ** ($len - 1 - $idx))) % 10;
+				if $d = 1 || $d = 2 || $d = 3 {
+					assertInput{flag: D}
+				}
+				if $d = 3 || $d = 6 {
+					assertInput{flag: F}
+				}
+				if $d = 1 || $d = 4 {
+					assertInput{flag: B}
+				}
+				if $d = 8 {
+					assertInput{flag: U}
+				}
+				if $idx = $len - 1 {
+					if $btn = 1 {
+						assertInput{flag: a}
+					} else if $btn = 2 {
+						assertInput{flag: b}
+					} else {
+						assertInput{flag: c}
+					}
+				}
+			}
+		}
+		# finished (back in control after the move), or taking far too long: go home
+		if ($n > $seqEnd + 20 && ctrl && stateType != A) || $n > 300 {
+			map(_ar_asOn) := 0;
+			tagOut{}
+			selfState{value: const(StateTagLeavingScreen)}
+		}
+	}
+}
+
 #===============================================================================
 # Global states (not halted by Pause/SuperPause, no helper limitations)
 #===============================================================================
 [StateDef +1]
+
+# Abstract Reordered: tag button as seen even during super flashes (1 = pressed, 3 = pressed with back)
+if !isHelper {
+	if inputTime(d) > 0 || (gameMode != "training" && inputTime(w) > 0) {
+		map(_ar_prs) := cond(inputTime(B) > 0, 3, 1);
+		map(_ar_prsT) := map(_ar_prsT) + 1;
+	} else {
+		map(_ar_prsT) := 0;
+	}
+}
 
 # fix erratic camera during intros
 if cond(isHelper, root, map(_iksys_tagActive), map(_iksys_tagActive)) {
@@ -375,4 +808,69 @@ if cond(isHelper, root, map(_iksys_tagActive), map(_iksys_tagActive)) {
 	&& numenemy != (numpartner + 1) {
 		screenbound{value: 0; movecamera: 0, 0; stagebound: 0}
 	}
+}
+
+#===============================================================================
+# Abstract Reordered: assist call. 7960 brings the partner in; the block below presses their move for them
+#===============================================================================
+[StateDef 7960; type: S; movetype: I; physics: N; ctrl: 0; velSet: 0, 0; sprPriority: 1;]
+
+screenBound{value: 0; movecamera: 0, 0; stagebound: 0}
+
+if time = 0 {
+	if facing != player(teamLeader), facing {
+		turn{}
+	}
+	posAdd{x: (player(teamLeader), pos x - pos x) * facing - const240p(25)}
+	posSet{y: 0}
+	changeAnim{value: cond(selfAnimExist(100), 100, 0)}
+	velSet{x: const240p(5.0)}
+}
+if time < 8 {
+	notHitBy{value: SCA; time: 1}
+}
+if time >= 8 {
+	velSet{x: 0}
+	selfState{value: const(StateStand); ctrl: 1}
+}
+
+#===============================================================================
+# Abstract Reordered: super follow-up. 7961 brings the partner in front of the opponent, 7970 holds the opponent
+#===============================================================================
+[StateDef 7961; type: S; movetype: I; physics: N; ctrl: 0; velSet: 0, 0; sprPriority: 2;]
+
+screenBound{value: 0; movecamera: 0, 0; stagebound: 0}
+notHitBy{value: SCA; time: 1}
+
+if time = 0 {
+	if map(_ar_fuStay) = 1 {
+		map(_iksys_tagLastId) := player(teamLeader), id;
+		tagIn{leader: playerNo}
+	}
+	if p2Dist X < 0 {
+		turn{}
+	}
+	posSet{y: 0}
+	changeAnim{value: 0}
+} else if time = 1 {
+	posAdd{x: p2BodyDist X - const240p(30)}
+}
+if 1 {
+	let ldr = enemy, teamLeader;
+	let vic = player($ldr), id;
+	mapSet{map: "_ar_held"; value: 3; redirectid: $vic}
+}
+if time >= 8 {
+	map(_ar_fuPw) := power;
+	selfState{value: map(_ar_fuState); ctrl: 0}
+}
+
+[StateDef 7970; type: S; movetype: H; physics: S; ctrl: 0; velSet: 0, 0;]
+
+if time = 0 {
+	posSet{y: 0}
+	changeAnim{value: cond(selfAnimExist(5000), 5000, 0)}
+}
+if time > 150 {
+	selfState{value: const(StateStand); ctrl: 1}
 }

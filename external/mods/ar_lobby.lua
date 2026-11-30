@@ -31,7 +31,14 @@ local function readState()
 	st.running = true
 	for line in text:gmatch('[^\r\n]+') do
 		local p = split(line, '\t')
-		if p[1] == 'inccard' or p[1] == 'oppcard' then
+		if p[1] and p[1]:sub(1, 9) == 'peercard:' then
+			local f = {}
+			for v in (line .. '\t'):gmatch('([^\t]*)\t') do f[#f + 1] = v end
+			if ARProfile then
+				st.cards = st.cards or {}
+				st.cards[p[1]:sub(10)] = ARProfile.fromFields(f)
+			end
+		elseif p[1] == 'inccard' or p[1] == 'oppcard' then
 			local f = {}
 			for v in (line .. '\t'):gmatch('([^\t]*)\t') do f[#f + 1] = v end
 			if ARProfile then st[p[1]] = ARProfile.fromFields(f) end
@@ -55,6 +62,10 @@ local function readState()
 		elseif p[1] == 'ranked' and #p >= 7 then
 			st.ranked = {side = tonumber(p[2]) or 0, name = p[3], char = p[4], pal = tonumber(p[5]) or 1,
 				rating = tonumber(p[6]) or 1000, seed = tonumber(p[7]) or 0}
+			if #p >= 11 then   -- 2v2 tag: second fighter and both assists
+				st.ranked.char2, st.ranked.pal2 = p[8], tonumber(p[9]) or 1
+				st.ranked.assists = {tonumber(p[10]) or 1, tonumber(p[11]) or 1}
+			end
 		end
 	end
 	return st
@@ -346,6 +357,24 @@ end
 
 -- LOBBIES: host a room, join an open room, or challenge a player.
 -- Returns 'done' after a netplay session, 'back' for the hub.
+-- the card of a player known only by name (an older build sends none)
+local function cardOr(card, name)
+	if card or not ARProfile then return card end
+	return ARProfile.fromFields({'x', name or 'Player'})
+end
+
+-- queue screen: cards when ar_profile is there, otherwise the old text screen
+local function queueScreen(title, lines, opp, found, tick)
+	if not ARProfile or not ARProfile.drawQueue then
+		drawScreen(title .. '\\n\\n' .. table.concat(lines, '\\n'), true)
+		return
+	end
+	local bg = motif[main.background]
+	clearColor(bg.bgclearcolor[1], bg.bgclearcolor[2], bg.bgclearcolor[3])
+	pcall(ARProfile.drawQueue, {title = title, lines = lines, opp = opp, found = found}, tick)
+	refresh()
+end
+
 function L.lobbyList()
 	local sel, t, st = 1, 0, readState()
 	local msg, msgT = nil, 0
@@ -376,40 +405,24 @@ function L.lobbyList()
 			if sel > #entries then sel = #entries end
 		end
 		local lines = {}
-		local who = st.me and st.me.name or '?'
-		table.insert(lines, 'You are: ' .. who)
-		table.insert(lines, '')
-		if not st.running then
-			table.insert(lines, 'The lobby helper is not running.')
-			table.insert(lines, 'It starts with the game when Python + discord_presence are set up.')
-		else
-			table.insert(lines, (sel == 1 and '> ' or '   ') .. '[ HOST A ROOM ]')
-			table.insert(lines, '')
-			local row = 1
-			if #rooms > 0 then
-				table.insert(lines, 'Open rooms:')
-				for _, p in ipairs(rooms) do
-					row = row + 1
-					local line = (row == sel and '> ' or '   ') .. pad(p.name .. "'s room", 24) .. ' ' .. p.rtt .. ' ms'
-					if not p.same then line = line .. '   [different build]' end
-					table.insert(lines, line)
-				end
-				table.insert(lines, '')
-			end
-			if #st.peers == 0 then
-				table.insert(lines, 'No one is on the game dumbass')
-			elseif #players > 0 then
-				table.insert(lines, 'Pick your opponent:')
-				for _, p in ipairs(players) do
-					row = row + 1
-					local line = (row == sel and '> ' or '   ') .. pad(p.name, 18) .. ' ' .. (statusText[p.status] or p.status)
-					if not p.same then line = line .. '   [different build]' end
-					table.insert(lines, line)
+		local message = nil
+		local view = {}
+		if st.running then
+			for _, e in ipairs(entries) do
+				if e.kind == 'host' then
+					view[#view + 1] = {label = 'HOST A ROOM'}
+				else
+					local p = e.p
+					local state = e.kind == 'room' and 'room open' or (statusText[p.status] or p.status)
+					view[#view + 1] = {
+						label = e.kind == 'room' and (p.name .. "'s room") or p.name,
+						note = p.same and state or 'different build',
+						card = cardOr(st.cards and st.cards[p.id], p.name),
+						detail = state .. '     ' .. p.rtt .. ' ms',
+					}
 				end
 			end
 		end
-		table.insert(lines, '')
-
 		if out then
 			if out.state == 'waiting' then
 				table.insert(lines, 'Challenging ' .. out.name .. '...   (ESC to cancel)')
@@ -432,12 +445,24 @@ function L.lobbyList()
 		elseif msgT > 0 then
 			msgT = msgT - 1
 			table.insert(lines, msg)
-		else
-			table.insert(lines, #entries > 1 and 'UP/DOWN: choose    CONFIRM: select    ESC: back'
-				or (#entries == 1 and 'CONFIRM: host a room    ESC: back' or 'ESC: back'))
 		end
 
-		drawScreen(table.concat(lines, '\\n'), true)
+		message = lines[1]
+		if ARProfile and ARProfile.drawLobby then
+			local bg = motif[main.background]
+			clearColor(bg.bgclearcolor[1], bg.bgclearcolor[2], bg.bgclearcolor[3])
+			local hint = 'UP / DOWN: choose     CONFIRM: select     ESC: back'
+			if out and out.state == 'waiting' then hint = 'ESC: cancel the challenge' end
+			pcall(ARProfile.drawLobby, {
+				title = 'LOBBIES', entries = view, sel = math.max(1, sel), hint = hint,
+				message = message or (not st.running and 'The lobby helper is not running.')
+					or (#st.peers == 0 and 'No one is on the game dumbass') or nil,
+				empty = 'The lobby helper is not running.',
+			})
+			refresh()
+		else
+			drawScreen(table.concat(lines, '\\n'), true)
+		end
 
 		if t > 15 then
 			if out and out.state == 'waiting' then
@@ -487,38 +512,47 @@ end
 -- MATCHMAKING: search until another searching player is found, then host or join automatically.
 function L.matchmaking()
 	command('search', '1')
-	local t, st, acceptedAt = 0, readState(), nil
+	local t, st, acceptedAt, foundAt, opp = 0, readState(), nil, nil, nil
+	local hosting, hostName, hostAuto = false, nil, nil
 	while true do
 		t = t + 1
-		if t % 10 == 1 then st = readState() end
-		if st.match and t > 10 then   -- we were picked and host
-			command('clear_match')
-			netplay('', st.match.name, nil, st.match.auto)
-			return 'done'
+		if t % 10 == 1 or (foundAt and t - foundAt < 20) then st = readState() end
+		if st.match and t > 10 and not hosting then   -- we were picked and host
+			hosting, hostName, hostAuto = true, st.match.name, st.match.auto
+			foundAt = foundAt or t
 		end
 		local out = st.outgoing
-		local lines = {'MATCHMAKING', ''}
+		if out and out.state == 'accepted' then
+			acceptedAt = acceptedAt or t
+			foundAt = foundAt or t
+		end
+		if foundAt then
+			opp = st.oppcard or opp or cardOr(nil, hostName or (out and out.name))
+		end
+		-- the host starts first (listening), the joiner a little later
+		if hosting and t - foundAt >= 45 then
+			command('clear_match')
+			netplay('', hostName, nil, hostAuto)
+			return 'done'
+		end
+		if not hosting and acceptedAt and out and t - acceptedAt > 90 + (out.wait or 0) * 60 then
+			command('clear')
+			netplay(out.ip, out.name, out.id, out.auto)
+			return 'done'
+		end
+		local lines = {}
 		if not st.running then
 			table.insert(lines, 'The lobby helper is not running.')
-		elseif out and out.state == 'accepted' then
-			table.insert(lines, 'Opponent found: ' .. out.name .. '!')
-			table.insert(lines, 'Connecting...')
-			acceptedAt = acceptedAt or t
-			if t - acceptedAt > 60 + (out.wait or 0) * 60 then   -- give the host a moment to start listening
-				command('clear')
-				netplay(out.ip, out.name, out.id, out.auto)
-				return 'done'
-			end
+		elseif foundAt then
+			table.insert(lines, 'Opponent found: ' .. (hostName or (out and out.name) or '?') .. '!   Connecting...')
 		else
 			local secs = st.search and st.search.secs or 0
-			table.insert(lines, 'Currently searching' .. string.rep('.', math.floor(t / 20) % 4))
-			table.insert(lines, string.format('Time: %d:%02d', math.floor(secs / 60), secs % 60))
+			table.insert(lines, string.format('Time %d:%02d', math.floor(secs / 60), secs % 60))
 			table.insert(lines, 'Players online: ' .. #st.peers .. '    also searching: ' .. (st.search and st.search.searching or 0))
-			table.insert(lines, '')
 			table.insert(lines, 'ESC: stop searching')
 		end
-		drawScreen(table.concat(lines, '\\n'), true)
-		if t > 15 and not acceptedAt and pressed('cancel') then
+		queueScreen('MATCHMAKING', lines, opp, foundAt and (t - foundAt) or nil, t)
+		if t > 15 and not foundAt and pressed('cancel') then
 			sound('cancel')
 			command('search', '0')
 			return 'back'
@@ -536,10 +570,11 @@ end
 -- While a ranked match runs, the global arRanked holds: side (1 host = P1, 2 joiner = P2), refs/pals/ratings/names
 -- per side, stage, active, launched, and result (set by cadenza.lua).
 L.rankedFile = 'save/ar_ranked.txt'
+L.rankedTagFile = 'save/ar_ranked_tag.txt'   -- 2v2 tag has its own rating
 L.tierNames = {'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'MASTER'}
 
-function L.rankedRating()
-	local f = io.open(L.rankedFile, 'r')
+function L.rankedRating(tag)
+	local f = io.open(tag and L.rankedTagFile or L.rankedFile, 'r')
 	if not f then return 1000 end
 	local text = f:read('*a') or ''
 	f:close()
@@ -560,14 +595,20 @@ local function charName(ref)
 end
 
 -- the game's own select screen with only P1 picking; returns {ref, pal, char} or nil (ESC)
-function L.rankedPick()
+-- tag: two fighters (and their assists) -> also {tag, ref2, pal2, char2, assists}
+function L.rankedPick(tag)
 	local ok, res = pcall(function()
 		main.f_default()
-		main.teamMenu[1].single = true
+		if tag then
+			main.teamMenu[1].tag = true
+			main.numTag = {2, 2}
+		else
+			main.teamMenu[1].single = true
+		end
 		main.selectMenu[1], main.selectMenu[2] = true, false
 		main.stageMenu = false
 		setGameMode('rankedpick')
-		textImgSetText(motif.select_info.title.TextSpriteData, 'RANKED: CHOOSE YOUR CHARACTER')
+		textImgSetText(motif.select_info.title.TextSpriteData, tag and 'RANKED TAG: CHOOSE TWO' or 'RANKED: CHOOSE YOUR CHARACTER')
 		start.f_selectReset(true)
 		if gameOption('Config.BootLoadingMode') == 1 then
 			main.f_waitForPreloads()
@@ -580,7 +621,18 @@ function L.rankedPick()
 		if ch == nil or ch.char == nil then
 			return nil
 		end
-		return {ref = sel.ref, pal = sel.pal or 1, char = (tostring(ch.char):gsub('\\', '/'))}
+		local pick = {ref = sel.ref, pal = sel.pal or 1, char = (tostring(ch.char):gsub('\\', '/'))}
+		if tag then
+			local second = start.p[1].t_selected[2]
+			local ch2 = second and second.ref and main.t_selChars[second.ref + 1]
+			if ch2 == nil or ch2.char == nil then
+				return nil
+			end
+			pick.tag, pick.ref2, pick.pal2 = true, second.ref, second.pal or 1
+			pick.char2 = (tostring(ch2.char):gsub('\\', '/'))
+			pick.assists = arTagGetPicks and arTagGetPicks(1) or {1, 1}
+		end
+		return pick
 	end)
 	pcall(function()
 		start.f_selectReset(true)
@@ -606,6 +658,13 @@ local function rankedInfo(st, pick, rating)
 	rk.refs[me], rk.pals[me], rk.ratings[me] = pick.ref, pick.pal, rating
 	rk.names[me] = (st.me and st.me.name) or 'You'
 	rk.refs[op], rk.pals[op], rk.ratings[op], rk.names[op] = oppRef, r.pal, r.rating, r.name
+	if pick.tag then
+		local oppRef2 = charRefOf(r.char2)
+		if oppRef2 == nil then return nil, r.name .. "'s second character is not in your build." end
+		rk.tag, rk.refs2, rk.pals2, rk.assists = true, {}, {}, {}
+		rk.refs2[me], rk.pals2[me], rk.assists[me] = pick.ref2, pick.pal2, pick.assists
+		rk.refs2[op], rk.pals2[op], rk.assists[op] = oppRef2, r.pal2, r.assists
+	end
 	return rk
 end
 
@@ -619,6 +678,11 @@ function L.rankedSetup(rk)
 	for side = 1, 2 do
 		for k in pairs(main.teamMenu[side]) do main.teamMenu[side][k] = false end   -- no team menu: single
 	end
+	if rk.tag then
+		main.forceChar = {{rk.refs[1], rk.refs2[1]}, {rk.refs[2], rk.refs2[2]}}
+		main.teamMenu[1].tag, main.teamMenu[2].tag = true, true
+		main.numTag = {2, 2}
+	end
 	-- stage from the shared seed, over the stages sorted by file name (not select.def order, which can differ
 	-- between two builds)
 	local pool = {}
@@ -631,7 +695,7 @@ function L.rankedSetup(rk)
 	if #pool > 0 then
 		rk.stage = pool[(math.floor(rk.seed or 0) % #pool) + 1]
 	end
-	pcall(textImgSetText, motif.select_info.title.TextSpriteData, 'RANKED MATCH')
+	pcall(textImgSetText, motif.select_info.title.TextSpriteData, rk.tag and 'RANKED TAG MATCH' or 'RANKED MATCH')
 end
 
 local function rankedOn()
@@ -639,6 +703,12 @@ local function rankedOn()
 end
 
 if hook and hook.add then
+	-- ranked tag: the online mode's team menu only lists Single, so hand the screen a Tag entry instead
+	hook.add('start.selectScreen.teamMenu', 'arRankedTagMenu', function(side, items)
+		if arRanked == nil or not arRanked.active or not arRanked.tag then return end
+		for i = #items, 1, -1 do items[i] = nil end
+		items[1] = {itemname = 'tag', displayname = 'Tag', mode = 3}
+	end)
 	-- no cursor art on the ranked select screen (start.c keeps the last hovered character otherwise)
 	hook.add('start.f_selectReset', 'arRankedReset', function()
 		if rankedOn() then
@@ -651,11 +721,22 @@ if hook and hook.add then
 		if not rankedOn() or rk.palsSet or not start.p[1].selEnd or not start.p[2].selEnd then return end
 		local a, b = start.p[1].t_selected[1], start.p[2].t_selected[1]
 		if a == nil or b == nil then return end
+		if rk.tag and (start.p[1].t_selected[2] == nil or start.p[2].t_selected[2] == nil) then return end
 		rk.palsSet = true
 		a.pal = rk.pals[1]
 		b.pal = rk.pals[2]
 		if a.ref == b.ref and a.pal == b.pal then
 			b.pal = a.pal == 1 and 2 or 1     -- mirror match with the same colour: P2 changes
+		end
+		if rk.tag then
+			local taken = {[a.ref .. ':' .. a.pal] = true, [b.ref .. ':' .. b.pal] = true}
+			for side = 1, 2 do
+				local v = start.p[side].t_selected[2]
+				v.pal = rk.pals2[side]
+				while taken[v.ref .. ':' .. v.pal] do v.pal = v.pal % 6 + 1 end
+				taken[v.ref .. ':' .. v.pal] = true
+			end
+			if arTagSetPicks then arTagSetPicks(rk.assists[1], rk.assists[2]) end
 		end
 	end)
 	-- one match, then leave (start.exit) instead of the next round of select screens
@@ -715,6 +796,16 @@ function L.saveRankedReplay(rk)
 		table.insert(lines, 'rating' .. s .. '=' .. tostring(rk.ratings[s]))
 		table.insert(lines, 'name' .. s .. '=' .. tostring(rk.names[s]))
 	end
+	if rk.tag then
+		table.insert(lines, 'tag=1')
+		for s = 1, 2 do
+			local c = main.t_selChars[rk.refs2[s] + 1]
+			table.insert(lines, 'second' .. s .. '=' .. tostring(c and c.char or ''):gsub('\\', '/'))
+			table.insert(lines, 'secondpal' .. s .. '=' .. tostring(rk.pals2[s]))
+			table.insert(lines, 'assistA' .. s .. '=' .. tostring(rk.assists[s][1]))
+			table.insert(lines, 'assistB' .. s .. '=' .. tostring(rk.assists[s][2]))
+		end
+	end
 	pcall(os.remove, path .. '.ranked')
 	local f = io.open(path .. '.ranked', 'w')
 	if f then
@@ -744,6 +835,18 @@ function arPlayRankedReplay(path)
 		rk.pals[s] = tonumber(d['pal' .. s]) or 1
 		rk.ratings[s] = tonumber(d['rating' .. s]) or 1000
 		rk.names[s] = d['name' .. s] or ('P' .. s)
+	end
+	if d.tag == '1' then
+		rk.tag, rk.refs2, rk.pals2, rk.assists = true, {}, {}, {}
+		for s = 1, 2 do
+			rk.refs2[s] = charRefOf(d['second' .. s])
+			if rk.refs2[s] == nil then
+				main.f_warning('A character in this replay is not in your build.', motif[main.group], motif[main.background])
+				return true
+			end
+			rk.pals2[s] = tonumber(d['secondpal' .. s]) or 1
+			rk.assists[s] = {tonumber(d['assistA' .. s]) or 1, tonumber(d['assistB' .. s]) or 1}
+		end
 	end
 	main.f_clearShuffleTables()
 	main.f_default()
@@ -776,10 +879,10 @@ local function rankedAfter(rk, pick)
 		end
 	else
 		table.insert(lines, 'Match cancelled - no rating change.')
-		table.insert(lines, 'Your rating: ' .. L.rankedRating())
+		table.insert(lines, 'Your rating: ' .. L.rankedRating(pick.tag))
 	end
 	table.insert(lines, '')
-	table.insert(lines, 'CONFIRM: search again with ' .. charName(pick.ref))
+	table.insert(lines, 'CONFIRM: search again with ' .. charName(pick.ref) .. (pick.tag and (' / ' .. charName(pick.ref2)) or ''))
 	table.insert(lines, 'ESC: back to the lobby')
 	local text = table.concat(lines, '\\n')
 	while true do
@@ -799,11 +902,14 @@ end
 
 -- search other RANKED players; returns 'played' after a netplay session, 'back' on ESC
 function L.rankedSearch(pick)
-	local rating = L.rankedRating()
+	local rating = L.rankedRating(pick.tag)
 	pcall(playBgm, {bgm = L.rankedBgm, loop = 1, interrupt = true})   -- queue song; L.ranked/the hub put the lobby music back
-	command('rsearch', pick.char .. '|' .. pick.pal .. '|' .. rating)
+	local extra = pick.tag and ('|' .. pick.char2 .. '|' .. pick.pal2 .. '|' .. pick.assists[1] .. '|' .. pick.assists[2]) or ''
+	command('rsearch', pick.char .. '|' .. pick.pal .. '|' .. rating .. extra)
 	local t, st, acceptedAt, waitT = 0, readState(), nil, 0
-	local name = charName(pick.ref)
+	local foundAt, opp = nil, nil
+	local name = charName(pick.ref) .. (pick.tag and (' / ' .. charName(pick.ref2)) or '')
+	local title = pick.tag and 'RANKED TAG' or 'RANKED'
 	local function go(server, label, oppId, s)
 		local rk, why = rankedInfo(s, pick, rating)
 		-- one command per frame: the helper only sees the latest line of the command file
@@ -822,11 +928,16 @@ function L.rankedSearch(pick)
 	end
 	while true do
 		t = t + 1
-		if t % 10 == 1 then st = readState() end
+		if t % 10 == 1 or (foundAt and t - foundAt < 20) then st = readState() end
 		local out = st.outgoing
+		if (st.match and t > 10) or (out and out.state == 'accepted') then
+			foundAt = foundAt or t
+			opp = st.oppcard or opp or cardOr(nil, (st.match and st.match.name) or (out and out.name))
+		end
 		if st.match and t > 10 then   -- we were picked and host (P1)
-			if st.ranked then
-				return go('', st.match.name, nil, st)
+			if st.ranked and (not pick.tag or st.ranked.char2) then
+				if t - foundAt >= 45 then return go('', st.match.name, nil, st) end
+				waitT = 0
 			end
 			waitT = waitT + 1
 			if waitT > 120 then        -- matched by a helper without ranked data: give up on this one
@@ -834,28 +945,24 @@ function L.rankedSearch(pick)
 				return 'back'
 			end
 		end
-		local lines = {'RANKED', ''}
+		local lines = {}
 		if not st.running then
 			table.insert(lines, 'The lobby helper is not running.')
 		elseif out and out.state == 'accepted' then
-			table.insert(lines, 'Opponent found: ' .. out.name .. '!')
-			table.insert(lines, 'Connecting...')
+			table.insert(lines, 'Opponent found: ' .. out.name .. '!   Connecting...')
 			acceptedAt = acceptedAt or t
-			if t - acceptedAt > 60 + (out.wait or 0) * 60 then   -- give the host a moment to start listening
+			if t - acceptedAt > 90 + (out.wait or 0) * 60 then   -- give the host a moment to start listening
 				local ip, oname, oid = out.ip, out.name, out.id
 				return go(ip, oname, oid, st)
 			end
 		else
 			local secs = st.search and st.search.secs or 0
 			table.insert(lines, 'Your character: ' .. name .. '      Rating: ' .. rating)
-			table.insert(lines, '')
-			table.insert(lines, 'Searching for a ranked opponent' .. string.rep('.', math.floor(t / 20) % 4))
 			table.insert(lines, string.format('Time: %d:%02d', math.floor(secs / 60), secs % 60))
 			table.insert(lines, 'Players online: ' .. #st.peers .. '    in ranked queue: ' .. (st.search and st.search.searching or 0))
-			table.insert(lines, '')
 			table.insert(lines, 'ESC: stop searching')
 		end
-		drawScreen(table.concat(lines, '\\n'), true)
+		queueScreen(title, lines, opp, foundAt and (t - foundAt) or nil, t)
 		if t > 15 and not acceptedAt and not st.match and pressed('cancel') then
 			sound('cancel')
 			command('search', '0')
@@ -865,8 +972,35 @@ function L.rankedSearch(pick)
 end
 
 -- RANKED button: pick, search, play, result, repeat
+function L.rankedMode()
+	local sel, t = 1, 0
+	while true do
+		t = t + 1
+		local text = table.concat({'RANKED', '',
+			(sel == 1 and '> ' or '   ') .. '1 v 1          rating ' .. L.rankedRating(false),
+			(sel == 2 and '> ' or '   ') .. '2 v 2 TAG      rating ' .. L.rankedRating(true),
+			'', 'Up / Down, then CONFIRM to queue', 'ESC: back'}, '\\n')
+		drawScreen(text, true)
+		if t > 15 then
+			if pressed('next') or pressed('previous') then
+				sel = 3 - sel
+				sound('move')
+			elseif pressed('done') then
+				sound('done')
+				return sel == 2
+			elseif pressed('cancel') then
+				sound('cancel')
+				return nil
+			end
+		end
+	end
+end
+
+-- RANKED button: choose 1 v 1 or tag, pick, search, play, result, repeat
 function L.ranked()
-	local pick = L.rankedPick()
+	local tag = L.rankedMode()   -- false = 1 v 1, true = 2 v 2 tag, nil = back
+	if tag == nil then return 'back' end
+	local pick = L.rankedPick(tag)
 	lobbyMusic(true)
 	if pick == nil then return 'back' end
 	while true do

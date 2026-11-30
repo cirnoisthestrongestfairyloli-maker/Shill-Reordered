@@ -3,27 +3,69 @@
 #
 # Player 1 presses W (Back/Select on a pad, E on the keyboard), or picks "Reset Position" in the pause
 # menu. Both players go back to neutral with full life; nothing else about the match restarts.
-# Hold back or forward while pressing W to swap sides (player 1 on the right).
+# Hold left or right while pressing it to reset into that corner (player 1 in the corner); down or no
+# direction resets to the middle.
 #===============================================================================
 [StateDef -4]
 
 ignoreHitPause if gameMode = "training" && roundState = 2 {
-	if !isHelper {
+	# move preview: press the inputs ar_trainmenu.lua asks for (a bit mask each frame)
+	if !isHelper && teamSide = 1 && map(_ar_mv_mask) > 0 {
+		if (map(_ar_mv_mask) & 1) > 0 {
+			assertInput{flag: U}
+		}
+		if (map(_ar_mv_mask) & 2) > 0 {
+			assertInput{flag: D}
+		}
+		if (map(_ar_mv_mask) & 4) > 0 {
+			assertInput{flag: B}
+		}
+		if (map(_ar_mv_mask) & 8) > 0 {
+			assertInput{flag: F}
+		}
+		if (map(_ar_mv_mask) & 16) > 0 {
+			assertInput{flag: a}
+		}
+		if (map(_ar_mv_mask) & 32) > 0 {
+			assertInput{flag: b}
+		}
+		if (map(_ar_mv_mask) & 64) > 0 {
+			assertInput{flag: c}
+		}
+		if (map(_ar_mv_mask) & 128) > 0 {
+			assertInput{flag: x}
+		}
+		if (map(_ar_mv_mask) & 256) > 0 {
+			assertInput{flag: y}
+		}
+		if (map(_ar_mv_mask) & 512) > 0 {
+			assertInput{flag: z}
+		}
+	}
+	if !isHelper && standby {
+		# tag partners waiting off stage are left alone
+		map(_ar_trainReset) := 0;
+	} else if !isHelper {
 		if teamSide = 1 {
 			if map(_ar_rt) > 0 {
 				mapAdd{map: "_ar_rt"; value: -1}
 			}
 			if inputTime(w) = 1 || map(_ar_trainReset) = 1 {
 				map(_ar_trainReset) := 0;
-				map(_ar_rt) := 14;
-				map(_ar_rswap) := cond(inputTime(L) > 0 || inputTime(R) > 0, 1, 0);
+				# held direction picks the spot: left / right corner, down or nothing = middle
+				map(_ar_rcorner) := cond(inputTime(D) > 0, 0, cond(inputTime(L) > 0, -1, cond(inputTime(R) > 0, 1, 0)));
+				map(_ar_rt) := cond(map(_ar_rcorner) = 0, 24, 40);
 			}
 		}
 		let t = cond(teamSide = 1, map(_ar_rt), (enemyNear, map(_ar_rt)));
-		let swap = cond(teamSide = 1, map(_ar_rswap), (enemyNear, map(_ar_rswap)));
+		let corner = cond(teamSide = 1, map(_ar_rcorner), (enemyNear, map(_ar_rcorner)));
+		let first = cond($corner = 0, 23, 38);
 		if $t > 0 {
-			let side = cond(teamSide = 1, -1, 1) * cond($swap = 1, -1, 1);
-			if $t >= 13 {
+			# a quick cut to black hides the jump and the camera catching up
+			if teamSide = 1 && $t > 1 {
+				envColor{value: 0, 0, 0; time: 2; under: 0}
+			}
+			if $t >= $first {
 				selfState{value: 0; ctrl: 1}
 				targetDrop{}
 				lifeSet{value: lifeMax}
@@ -36,11 +78,23 @@ ignoreHitPause if gameMode = "training" && roundState = 2 {
 					powerSet{value: 1000}
 				}
 			}
-			screenBound{value: 0; movecamera: 1, 0}
 			playerPush{value: 0}
 			notHitBy{value: SCA; time: 1}
-			posSet{x: $side * 70 - cameraPos x; y: 0}
 			velSet{x: 0; y: 0}
+			if $corner = 0 {
+				screenBound{value: 0; movecamera: 1, 0}
+				posSet{x: cond(teamSide = 1, -70, 70) - cameraPos x; y: 0}
+			} else if $t >= $first {
+				screenBound{value: 0; movecamera: 1, 0}
+				posSet{x: cond(teamSide = 1, -40, 40) - cameraPos x; y: 0}
+			} else if $t > 18 {
+				# walk both into the corner a step a frame; the stage edge stops them and the camera follows
+				posSet{y: 0}
+				posAdd{x: $corner * 150 * facing}
+			} else if $t = 18 && teamSide = 2 {
+				# player 1 stays in the corner, the dummy steps out in front
+				posAdd{x: 0 - $corner * 90 * facing}
+			}
 			if $t <= 4 && p2dist x < 0 {
 				turn{}
 			}

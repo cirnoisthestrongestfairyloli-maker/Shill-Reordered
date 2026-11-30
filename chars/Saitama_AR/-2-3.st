@@ -303,7 +303,31 @@ ignorehitpause = 1
 
 ;Abstract Reordered: mechanic meter HUD - Kuroko's MAGIC CIRCUIT bar, fill in the parry colour,
 ;bottom of the screen (P1 left, P2 right). Only the look changed; the meter logic is untouched.
+[State -1, AR lifebar ar_mlabel]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 3
+ignorehitpause = 1
+
+[State -1, AR lifebar ar_meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = 1000.0 * (ifelse((fvar(20) / 3000.0) < 0, 0, ifelse((fvar(20) / 3000.0) > 1, 1, (fvar(20) / 3000.0))))
+ignorehitpause = 1
+
+[State -1, AR shared gauge]
+type = VarSet
+triggerall = !IsHelper && map(_ar_gshare) > 0
+trigger1 = 1
+fvar(20) = (map(_ar_gshare) - 1) * 3.0
+ignorehitpause = 1
+
 [State -2, AR meter HUD frame P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -326,6 +350,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD back P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -348,6 +373,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD fill 7791 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -370,6 +396,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD fill 7796 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -392,6 +419,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD tick 0 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -414,6 +442,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD tick 1 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -436,6 +465,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD frame P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -458,6 +488,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD back P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -480,6 +511,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD fill 7791 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -503,6 +535,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD fill 7796 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -526,6 +559,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD tick 0 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -548,6 +582,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD tick 1 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !IsHelper
 triggerall = RoundState >= 1
@@ -570,6 +605,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -2, AR meter HUD off 7791]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !IsHelper
 trigger1 = NumExplod(7791)
@@ -578,6 +614,7 @@ ID = 7791
 ignorehitpause = 1
 
 [State -2, AR meter HUD off 7796]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !IsHelper
 trigger1 = NumExplod(7796)
@@ -586,6 +623,7 @@ ID = 7796
 ignorehitpause = 1
 
 [State -2, AR meter HUD scale 7791]
+triggerall = 0   ;AR: shown on the lifebar now
 type = ModifyExplod
 triggerall = !IsHelper
 trigger1 = NumExplod(7791)
@@ -594,6 +632,7 @@ scale = 0.5 * (ifelse((fvar(20) / 3000.0) < 0, 0, ifelse((fvar(20) / 3000.0) > 1
 ignorehitpause = 1
 
 [State -2, AR meter HUD scale 7796]
+triggerall = 0   ;AR: shown on the lifebar now
 type = ModifyExplod
 triggerall = !IsHelper
 trigger1 = NumExplod(7796)

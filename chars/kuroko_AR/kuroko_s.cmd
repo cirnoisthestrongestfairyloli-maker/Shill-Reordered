@@ -1,3 +1,7 @@
+[Defaults]
+command.time = 15
+command.buffer.time = 4
+
 ; カンフーマンの入力コマンド定義ファイルです。
 ; コマンドの入力キーを設定するパートと、技を実行するための条件を設定するパートに分かれています。
 ;------------------------------------------------------------------------------
@@ -700,6 +704,143 @@ command = ~D, DB, B, x
 ; 次の行は絶対に消さないでください。必須の項目です。
 
 [Statedef -1]
+;Abstract Reordered: AR once - each B / C normal only once per combo (a teleport frees them again)
+[State -1, AR once used 202]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 202
+map = "ar_once202"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR once clear 202]
+type = MapSet
+triggerall = !ishelper && numenemy
+trigger1 = (enemynear, movetype != H) && (ctrl || movetype != A)
+trigger2 = stateno = [1000, 1099]
+map = "ar_once202"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR once used 203]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 203
+map = "ar_once203"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR once clear 203]
+type = MapSet
+triggerall = !ishelper && numenemy
+trigger1 = (enemynear, movetype != H) && (ctrl || movetype != A)
+trigger2 = stateno = [1000, 1099]
+map = "ar_once203"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR once used 210]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 210
+map = "ar_once210"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR once clear 210]
+type = MapSet
+triggerall = !ishelper && numenemy
+trigger1 = (enemynear, movetype != H) && (ctrl || movetype != A)
+trigger2 = stateno = [1000, 1099]
+map = "ar_once210"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR once used 215]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 215
+map = "ar_once215"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR once clear 215]
+type = MapSet
+triggerall = !ishelper && numenemy
+trigger1 = (enemynear, movetype != H) && (ctrl || movetype != A)
+trigger2 = stateno = [1000, 1099]
+map = "ar_once215"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR once used 410]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 410
+map = "ar_once410"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR once clear 410]
+type = MapSet
+triggerall = !ishelper && numenemy
+trigger1 = (enemynear, movetype != H) && (ctrl || movetype != A)
+trigger2 = stateno = [1000, 1099]
+map = "ar_once410"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR once used 420]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 420
+map = "ar_once420"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR once clear 420]
+type = MapSet
+triggerall = !ishelper && numenemy
+trigger1 = (enemynear, movetype != H) && (ctrl || movetype != A)
+trigger2 = stateno = [1000, 1099]
+map = "ar_once420"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR once used 610]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 610
+map = "ar_once610"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR once clear 610]
+type = MapSet
+triggerall = !ishelper && numenemy
+trigger1 = (enemynear, movetype != H) && (ctrl || movetype != A)
+trigger2 = stateno = [1000, 1099]
+map = "ar_once610"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR once used 620]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 620
+map = "ar_once620"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR once clear 620]
+type = MapSet
+triggerall = !ishelper && numenemy
+trigger1 = (enemynear, movetype != H) && (ctrl || movetype != A)
+trigger2 = stateno = [1000, 1099]
+map = "ar_once620"
+value = 0
+ignorehitpause = 1
+
 
 ;Abstract Reordered: standing heavy chained from a crouching normal launches (var(46)); jump cancel on hit
 [State -1, AR launcher flag]
@@ -767,7 +908,79 @@ ignorehitpause = 1
 
 ;Abstract Reordered: burst HUD - Touma's BURST gauge, recoloured, just under the lifebar.
 ;var(41) = cooldown ticks (4500 = just used, 0 = ready). Anims 9660-9668, explod IDs = anims.
+[State -1, AR lifebar ar_mlabel]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 17
+ignorehitpause = 1
+
+[State -1, AR lifebar ar_meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = 1000.0 * cond(fvar(8) != 0, fvar(8) / 1200.0, (120.0 - cond(fvar(7) > 120, 120, fvar(7))) / 120.0)
+ignorehitpause = 1
+
+[State -1, AR lifebar ar_bhas]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_bhas"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR lifebar ar_bcd]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_bcd"
+value = var(41)
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_lv1]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_lv1"
+value = 2300
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_c1]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_c1"
+value = 2000
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_lv3]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_lv3"
+value = 3000
+ignorehitpause = 1
+
+[State -1, AR tag super _ar_c3]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_c3"
+value = 3000
+ignorehitpause = 1
+
+[State -1, AR shared burst]
+type = VarSet
+triggerall = !IsHelper && map(_ar_bshare) > 0
+trigger1 = 1
+var(41) = map(_ar_bshare) - 1
+ignorehitpause = 1
+
 [State -1, AR burst gauge 9668 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -790,6 +1003,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9661 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -812,6 +1026,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9660 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -834,6 +1049,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9662 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -856,6 +1072,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9663 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -878,6 +1095,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9664 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -900,6 +1118,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9665 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -922,6 +1141,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9666 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -944,6 +1164,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9667 P1]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 1
@@ -966,6 +1187,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9668 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -988,6 +1210,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9661 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -1010,6 +1233,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9660 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -1032,6 +1256,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9662 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -1054,6 +1279,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9663 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -1076,6 +1302,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9664 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -1098,6 +1325,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9665 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -1120,6 +1348,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9666 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -1142,6 +1371,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9667 P2]
+triggerall = 0   ;AR: shown on the lifebar now
 type = Explod
 triggerall = !ishelper
 triggerall = TeamSide = 2
@@ -1164,6 +1394,7 @@ removeongethit = 0
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9668 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9668)
@@ -1172,6 +1403,7 @@ ID = 9668
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9661 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9661)
@@ -1180,6 +1412,7 @@ ID = 9661
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9660 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9660)
@@ -1188,6 +1421,7 @@ ID = 9660
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9662 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9662)
@@ -1196,6 +1430,7 @@ ID = 9662
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9663 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9663)
@@ -1204,6 +1439,7 @@ ID = 9663
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9664 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9664)
@@ -1212,6 +1448,7 @@ ID = 9664
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9665 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9665)
@@ -1220,6 +1457,7 @@ ID = 9665
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9666 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9666)
@@ -1228,6 +1466,7 @@ ID = 9666
 ignorehitpause = 1
 
 [State -1, AR burst gauge 9667 off]
+triggerall = 0   ;AR: shown on the lifebar now
 type = RemoveExplod
 triggerall = !ishelper
 trigger1 = NumExplod(9667)
@@ -1676,6 +1915,7 @@ trigger7 = stateno = 203 && MoveContact
 ;Lunge Punch
 [State -1, 攻撃_立ち_中2 ]
 type = ChangeState
+triggerall = map(ar_once215) = 0   ;AR once per combo
 value = 215
 triggerall= var(59)=0
 triggerall = command != "holddown"
@@ -1692,6 +1932,7 @@ trigger5 = stateno = 410 && var(1)   ;Abstract Reordered: stand/crouch chain
 ;HighKick
 [State -1, 攻撃_立ち_中 ]
 type = ChangeState
+triggerall = map(ar_once210) = 0   ;AR once per combo
 value = 210
 triggerall= var(59)=0
 triggerall = command != "holddown"
@@ -1709,6 +1950,7 @@ trigger7 = stateno = 410 && var(1)   ;Abstract Reordered: stand/crouch chain
 ;Direct
 [State -1, 攻撃_立ち_弱3 ]
 type = ChangeState
+triggerall = map(ar_once203) = 0   ;AR once per combo
 value = 203
 triggerall= var(59)=0
 triggerall = command != "holddown"   ;Abstract Reordered: 2+B goes to crouching Medium
@@ -1723,6 +1965,7 @@ trigger4 = stateno = 410 && var(1)   ;Abstract Reordered: crouch into stand (sam
 ;Gut Punch
 [State -1, 攻撃_立ち_弱2 ]
 type = ChangeState
+triggerall = map(ar_once202) = 0   ;AR once per combo
 value = 202
 triggerall= var(59)=0
 triggerall = command != "holddown"
@@ -1753,6 +1996,7 @@ trigger3 = stateno = 400 && var(1)   ;Abstract Reordered: crouch into stand (sam
 ;■攻撃_しゃがみ_強
 [State -1, 攻撃_しゃがみ_強]
 type = ChangeState
+triggerall = map(ar_once420) = 0   ;AR once per combo
 value = 420
 triggerall= var(59)=0
 triggerall = command = "holddown"
@@ -1769,6 +2013,7 @@ trigger6 = stateno = 203 && var(1)   ;Abstract Reordered: stand/crouch chain
 ;■攻撃_しゃがみ_中
 [State -1, 攻撃_しゃがみ_中]
 type = ChangeState
+triggerall = map(ar_once410) = 0   ;AR once per combo
 value = 410
 triggerall= var(59)=0
 triggerall = command = "holddown"
@@ -1799,6 +2044,7 @@ trigger3=animelemtime(3)>=0
 ;■攻撃_空中_強
 [State -1, 攻撃_空中_強 ]
 type = ChangeState
+triggerall = map(ar_once620) = 0   ;AR once per combo
 value = 620
 triggerall= var(59)=0
 triggerall = command = "c"
@@ -1820,6 +2066,7 @@ trigger1 = stateno = 610 && MoveContact
 ;■攻撃_空中_中
 [State -1, 攻撃_空中_中 ]
 type = ChangeState
+triggerall = map(ar_once610) = 0   ;AR once per combo
 value = 610
 triggerall= var(59)=0
 triggerall = command = "b"

@@ -7696,6 +7696,7 @@ flag2 = NoFG
 
 [State 3610, AssertSpecial]
 type = AssertSpecial
+triggerall = 0   ;Abstract Reordered: supers no longer cut the music
 trigger1 = AnimElemTime(28) >= 0 && AnimElemTime(44) < 0
 flag = NoMusic
 

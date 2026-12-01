@@ -9,6 +9,7 @@
 #      30% - 40%              45%
 #      40% and up             20%
 #    Level 3s: if the attacker spent 3 bars or more, the combo never drops below 80%.
+#    Weiss and Yang: half of this scaling (100 / 85 / 72 / 60%).
 #    Tag DHC supers: the same 80% floor, over any character's harsher rules, and no hitstun decay.
 #    Applied on the player being hit (DefenceMulSet), only while it scales.
 # 2. Air combos: after about a second, the juggled player falls a little faster,
@@ -53,6 +54,12 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 		# per-hit proration: hits 1-8 full, then 4% less per hit, down to 50%
 		if getHitVar(hitcount) > 8 {
 			map(_ar_scale) := map(_ar_scale) * cond(1 - 0.04 * (getHitVar(hitcount) - 8) < 0.5, 0.5, 1 - 0.04 * (getHitVar(hitcount) - 8));
+		}
+		# WEISS / YANG gentler scaling: only half of the life-based and per-hit scaling above applies to their combos
+		if numenemy {
+			if (enemyNear, name = "Weiss Schnee") || (enemyNear, name = "Yang Xiao Long") {
+				map(_ar_scale) := 1 - (1 - map(_ar_scale)) * 0.5;
+			}
 		}
 		# CURE BLACK hard scaling: from hit 4 each hit loses 9% (floor 30%), and a combo that took 10% of life is cut to 70%
 		if numenemy {

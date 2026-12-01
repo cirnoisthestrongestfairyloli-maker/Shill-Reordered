@@ -52,7 +52,14 @@ time = 20
 
 [Command]
 name = "ar_bankai"
-command = ~F, B, DB, D, DF, F, z
+command = ~F, B, DB, D, DF, F, c
+time = 60
+
+;Abstract Reordered: the same without the diagonals, for pads and keyboards that skip them
+[Command]
+name = "ar_bankai"
+command = ~F, B, D, F, c
+time = 60
 
 [command]
 name = "dx2"
@@ -391,6 +398,42 @@ command = F, D, DF, c
 time = 15
 
 [Statedef -1]
+
+;Abstract Reordered: Yellow Dragon, checked before everything else
+[State -1, Yellow Dragon first]
+type = ChangeState
+value = 3900
+triggerall = !IsHelper && roundstate = 2 && statetype != A
+triggerall = command = "ar_bankai"
+triggerall = power >= 5000
+triggerall = stateno < 3000
+trigger1 = ctrl
+trigger2 = movecontact && movetype = A
+
+;Abstract Reordered (temporary): tells external/mods/ar_lifebar.lua what the game saw
+[State -1, AR dragon input seen]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = command = "ar_bankai"
+map = "ar_dbg_seen"
+value = 180
+ignorehitpause = 1
+
+[State -1, AR dragon input fade]
+type = MapAdd
+triggerall = !IsHelper
+trigger1 = map(ar_dbg_seen) > 0
+map = "ar_dbg_seen"
+value = -1
+ignorehitpause = 1
+
+[State -1, AR dragon meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = command = "ar_bankai"
+map = "ar_dbg_info"
+value = power * 100000 + stateno
+ignorehitpause = 1
 
 
 ;Abstract Reordered: burst cooldown fvar(30) (A+B+C while being hit, 75 s); a combo that took 15% of life shortens it
@@ -1661,7 +1704,6 @@ type = ChangeState
 triggerall = !NumPartner || (NumPartner && (sysvar(4) != [8,9]) && (sysvar(4) != 12) && (StateNo != [1251109,1251114])) 
 value = 3900 
 triggerall = numhelper(10371)
-triggerall = helper(10371),var(20)
 triggerall = command = "ar_bankai"   ;Abstract Reordered: the Bankai input (F, B, DB, D, DF, F + C)
 triggerall = power >= 5000
 triggerall = statetype != A
@@ -2222,6 +2264,24 @@ trigger1 = stateno = 202
 trigger1 = Movecontact
 triggerall = 0   ;Abstract Reordered: removed
 
+;Abstract Reordered: remember that 6B was used in this string (it cancels into 5C, which could loop back)
+[State -1, 6B used]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 211
+map = "ar_6bused"
+value = 1
+ignorehitpause = 1
+
+[State -1, 6B ready again]
+type = MapSet
+triggerall = !ishelper
+trigger1 = ctrl
+trigger2 = movetype != A
+map = "ar_6bused"
+value = 0
+ignorehitpause = 1
+
 [State -1, 6B launcher]
 type = ChangeState
 triggerall = !NumPartner || (NumPartner && (sysvar(4) != [8,9]) && (sysvar(4) != 12) && (StateNo != [1251109,1251114]))
@@ -2233,7 +2293,8 @@ triggerall = command = "holdfwd"
 triggerall = command != "holddown"
 triggerall = statetype != A
 trigger1 = ctrl
-trigger2 = (Stateno = [200,202]) && Movecontact
+;Abstract Reordered: any ground normal that connected, once per string
+trigger2 = (Stateno = [200,203] || Stateno = 210 || Stateno = [400,420]) && Movecontact && !map(ar_6bused)
 
 
 [State -1, 5B]
@@ -2264,6 +2325,7 @@ trigger6 = stateno = 202 && movecontact
 type = ChangeState
 triggerall = !NumPartner || (NumPartner && (sysvar(4) != [8,9]) && (sysvar(4) != 12) && (StateNo != [1251109,1251114])) 
 value = 203   ;Abstract Reordered: 5C is her old 5AAAA spin kick, the lunge is on 22C
+triggerall = statetype != A   ;Abstract Reordered: ground only
 triggerall = !ishelper
 triggerall = numhelper(10371)
 triggerall = helper(10371),var(2) = [1,3]
@@ -2353,7 +2415,7 @@ trigger2 = movecontact
 [State -1, jC]
 type = ChangeState
 triggerall = !NumPartner || (NumPartner && (sysvar(4) != [8,9]) && (sysvar(4) != 12) && (StateNo != [1251109,1251114])) 
-value = 220   ;Abstract Reordered: air C = the 22C lunge
+value = 620   ;Abstract Reordered: air C is her air heavy again (was the standing lunge)
 triggerall = !ishelper
 triggerall = numhelper(10371)
 triggerall = helper(10371),var(2) = [1,3]
@@ -2366,7 +2428,7 @@ trigger3 = (stateno = [600,611]) && movecontact
 [State -1, jC]
 type = ChangeState
 triggerall = !NumPartner || (NumPartner && (sysvar(4) != [8,9]) && (sysvar(4) != 12) && (StateNo != [1251109,1251114])) 
-value = 220   ;Abstract Reordered: air C = the 22C lunge
+value = 620   ;Abstract Reordered: air C is her air heavy again (was the standing lunge)
 triggerall = !ishelper
 triggerall = numhelper(10371)
 triggerall = helper(10371),var(2) = [1,3]

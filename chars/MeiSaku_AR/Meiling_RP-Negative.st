@@ -557,7 +557,7 @@ triggerall = var(47) = 1
 trigger1 = var(50)>0
 flag = timerfreeze
 flag2 = unguardable
-flag3 = nomusic
+flag3 = timerfreeze
 ignorehitpause = 1
 
 [State -2, PP]

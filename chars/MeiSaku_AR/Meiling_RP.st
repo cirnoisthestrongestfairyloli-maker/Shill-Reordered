@@ -552,7 +552,7 @@ type = AssertSpecial
 trigger1 = 1
 flag = Intro
 flag2 = nobardisplay
-flag3 = nomusic
+flag3 = Intro
 ignorehitpause = 1
 
 [State 191, 3] ;Change to stand state when done

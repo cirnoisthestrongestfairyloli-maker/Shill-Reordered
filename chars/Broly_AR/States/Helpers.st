@@ -13396,7 +13396,7 @@ sprpriority = -10
 [State 8600, Assert]
 type = AssertSpecial
 trigger1 = 1
-flag = NoMusic
+flag = nobardisplay
 flag2 = nobardisplay
 flag3 = nofg
 ignorehitpause=1
@@ -13458,6 +13458,7 @@ anim = 9741
 
 [State 7600, Snd]
 type = assertspecial
+triggerall = 0   ;Abstract Reordered: supers no longer cut the music
 trigger1 = root, var(55) = [1,2]
 trigger1 = time <= 80
 flag = nomusic
@@ -13795,6 +13796,7 @@ channel = 5
 
 [State 7600, Snd]
 type = assertspecial
+triggerall = 0   ;Abstract Reordered: supers no longer cut the music
 trigger1 = 1
 flag = nomusic
 [State 7600, Snd]
@@ -13833,6 +13835,7 @@ channel = 5
 
 [State 7600, Snd]
 type = assertspecial
+triggerall = 0   ;Abstract Reordered: supers no longer cut the music
 trigger1 = 1
 flag = nomusic
 [State 7600, Snd]

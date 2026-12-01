@@ -8943,6 +8943,7 @@ anim = 1
 
 [State 8620, Assert]
 type = AssertSpecial
+triggerall = 0   ;Abstract Reordered: supers no longer cut the music
 trigger1 = Time < 120
 flag = NoMusic
 

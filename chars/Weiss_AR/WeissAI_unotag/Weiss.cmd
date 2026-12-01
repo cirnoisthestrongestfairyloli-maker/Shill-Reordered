@@ -402,7 +402,13 @@ time = 15
 [Command]
 name = "ar_bankai"
 command = ~F, B, DB, D, DF, F, c
-time = 40
+time = 60
+
+;Abstract Reordered: the same without the diagonals, for pads and keyboards that skip them
+[Command]
+name = "ar_bankai"
+command = ~F, B, D, F, c
+time = 60
 
 [Statedef -1]
 

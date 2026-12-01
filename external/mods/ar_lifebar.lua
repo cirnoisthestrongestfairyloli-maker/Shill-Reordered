@@ -51,6 +51,7 @@ local function read(pn)
 	end
 	return {
 		tag = tag,
+		dbgSeen = map('ar_dbg_seen') or 0, dbgInfo = map('ar_dbg_info') or 0,
 		burst = (map('ar_bhas') or 0) > 0, cd = map('ar_bcd') or 0,
 		label = math.floor(map('ar_mlabel') or 0), meter = map('ar_meter') or 0,
 		w = screenWidth(), h = screenHeight(),
@@ -111,6 +112,19 @@ local function tick()
 				if tg.queued then
 					draw(anim(4, 9 + side, side), first, (PILL_Y + 36) * s, s)
 				end
+			end
+			if d.dbgSeen > 0 then
+				-- temporary: why Yang's 5 bar super does or does not come out
+				local ts = motif.title_info.textinput.TextSpriteData
+				local power, state = math.floor(d.dbgInfo / 100000), math.floor(d.dbgInfo % 100000)
+				textImgReset(ts)
+				pcall(textImgSetPos, ts, side == 1 and 60 or 700, 260)
+				pcall(textImgSetScale, ts, 0.6, 0.6)
+				pcall(textImgSetLayerno, ts, 2)
+				textImgSetText(ts, 'DRAGON INPUT SEEN  meter ' .. power .. '  move ' .. state)
+				textImgDraw(ts)
+				textImgReset(ts)
+				pcall(textImgSetLayerno, ts, 0)
 			end
 			if d.burst then
 				draw(anim(1, (side - 1) * 2 + (d.cd <= 0 and 0 or 1), side), place(LAMP_X, LAMP_W), LAMP_Y * s, s)

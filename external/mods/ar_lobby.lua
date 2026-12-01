@@ -974,15 +974,66 @@ end
 -- RANKED button: pick, search, play, result, repeat
 function L.rankedMode()
 	local sel, t = 1, 0
+	local cards, sff = {}, nil
+	local function card(i, x, y)
+		if cards[i] == nil then
+			cards[i] = false
+			pcall(function()
+				sff = sff or sffNew('data/AbstractReordered/trainmenu.sff')
+				local a = animNew(sff, '31,' .. i .. ', 0,0, -1')
+				animSetLocalcoord(a, 1280, 720)
+				animSetScale(a, 1, 1)
+				animSetLayerno(a, 1)
+				animUpdate(a)
+				cards[i] = a
+			end)
+		end
+		if cards[i] then main.f_animPosDraw(cards[i], x, y, 1) end
+	end
+	local function say(str, x, y, scale)
+		local ts = sec().textinput.TextSpriteData
+		textImgReset(ts)
+		pcall(textImgSetPos, ts, x, y)
+		pcall(textImgSetScale, ts, scale, scale)
+		pcall(textImgSetLayerno, ts, 2)
+		textImgSetText(ts, str)
+		textImgDraw(ts)
+		textImgReset(ts)
+		pcall(textImgSetLayerno, ts, 0)
+	end
+	-- rank name, rating and record from the mode's own file
+	local function standing(tag)
+		local d = {rating = 1000, wins = 0, losses = 0}
+		local f = io.open(tag and L.rankedTagFile or L.rankedFile, 'r')
+		if f then
+			for k, v in (f:read('*a') or ''):gmatch('(%a+)=(%-?%d+)') do d[k] = tonumber(v) end
+			f:close()
+		end
+		local tier = 1
+		for i, floor in ipairs({0, 1100, 1250, 1400, 1550, 1700}) do   -- same floors as cadenza.lua
+			if d.rating >= floor then tier = i end
+		end
+		return L.tierNames[tier], d
+	end
+	local info = {{standing(false)}, {standing(true)}}
 	while true do
 		t = t + 1
-		local text = table.concat({'RANKED', '',
-			(sel == 1 and '> ' or '   ') .. '1 v 1          rating ' .. L.rankedRating(false),
-			(sel == 2 and '> ' or '   ') .. '2 v 2 TAG      rating ' .. L.rankedRating(true),
-			'', 'Up / Down, then CONFIRM to queue', 'ESC: back'}, '\\n')
-		drawScreen(text, true)
+		local bg = motif[main.background]
+		clearColor(bg.bgclearcolor[1], bg.bgclearcolor[2], bg.bgclearcolor[3])
+		local art = lobbyBg()
+		if art then main.f_animPosDraw(art, 0, 0, 1) end
+		say('CHOOSE YOUR RANKED QUEUE', 390, 140, 0.9)
+		for i = 1, 2 do
+			local x = i == 1 and 190 or 670
+			card((i - 1) * 2 + (sel == i and 1 or 0), x, 180)
+			local name, d = info[i][1], info[i][2]
+			say(name .. '     ' .. d.rating, x + 110, 526, sel == i and 0.75 or 0.6)
+			say(d.wins .. ' wins     ' .. d.losses .. ' losses', x + 120, 566, 0.5)
+		end
+		say('LEFT / RIGHT to choose     CONFIRM to queue     ESC to go back', 330, 660, 0.5)
+		refresh()
 		if t > 15 then
-			if pressed('next') or pressed('previous') then
+			if pressed('next') or pressed('previous') or getInput(-1, {'L'}) or getInput(-1, {'R'}) then
 				sel = 3 - sel
 				sound('move')
 			elseif pressed('done') then

@@ -2597,7 +2597,7 @@ type = assertspecial
 trigger1 = 1
 flag = intro
 flag2 = nobardisplay
-flag3 = nomusic
+flag3 = intro
 [State 0, MusicVar]
 type = VarSet
 trigger1 = !time

@@ -4715,6 +4715,9 @@ fall = 1
 air.fall = 1
 p2facing = 1
 fall.recover = 0
+;Abstract Reordered: hard knockdown after the meteor (no tech, no quick rise)
+down.recover = 0
+down.recovertime = 50
 getpower = 0
 givepower = 36, 36
 envshake.time = 18
@@ -9405,7 +9408,7 @@ value = 5, 15
 type = helper
 trigger1 = !numhelper(1157) && var(3)>=8
 helpertype = normal
-stateno = ifelse(var(3)=8 && !prevstateno,1156,ifelse(var(3)>=ifelse(root,AIlevel,560,280)||var(2)>=3+(var(10)*5),1158,1157))
+stateno = ifelse(var(3)=8 && !prevstateno,1156,ifelse(var(3)>=ifelse(root,AIlevel,560,280)||var(2)>=9+(var(10)*5)   ;Abstract Reordered: barrier takes more hits,1158,1157))
 ID = 1157
 name = "Powered Shell"
 postype = p1
@@ -9512,7 +9515,7 @@ persistent = 1
 [State 1000, Eraser Shot]
 type = helper
 triggerall = var(3) >= ifelse(root,alive&&root, AIlevel,48,8)
-trigger1 = var(2) > ifelse(root,AIlevel,5+(var(10)*5),3+(var(10)*2)) || var(3) >= ifelse(root,AIlevel,848,424)
+trigger1 = var(2) > ifelse(root,AIlevel,5+(var(10)*5),8+(var(10)*2)) || var(3) >= ifelse(root,AIlevel,848,424)
 trigger2 = var(3) > 44 && root, stateno = 195 && root, animelemtime(3)>=1
 trigger3 = (numhelper(3205)&&root,stateno!=195)||root,stateno=3400||root,stateno=3700||root,stateno=3800||root,stateno=4000||root,stateno=4100||roundstate=3&&stateno!=181
 trigger4 = root, AIlevel=0 && (root, ctrl = 0||root,statetype=A) && root, stateno != 195 && root, command = "start"
@@ -9530,7 +9533,7 @@ ownpal = 1
 [State 0, RemoveExplod]
 type = RemoveExplod
 triggerall = var(3) >= ifelse(root,alive&&root, AIlevel,48,8)
-trigger1 = var(2) > ifelse(root,AIlevel,5+(var(10)*5),3+(var(10)*2)) || var(3) >= ifelse(root,AIlevel,848,424)
+trigger1 = var(2) > ifelse(root,AIlevel,5+(var(10)*5),8+(var(10)*2)) || var(3) >= ifelse(root,AIlevel,848,424)
 trigger2 = var(3) > 44 && root, stateno = 195 && root, animelemtime(3)>=1
 trigger3 = (numhelper(3205)&&root,stateno!=195)||root,stateno=3400||root,stateno=3700||root,stateno=3800||root,stateno=4000||root,stateno=4100||roundstate=3&&stateno!=181
 trigger4 = root, AIlevel=0 && (root, ctrl = 0||root,statetype=A) && root, stateno != 195 && root, command = "start"
@@ -9547,7 +9550,7 @@ id = 1156
 [State 3005, End]
 type = destroyself
 triggerall = var(3) >= ifelse(root,alive&&root, AIlevel,48,8)
-trigger1 = var(2) > ifelse(root,AIlevel,5+(var(10)*5),3+(var(10)*2)) || var(3) >= ifelse(root,AIlevel,848,424)
+trigger1 = var(2) > ifelse(root,AIlevel,5+(var(10)*5),8+(var(10)*2)) || var(3) >= ifelse(root,AIlevel,848,424)
 trigger2 = var(3) > 44 && root, stateno = 195 && root, animelemtime(3)>=1
 trigger3 = (numhelper(3205)&&root,stateno!=195)||root,stateno=3400||root,stateno=3700||root,stateno=3800||root,stateno=4000||root,stateno=4100||roundstate=3&&stateno!=181
 trigger4 = root, AIlevel=0 && (root, ctrl = 0||root,statetype=A) && root, stateno != 195 && root, command = "start"

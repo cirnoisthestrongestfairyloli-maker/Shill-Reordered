@@ -1001,13 +1001,13 @@ IgnoreHitPause = 1
 [State 追従回転エフェを消す]
 type = removeExplod
 triggerall = numexplod(1358)
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = var(0)
 ID = 1358
 ignorehitpause = 1
 [State 消滅]
 type = destroyself
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 
 ;---------------------------------------------------------------------------
 ;はずして撃った弾に撃たれる待機蝶々ヘルパー
@@ -2958,7 +2958,7 @@ IgnoreHitPause = 1
 [State 回転エフェact1を消す]
 type = removeExplod
 trigger1 = numexplod(1051) && movecontact
-trigger2 = numexplod(1051) && ScreenPos X != [-50,320+50]
+trigger2 = numexplod(1051) && ScreenPos X != [-50,GameWidth+50]
 ID = 1051
 ignorehitpause = 1
 
@@ -2971,7 +2971,7 @@ IgnoreHitPause = 1
 [State ヒットで消滅]
 type = destroyself
 trigger1 = movecontact
-trigger2 = ScreenPos X != [-50,320+50]
+trigger2 = ScreenPos X != [-50,GameWidth+50]
 IgnoreHitPause = 1
 
 [State やられたとき]
@@ -3080,6 +3080,20 @@ type = Varset
 trigger1 = (AnimElemno(0) = 7) && (movecontact=1 || movereversed=1)
 var(1) = 1
 IgnoreHitPause = 1
+[State 1100, AR push forward in a combo]
+type = VelSet
+trigger1 = AnimElemno(0) >= 2 && AnimElemno(0) <= 8
+trigger1 = NumEnemy && EnemyNear, MoveType = H
+trigger1 = P2BodyDist X > 6
+x = ifelse(P2BodyDist X > 60, 9, ifelse(P2BodyDist X > 25, 6, 3.5))
+
+[State 1100, AR launcher count]
+type = MapAdd
+trigger1 = AnimElemno(0) = 8 && movehit = 1 && var(1) != 2 && map(ar_jlaunch) < 3
+map = "ar_jlaunch"
+value = 1
+ignorehitpause = 1
+
 [State 変数]
 type = Varset
 trigger1 = (AnimElemno(0) = 8) && (movecontact=1 || movereversed=1)
@@ -3090,8 +3104,13 @@ IgnoreHitPause = 1
 type = HitDef
 trigger1 = AnimElemno(0) = 6
 trigger1 = movecontact=0 && movereversed=0
+trigger1 = !(NumEnemy && EnemyNear, MoveType = H)   ;Abstract Reordered: in a combo only the launcher hits
 trigger2 = AnimElemno(0) = 7
 trigger2 = var(1)!=1
+trigger2 = !(NumEnemy && EnemyNear, MoveType = H)
+trigger3 = AnimElemno(0) = 8
+trigger3 = var(1)!=2
+trigger3 = map(ar_jlaunch) >= 3   ;fourth launcher in one combo: a plain hit
 attr = S, SA ;立ち通常打撃（Standing, Normal Attack）
 damage = ceil(20*fvar(0)), ceil(4*fvar(0))
 animtype = H
@@ -3126,6 +3145,7 @@ fall.recovertime = 28
 type = HitDef
 trigger1 = AnimElemno(0) = 8
 trigger1 = var(1)!=2
+trigger1 = map(ar_jlaunch) < 3   ;Abstract Reordered: three launchers per combo
 attr = S, SA ;立ち通常打撃（Standing, Normal Attack）
 damage = ceil(20*fvar(0)), ceil(4*fvar(0))
 animtype = H
@@ -3779,20 +3799,22 @@ guardsound = s7, 0
 ground.type = H
 ground.slidetime = 17
 ground.hittime  = 20
-ground.velocity = -4,-4
+ground.velocity = -3,ifelse((EnemyNear,MoveType != H),-8.5,-3.8)
 airguard.velocity = -1.9,-0.8
 air.type = L
-air.velocity = -4,-0.5
-air.hittime = 17
+air.velocity = -2,ifelse((EnemyNear,MoveType != H),-7.5,-3.8)
+air.hittime = 24
+air.juggle = 0
 AirGuard.CtrlTime = 17
 Guard.Velocity = -7
 airGuard.Velocity = -4,-3
 Guard.CtrlTime = 20
 Guard.Kill = 0
-Ground.CornerPush.VelOff = 0
+Ground.CornerPush.VelOff = -3.5
+Air.CornerPush.VelOff = -3.5
 getpower  = 0,0
 givepower = 0,0
-fall = 1
+fall = ((EnemyNear,statetype = A) || (EnemyNear,MoveType != H))
 fall.recover = 0
 EnvShake.Time = 18
 EnvShake.Ampl = 4+(root,fvar(0)=[1.9,2.3])
@@ -3964,7 +3986,7 @@ IgnoreHitPause = 1
 
 [State 追従回転エフェを消す]
 type = removeExplod
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = var(0)>3;アーマーか何かにヒットしすぎ
 trigger3 = var(9)>2;挑発成功
 ID = 1358
@@ -3972,7 +3994,7 @@ ignorehitpause = 1\
 ignorehitpause = 1
 [State 消滅]
 type = destroyself
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = var(0)>3;アーマーか何かにヒットしすぎ
 trigger3 = var(9)>2;挑発成功
 
@@ -4174,20 +4196,22 @@ guardsound = s7, 0
 ground.type = H
 ground.slidetime = 17
 ground.hittime  = 17
-ground.velocity = -3,-2.5
+ground.velocity = -3,ifelse((EnemyNear,MoveType != H),-8.5,-3.8)
 airguard.velocity = -1.5,-0.5
 air.type = H
-air.velocity = -4,-1.8
-air.hittime = 17
+air.velocity = -2,ifelse((EnemyNear,MoveType != H),-7.5,-3.8)
+air.hittime = 24
+air.juggle = 0
 AirGuard.CtrlTime = 17
 Guard.Velocity = -7.0
 airGuard.Velocity = -4,-3
 Guard.CtrlTime = 13
 Guard.Kill = 0
-Ground.CornerPush.VelOff = 0
+Ground.CornerPush.VelOff = -3.5
+Air.CornerPush.VelOff = -3.5
 getpower  = 0,0
 givepower = 0,0
-fall = 1
+fall = ((EnemyNear,statetype = A) || (EnemyNear,MoveType != H))
 fall.recover = 0
 EnvShake.Time = 18
 EnvShake.Ampl = 4+(root,fvar(0)=[1.9,2.3])
@@ -4359,14 +4383,14 @@ persistent = 0
 
 [State 追従回転エフェを消す]
 type = removeExplod
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = var(0)>3;アーマーか何かにヒットしすぎ
 trigger3 = var(9)>2;挑発成功
 ID = 1358
 ignorehitpause = 1
 [State 消滅]
 type = destroyself
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = var(0)>3;アーマーか何かにヒットしすぎ
 trigger3 = var(9)>2
 
@@ -4429,19 +4453,21 @@ guardsound = s7, 0
 ground.type = H
 ground.slidetime = 17
 ground.hittime  = 17
-ground.velocity = -4,-4
+ground.velocity = -3,ifelse((EnemyNear,MoveType != H),-8.5,-3.8)
 air.type = H
-air.velocity = -1,-3
-air.hittime = 17
+air.velocity = -1,ifelse((EnemyNear,MoveType != H),-8,-3.8)
+air.hittime = 24
+air.juggle = 0
 AirGuard.CtrlTime = 17
 Guard.Velocity = -7.0
 airGuard.Velocity = -4,-3
 Guard.CtrlTime = 13
 Guard.Kill = 0
-Ground.CornerPush.VelOff = 0
+Ground.CornerPush.VelOff = -3.5
+Air.CornerPush.VelOff = -3.5
 getpower  = 0,0
 givepower = 0,0
-fall = 1
+fall = ((EnemyNear,statetype = A) || (EnemyNear,MoveType != H))
 fall.recover = 0
 EnvShake.Time = 18
 EnvShake.Ampl = 4+(root,fvar(0)=[1.9,2.3])
@@ -4613,14 +4639,14 @@ persistent = 0
 
 [State 追従回転エフェを消す]
 type = removeExplod
-trigger1 = (ScreenPos X != [-50,320+50]) || (ScreenPos Y != [-60,240+60])
+trigger1 = (ScreenPos X != [-50,GameWidth+50]) || (ScreenPos Y != [-60,240+60])
 trigger2 = var(0)>3;アーマーか何かにヒットしすぎ
 trigger3 = var(9)>2
 ID = 1358
 ignorehitpause = 1
 [State 消滅]
 type = destroyself
-trigger1 = (ScreenPos X != [-50,320+50]) || (ScreenPos Y != [-60,240+60])
+trigger1 = (ScreenPos X != [-50,GameWidth+50]) || (ScreenPos Y != [-60,240+60])
 trigger2 = var(0)>3;アーマーか何かにヒットしすぎ
 trigger3 = var(9)>2
 
@@ -4815,9 +4841,15 @@ trigger1 = time%12=9
 ID = 1455
 time = 3
 
+[State 1450, OTG used]
+type = VarSet
+trigger1 = movehit = 1
+var(40) = 1
+persistent = 0
+
 [State 200, ヒット定義]
 type = HitDef
-trigger1 = !(root,var(48)=2 && animelemno(0)=1)
+trigger1 = var(40) = 1
 trigger1 = movecontact=0 && movereversed=0
 attr = S, SP
 damage = ceil(40*root,fvar(0)), ceil(2*root,fvar(0))
@@ -4850,7 +4882,7 @@ Guard.CtrlTime = 4
 yaccel = 0.32
 [State 200, ヒット定義]
 type = HitDef
-trigger1 = (root,var(48)=2 && animelemno(0)=1)
+trigger1 = var(40) = 0
 trigger1 = movecontact=0 && movereversed=0
 attr = S, SP
 damage = ceil(40*root,fvar(0)), ceil(2*root,fvar(0))
@@ -4876,12 +4908,12 @@ Guard.Kill = 0
 Ground.CornerPush.VelOff = 0
 getpower  = ceil( 70*(1+(root,var(48)>0)*0.1) ),ceil( 35*(1+(root,var(48)>0)*0.1) )
 givepower = 35,17
-fall = 0
+fall = 1
 fall.recover = 0
 Fall.YVelocity = -2
 Guard.CtrlTime = 4
 yaccel = 0.32
-Down.velocity = -1.0,-1
+Down.velocity = -0.8,-6
 
 [State -2 ヒットカウント増加]
 type = parentVaradd
@@ -5125,9 +5157,15 @@ trigger1 = time%12=9
 ID = 1455
 time = 3
 
+[State 1450, OTG used]
+type = VarSet
+trigger1 = movehit = 1
+var(40) = 1
+persistent = 0
+
 [State 200, ヒット定義]
 type = HitDef
-trigger1 = !(root,var(48)=2 && animelemno(0)=1)
+trigger1 = var(40) = 1
 trigger1 = movecontact=0 && movereversed=0
 attr = S, SP
 damage = ceil(40*root,fvar(0)), ceil(2*root,fvar(0))
@@ -5160,7 +5198,7 @@ Guard.CtrlTime = 12
 yaccel = 0.32
 [State 200, ヒット定義]
 type = HitDef
-trigger1 = (root,var(48)=2 && animelemno(0)=1)
+trigger1 = var(40) = 0
 trigger1 = movecontact=0 && movereversed=0
 attr = S, SP
 damage = ceil(40*root,fvar(0)), ceil(2*root,fvar(0))
@@ -5191,7 +5229,7 @@ fall.recover = 0
 Fall.YVelocity = -2
 Guard.CtrlTime = 12
 yaccel = 0.32
-Down.velocity = -1.0,-1.2
+Down.velocity = -0.8,-6
 
 [State -2 ヒットカウント増加]
 type = parentVaradd
@@ -5430,9 +5468,15 @@ trigger1 = !(ScreenPos X > 0-30*facing +8 && ScreenPos X <= GameWidth-30*facing-
 value = 1449
 elem = animelemno(0)+7
 
+[State 1450, OTG used]
+type = VarSet
+trigger1 = movehit = 1
+var(40) = 1
+persistent = 0
+
 [State 200, ヒット定義]
 type = HitDef
-triggerall = !(root,var(48)=2 && animelemno(0)=1)
+triggerall = var(40) = 1
 triggerall = movecontact=0 && movereversed=0
 trigger1 = 0;!(p2bodydist X < 30 && vel X > 0 && ScreenPos X > 0-30*facing +8 && ScreenPos X <= GameWidth-30*facing-8) && time > 7 && enemynear,statetype!=L
 trigger2 = enemynear,statetype=L && time > 7
@@ -5469,7 +5513,7 @@ Guard.CtrlTime = 12
 yaccel = 0.32
 [State 200, ヒット定義]
 type = HitDef
-triggerall = (root,var(48)=2 && animelemno(0)=1)
+triggerall = var(40) = 0
 triggerall = movecontact=0 && movereversed=0
 trigger1 = 0;!(p2bodydist X < 30 && vel X > 0 && ScreenPos X > 0-30*facing +8 && ScreenPos X <= GameWidth-30*facing-8) && time > 7 && enemynear,statetype!=L
 trigger2 = enemynear,statetype=L && time > 7
@@ -5505,6 +5549,7 @@ Fall.YVelocity = -2
 Guard.CtrlTime = 12
 yaccel = 0.32
 
+Down.velocity = -0.8,-6
 [State -2 ヒットカウント増加]
 type = parentVaradd
 trigger1 = movehit=1
@@ -6269,14 +6314,14 @@ vel = 0.1
 
 [State 追従回転エフェを消す]
 type = removeExplod
-trigger1 = (ScreenPos X != [-50,320+50]) || (ScreenPos Y != [0-50,240+50])
+trigger1 = (ScreenPos X != [-50,GameWidth+50]) || (ScreenPos Y != [0-50,240+50])
 trigger2 = var(9)>2
 trigger3 = movecontact
 ID = 1358
 ignorehitpause = 1
 [State 消滅]
 type = destroyself
-trigger1 = (ScreenPos X != [-50,320+50]) || (ScreenPos Y != [0-50,240+50])
+trigger1 = (ScreenPos X != [-50,GameWidth+50]) || (ScreenPos Y != [0-50,240+50])
 trigger2 = var(9)>2
 trigger3 = movecontact
 
@@ -6287,6 +6332,72 @@ value = 1352
 
 ;---------------------------------------------------------------------------
 ;あれは人殺しの目だ
+[Statedef 1541]
+type    = S
+movetype= A
+physics = S
+velset = 0,0
+ctrl = 0
+sprpriority = 1
+anim = 1540
+
+;Abstract Reordered: Killer's Eye grab, light version (map ar_jgrab 1/2/3 is read by the arm helper in state 1550)
+[State 1541, strength]
+type = MapSet
+trigger1 = 1
+map = "ar_jgrab"
+value = 1
+ignorehitpause = 1
+
+[State 1541, go]
+type = ChangeState
+trigger1 = 1
+value = 1540
+;---------------------------------------------------------------------------
+[Statedef 1542]
+type    = S
+movetype= A
+physics = S
+velset = 0,0
+ctrl = 0
+sprpriority = 1
+anim = 1540
+
+;Abstract Reordered: Killer's Eye grab, medium version (map ar_jgrab 1/2/3 is read by the arm helper in state 1550)
+[State 1542, strength]
+type = MapSet
+trigger1 = 1
+map = "ar_jgrab"
+value = 2
+ignorehitpause = 1
+
+[State 1542, go]
+type = ChangeState
+trigger1 = 1
+value = 1540
+;---------------------------------------------------------------------------
+[Statedef 1543]
+type    = S
+movetype= A
+physics = S
+velset = 0,0
+ctrl = 0
+sprpriority = 1
+anim = 1540
+
+;Abstract Reordered: Killer's Eye grab, heavy version (map ar_jgrab 1/2/3 is read by the arm helper in state 1550)
+[State 1543, strength]
+type = MapSet
+trigger1 = 1
+map = "ar_jgrab"
+value = 3
+ignorehitpause = 1
+
+[State 1543, go]
+type = ChangeState
+trigger1 = 1
+value = 1540
+;---------------------------------------------------------------------------
 [Statedef 1540]
 type    = S
 movetype= A
@@ -6462,7 +6573,7 @@ trigger1 = anim != 1543 && numhelper(1550)=0
 value = 1543
 [State ステート変更]
 type = Changestate
-trigger1 = anim = 1543 && animtime = 0
+trigger1 = anim = 1543 && time >= 1   ;Abstract Reordered: no recovery after the grab finishes
 value = 0
 ctrl = 1
 
@@ -6488,11 +6599,11 @@ X = (ScreenPos X-GameWidth/2<0)*3*facing + (ScreenPos X-GameWidth/2>0)*(-3)*faci
 [State 速度]
 type = velset
 trigger1 = !time
-X = ifelse(p2dist X < 50,1,4)
+X = ifelse(p2dist X < 50,1,4)*ifelse((root,map(ar_jgrab) >= 2),1.5,1)
 [State 速度制限]
 type = velset
-trigger1 = abs(vel X) > 6 && animelemno(0)=1
-X = ifelse(vel X>0,6,-6)
+trigger1 = abs(vel X) > 6 + 3*(root,map(ar_jgrab) >= 2) && animelemno(0)=1
+X = ifelse(vel X>0,6,-6)*(1+0.5*(root,map(ar_jgrab) >= 2))
 [State 追尾加速度]
 type = veladd
 trigger1 = p2dist X < 0 && vel X > -11 && animelemno(0)=1 && parentDist X < -46
@@ -6554,6 +6665,11 @@ type = PlaySnd
 trigger1 = anim = 1550 && animelemtime(5) = 0
 value = 0, 5
 
+[State 1550, AR heavy grab homes in on the target]
+type = PosAdd
+trigger1 = (root,map(ar_jgrab) = 3) && animelemno(0) = 1
+x = ifelse(p2dist X * 0.3 > 12, 12, ifelse(p2dist X * 0.3 < -12, -12, p2dist X * 0.3))
+
 [State 800, ヒット定義]
 type = HitDef
 triggerall = !(id > enemy,id && (enemy,prevstateno = 5001 || enemy,prevstateno = 5011) && enemy,time <= 1)
@@ -6561,6 +6677,7 @@ triggerall = p2movetype!=H
 triggerall = p2stateno!=[150,155]
 triggerall = p2bodydist X = [-25,25]
 triggerall = movecontact=0 && movereversed=0;念のため
+trigger1 = (root,map(ar_jgrab) != 3)
 trigger1 = root,var(48)!=2;漆黒
 trigger1 = root,var(33) >= 5;ガードさせてから5F以降
 attr = S, ST
@@ -6584,6 +6701,7 @@ triggerall = !(id > enemy,id && (enemy,prevstateno = 5001 || enemy,prevstateno =
 triggerall = !(p2movetype=H && p2statetype!=L)
 triggerall = p2stateno!=[150,155]
 triggerall = movecontact=0 && movereversed=0;念のため
+trigger1 = (root,map(ar_jgrab) != 3)
 trigger1 = root,var(48)=2;漆黒
 trigger1 = root,var(33) >= 5;ガードさせてから5F以降
 attr = S, ST
@@ -6598,6 +6716,30 @@ p2facing = 1
 p1stateno = 1555
 p2stateno = 1560
 guard.dist = 0 ;相手のガード態勢に入る距離を0にしてるので、ガード不可
+fall = 1
+fall.recover = 0
+ID = 1560
+
+[State 800, AR heavy grab: also hits a downed opponent]
+type = HitDef
+triggerall = !(id > enemy,id && (enemy,prevstateno = 5001 || enemy,prevstateno = 5011) && enemy,time <= 1)
+triggerall = (root,map(ar_jgrab) = 3)
+triggerall = !(p2movetype=H && p2statetype!=L)
+triggerall = p2stateno!=[150,155]
+triggerall = movecontact=0 && movereversed=0
+trigger1 = root,var(33) >= 5
+attr = S, ST
+hitflag = MFD
+guardflag =
+priority = 1, Miss
+sparkno = -1
+Fall.YVelocity = 0
+p1sprpriority = 1
+p1facing = 1
+p2facing = 1
+p1stateno = 1555
+p2stateno = 1560
+guard.dist = 0
 fall = 1
 fall.recover = 0
 ID = 1560
@@ -6675,17 +6817,17 @@ pos = -15,6
 [State ダメージ]
 type = targetlifeadd
 trigger1 = numtarget(1560) && anim = 1555 && animelemtime(5)>=0 && time%5=0
-value = -floor(6*root,fvar(0))
+value = -floor(6*(root,fvar(0))*(0.4+0.3*(root,map(ar_jgrab))))
 kill = 0
 [State ダメージ]
 type = targetlifeadd
 trigger1 = numtarget(1560) && anim = 1556 && time%5=0
-value = -floor(10*root,fvar(0))
+value = -floor(10*(root,fvar(0))*(0.4+0.3*(root,map(ar_jgrab))))
 kill = 0
 [State 最終ダメージ]
 type = targetlifeadd
 trigger1 = numtarget(1560) && time>80
-value = -floor(20*root,fvar(0))
+value = -floor(20*(root,fvar(0))*(0.4+0.3*(root,map(ar_jgrab))))
 kill = 1
 persistent = 0
 
@@ -9031,19 +9173,19 @@ persistent = 0
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [0,5]
-Pos = pos X*2.5,0
+Pos = pos X*2.5,-30
 Scale = 1 + 0.3*(time**1.0/5**1.0)
 Lag = 0
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [6,40]
-Pos = pos X*2.5,0
+Pos = pos X*2.5,-30
 Scale = 1.3
 Lag = 0
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [41,55]
-Pos = pos X*2.5,0
+Pos = pos X*2.5,-30
 Scale = 1.3 - 0.3*((time-40)**1.0/15**1.0)
 Lag = 0
 
@@ -9554,19 +9696,19 @@ persistent = 0
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [0,5]
-Pos = pos X*2.5,0
+Pos = pos X*2.5,-30
 Scale = 1 + 0.4*(time**1.0/5**1.0)
 Lag = 0
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [6,28]
-Pos = pos X*2.5,0
+Pos = pos X*2.5,-30
 Scale = 1.4
 Lag = 0
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [29,45]
-Pos = pos X*2.5,0
+Pos = pos X*2.5,-30
 Scale = 1.4 - 0.4*((time-28)**1.0/17**1.0)
 Lag = 0
 
@@ -9919,7 +10061,7 @@ IgnoreHitPause = 1
 
 [State 追従回転エフェを消す]
 type = removeExplod
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = var(0)>3;アーマーか何かにヒットしすぎ
 trigger3 = var(9)>2;挑発成功
 ID = 1358
@@ -9927,7 +10069,7 @@ ignorehitpause = 1\
 ignorehitpause = 1
 [State 消滅]
 type = destroyself
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = var(0)>3;アーマーか何かにヒットしすぎ
 trigger3 = var(9)>2;挑発成功
 
@@ -10017,19 +10159,19 @@ Freq = 90
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [0,5]
-Pos = pos X*1.4,0
+Pos = pos X*1.4,-30
 Scale = 1 + 1.4*(time**1.0/5**1.0)
 Lag = 0
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [6,30]
-Pos = pos X*1.4,0
+Pos = pos X*1.4,-30
 Scale = 2.4
 Lag = 0
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [31,55]
-Pos = pos X*1.4,0
+Pos = pos X*1.4,-30
 Scale = 2.4 - 1.4*((time-30)**1.0/25**1.0)
 Lag = 0
 
@@ -10632,13 +10774,13 @@ trigger1 = movecontact && numtarget
 
 [State 追従回転エフェを消す]
 type = removeExplod
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = movecontact
 ID = 1358
 ignorehitpause = 1
 [State 消滅]
 type = destroyself
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 
 [State やられても耐える]
 Type = null;HitOverRide
@@ -11136,13 +11278,13 @@ trigger1 = movecontact && numtarget
 
 [State 追従回転エフェを消す]
 type = removeExplod
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = movecontact
 ID = 1358
 ignorehitpause = 1
 [State 消滅]
 type = destroyself
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 
 ;---------------------------------------------------------------------------
 ;『もう迷っちゃあいない』成功時 弾丸ヘルパー 1/3連射
@@ -11291,13 +11433,13 @@ trigger1 = movecontact && numtarget
 
 [State 追従回転エフェを消す]
 type = removeExplod
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = movecontact
 ID = 1358
 ignorehitpause = 1
 [State 消滅]
 type = destroyself
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 
 ;---------------------------------------------------------------------------
 ;『もう迷っちゃあいない』成功時 弾丸ヘルパー 2~3/3連射
@@ -11356,10 +11498,10 @@ guardsound = s7, 0
 ground.type = H
 ground.slidetime = 5
 ground.hittime  = 40
-ground.velocity = -1
+ground.velocity = -1,ifelse(ID = 2268,-5.5,0)
 airguard.velocity = -1.9,-0.8
 air.type = H
-air.velocity = -0.2,-3.1
+air.velocity = -0.2,ifelse(ID = 2268,-5.5,-3.1)
 air.hittime = 50
 AirGuard.CtrlTime = 50
 Guard.Velocity = -5
@@ -11446,13 +11588,13 @@ trigger1 = movecontact && numtarget
 
 [State 追従回転エフェを消す]
 type = removeExplod
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = movecontact
 ID = 1358
 ignorehitpause = 1
 [State 消滅]
 type = destroyself
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 
 ;---------------------------------------------------------------------------
 ;『もう迷っちゃあいない』成功時回り込んで撃つ本体
@@ -11733,13 +11875,13 @@ IgnoreHitPause = 1
 
 [State 追従回転エフェを消す]
 type = removeExplod
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 trigger2 = movecontact
 ID = 1358
 ignorehitpause = 1
 [State 消滅]
 type = destroyself
-trigger1 = ScreenPos X != [-50,320+50]
+trigger1 = ScreenPos X != [-50,GameWidth+50]
 
 [State KOカットイン背景]
 type = Explod
@@ -12289,13 +12431,13 @@ value = 3011
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [36,43]
-Pos = pos X*2.0 ,(-gameheight+screenpos Y+85)*((time-36)/7.0)
+Pos = pos X*2.0 ,(-gameheight+screenpos Y+50)*((time-36)/7.0)
 Scale = 1.0 +1.1*((time-36)/7.0)
 Lag = 0
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [44,73+36-1]
-Pos = pos X*2.1 +(time-44)*0.0005,(-gameheight+screenpos Y+85)
+Pos = pos X*2.1 +(time-44)*0.0005,(-gameheight+screenpos Y+50)
 Scale = 2.0 +(time-44)*0.0005
 Lag = 0
 
@@ -12702,7 +12844,8 @@ value = 3140
 type    = A
 movetype= A
 physics = N
-velset = 20*cos(-8.6*Pi/180),-20*sin(-8.6*Pi/180)
+;Abstract Reordered: in a combo the nail is aimed at the opponent (otherwise the old fixed angle)
+velset = ifelse((EnemyNear,MoveType = H),20*P2Dist X/((P2Dist X**2+(P2Dist Y-30)**2+1)**0.5),20*cos(-8.6*Pi/180)),ifelse((EnemyNear,MoveType = H),20*(P2Dist Y-30)/((P2Dist X**2+(P2Dist Y-30)**2+1)**0.5),-20*sin(-8.6*Pi/180))
 ctrl = 0
 sprpriority = 3
 juggle = 0
@@ -12932,31 +13075,31 @@ value = 310,6
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [10,15]
-Pos = (pos X+38*facing),(-gameheight+screenpos Y+151)*((time-10)/5.0)
+Pos = (pos X+38*facing),(-gameheight+screenpos Y+116)*((time-10)/5.0)
 Scale = 1.0+0.8*((time-10)/5.0)
 Lag = 0
 [State ズゥゥム]
 type = zoom
 trigger1 = time = [16,63]
-Pos = (pos X+38*facing),(-gameheight+screenpos Y+115)
+Pos = (pos X+38*facing),(-gameheight+screenpos Y+80)
 Scale = 1.4
 Lag = 0
 [State ズゥゥム];オラオラ ちょっとズームインしてからズームアウト 1.75→1.85
 type = zoom
 trigger1 = time = [64,65]
-Pos = (pos X+38*facing),(-gameheight+screenpos Y+115)
+Pos = (pos X+38*facing),(-gameheight+screenpos Y+80)
 Scale = 1.55+0.10*((time-63)/2.0)
 Lag = 0
 [State ズゥゥム];オラオラ
 type = zoom
 trigger1 = time = [66,69]
-Pos = (pos X+38*facing),(-gameheight+screenpos Y+115)
+Pos = (pos X+38*facing),(-gameheight+screenpos Y+80)
 Scale = 1.55-0.65*((time-66)/4.0)
 Lag = 0
 [State ズゥゥム]
 type = zoom
 trigger1 = (time > 69) && numhelper(3100) && helper(3100),stateno != 3120
-Pos = (pos X+38*facing),(-gameheight+screenpos Y+115);-20
+Pos = (pos X+38*facing),(-gameheight+screenpos Y+80);-20
 Scale = 1.4; +(time-70)*0.0005
 Lag = 0
 
@@ -13126,21 +13269,21 @@ var(0)=1
 type = zoom
 triggerall = numhelper(3100)
 trigger1 = helper(3100),stateno = 3120 && helper(3100),time < 90
-Pos = (pos X+38*facing) +var(0)*2.8*facing,(-gameheight+screenpos Y+161) -var(0)*2.2 +sin(2*pi*var(0)/27.5)*1;縦にもゆらりと
+Pos = (pos X+38*facing) +var(0)*2.8*facing,(-gameheight+screenpos Y+126) -var(0)*2.2 +sin(2*pi*var(0)/27.5)*1;縦にもゆらりと
 Scale = 1.0 +0.92*(var(0)/28.0)
 Lag = 0
 [State ズゥゥムアウト];2.3から1.2
 type = zoom
 triggerall = numhelper(3100)
 trigger1 = helper(3100),stateno = 3120 && helper(3100),time = [90,92]
-Pos = (pos X+38*facing) +var(0)*2.8*facing,(-gameheight+screenpos Y+161)-(var(0)*2.2)*((2-(helper(3100),time-90))/2.0)
+Pos = (pos X+38*facing) +var(0)*2.8*facing,(-gameheight+screenpos Y+126)-(var(0)*2.2)*((2-(helper(3100),time-90))/2.0)
 Scale = 1.0 -0.8*((helper(3100),time-90)/2.0)
 Lag = 0
 [State ズゥゥムアウト];破裂
 type = zoom
 triggerall = numhelper(3100)
 trigger1 = helper(3100),stateno = 3120 && helper(3100),time = [93,119]
-Pos = (pos X+38*facing) +var(0)*2.8*facing,(-gameheight+screenpos Y+145);-16
+Pos = (pos X+38*facing) +var(0)*2.8*facing,(-gameheight+screenpos Y+110);-16
 Scale = 1.0
 Lag = 0
 

@@ -10,6 +10,17 @@ P.boardFile = 'save/ar_leaderboard.txt'
 P.titles = {'Rookie Challenger', 'Street Brawler', 'Combo Artist', 'Parry Specialist', 'Burst Saver', 'Grab Enjoyer',
 	'Corner Carrier', 'Zoning Menace', 'Comeback Royalty', 'Training Room Hermit', 'SOS Brigade Member', 'Stand User',
 	'Magical Girl', 'Soul Reaper', 'Super Saiyan', 'Gensokyo Resident', 'Final Boss', 'Just Here For Fun'}
+-- titles added with "Card Maker.bat" (Titles tab): one per line, they follow the general ones (ids stay below 100)
+do
+	local f = io.open('data/AbstractReordered/lobby/titles_user.txt', 'r')
+	if f then
+		for line in f:lines() do
+			line = line:gsub('[%c]', ''):gsub('^%s+', ''):gsub('%s+$', '')
+			if line ~= '' and #P.titles < 99 then P.titles[#P.titles + 1] = line:sub(1, 28) end
+		end
+		f:close()
+	end
+end
 -- one title per character (key without _ar). Title id = 100 + the character's sprite number.
 P.charTitles = {
 	haruhi = 'SOS Brigade Chief',
@@ -36,7 +47,7 @@ P.charTitles = {
 	shiki = 'Death Line Reader',
 	taiga = 'Palmtop Tiger',
 	kumagawa = 'It Is Not My Fault',
-	saitama = 'Hero for Fun',
+	goku = 'Hero of Earth',
 	gran = 'Skyfarer Captain',
 	dio = 'Ruler of Time',
 	ryuko = 'Scissor Blade Rebel',

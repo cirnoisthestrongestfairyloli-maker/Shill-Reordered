@@ -1471,6 +1471,14 @@ trigger4 = stateno = 202
 trigger4 = movecontact
 trigger4 = animelemtime(8) >= 0
 
+[State -1, AR 2C OTG reset]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = !NumEnemy || (EnemyNear, MoveType != H)
+map = "ar_otg"
+value = 0
+ignorehitpause = 1
+
 [State -1, 6B hop overhead]
 type = ChangeState
 value = 202
@@ -1486,6 +1494,8 @@ triggerall = command != "holddown"
 trigger1 = ctrl
 trigger2 = stateno = 200 || stateno = 201 || stateno = 400
 trigger2 = movecontact
+trigger3 = stateno = 420   ;Abstract Reordered: 2C > 6B
+trigger3 = movecontact
 
 [State -1, 4B launcher]
 type = ChangeState

@@ -1,5 +1,5 @@
 ;---------------------------------------------------------------------------
-; Abstract Reordered additions for Saitama: parry (Z), burst (A+B+C), grab (Y)
+; Abstract Reordered additions for Goku: parry (Z), burst (A+B+C), ground bounce states
 ;---------------------------------------------------------------------------
 
 [Statedef 7740]
@@ -40,8 +40,8 @@ ignorehitpause = 1
 type = PalFX
 trigger1 = Time = 3
 time = 9
-add = 235, 40, 40
-sinadd = 64, 32, 5, 31
+add = 255, 170, 60
+sinadd = 64, 40, 5, 31
 
 [State 7740, Hold pose]
 type = ChangeAnim
@@ -244,9 +244,10 @@ value = Anim
 elem = AnimElemNo(0)
 
 [State 7750, Cooldown]
-type = VarSet
+type = MapSet
 trigger1 = Time = 0
-fvar(30) = 4500
+map = "ar_bcd"
+value = 4500
 
 [State 7750, Sound]
 type = PlaySnd
@@ -258,7 +259,7 @@ channel = -1
 [State 7750, Voice]
 type = PlaySnd
 trigger1 = Time = 0
-value = 190, 0
+value = 3, 104
 channel = 0
 
 [State 7750, Flash]
@@ -376,9 +377,10 @@ value = Anim
 elem = AnimElemNo(0)
 
 [State 7751, Cooldown]
-type = VarSet
+type = MapSet
 trigger1 = Time = 0
-fvar(30) = 4500
+map = "ar_bcd"
+value = 4500
 
 [State 7751, Sound]
 type = PlaySnd
@@ -390,7 +392,7 @@ channel = -1
 [State 7751, Voice]
 type = PlaySnd
 trigger1 = Time = 0
-value = 190, 0
+value = 3, 104
 channel = 0
 
 [State 7751, Flash]
@@ -491,50 +493,119 @@ trigger1 = Vel Y > 0
 value = 52
 ctrl = 1
 
-;---------------------------------------------------------------------------
-; Grab (Y): a close, unblockable punch that knocks down (Saitama has no throw animation)
-[Statedef 800]
-type     = S
-movetype = A
-physics  = S
-juggle   = 0
-ctrl     = 0
-velset   = 0, 0
-anim     = 9800
-poweradd = 0
-sprpriority = 2
+;---- ground bounce (from j.C and the flip kicks; the target is put in these states)
+[Statedef 5812]
+type    = A
+movetype = H
+physics = N
 
-[State 800, Grab]
-type = HitDef
-trigger1 = Time = 2   ;Abstract Reordered: grab startup 3 frames
-attr = S, NT
-hitflag = M-
-guardflag =
-priority = 1, Miss
-damage = 90
-animtype = Heavy
-pausetime = 12, 12
-sparkno = 0
-sparkxy = 0, -70
-hitsound = S1, 0
-ground.type = High
-ground.slidetime = 12
-ground.hittime = 20
-ground.velocity = -6, -6
-air.velocity = -6, -6
-fall = 1
-fall.recover = 0
-down.recover = 1
-getpower = 60
-givepower = 30
+[State 812,1]
+type = Velset
+trigger1 = time < 15
+x = 0
+y = 0
 
-[State 800, Sound]
-type = PlaySnd
-trigger1 = AnimElemTime(4) = 0
-value = S0, 0
+[State 812,]
+type = PlayerPush
+trigger1 = 1
+value = 1
 
-[State 800, End]
+[State 812, 2] 
+type = ChangeAnim
+trigger1 = Time = 0
+value = 5030
+
+[State 812, 3]
 type = ChangeState
-trigger1 = AnimTime = 0
-value = 0
-ctrl = 1
+trigger1 = HitShakeOver = 1
+value = 5813
+
+[Statedef 5813]
+type    = A
+movetype = H
+physics = N
+
+[State 813,1]
+type = Velset
+trigger1 = time = 1 
+x = 0
+y = 15
+
+[State 813,2]
+type = VelAdd
+trigger1 = time > 1
+y = 0.3
+
+[State 813,]
+type = PlayerPush
+trigger1 = 1
+value = 1
+
+[State 813,]
+type = envshake
+trigger1 = time >= 1
+trigger1 = Pos Y >= 0
+time = 6
+freq = 20
+ 
+
+[State 813, 2]
+type = ChangeState
+triggerall = time > 1
+trigger1 = Pos Y >= 0
+value = 5814
+
+[Statedef 5814]
+type    = A
+movetype = H
+physics = N
+sprpriority = 0
+
+[State 814,1]
+type = posset
+trigger1 = time >= 1
+trigger1 = Pos Y >= 0
+y = 0
+
+[State 814,1]
+type = Velset
+trigger1 = time = 0
+x = 0
+y = -7
+
+[State 814,2]
+type = VelAdd
+trigger1 = time >= 0
+y = 0.3
+
+[State 814,]
+type = PlayerPush
+trigger1 = 1
+value = 1
+
+[State 814, 2] 
+type = ChangeAnim
+trigger1 = Time = 0
+value = 5160
+
+[State 814, 3]
+type = ChangeAnim
+trigger1 = animtime = 0
+trigger1 = anim = 5030
+trigger1 = SelfAnimExist(5035)
+value = 5035
+
+[State 814, 4]
+type = ChangeAnim
+trigger1 = animtime = 0
+trigger1 = anim = 5035
+trigger1 = SelfAnimExist(5035)
+value = 5050
+
+[State 814, ChangeState]
+type = selfstate
+trigger1 = time > 10
+trigger1 = Pos Y >= 0
+value = 5110
+
+

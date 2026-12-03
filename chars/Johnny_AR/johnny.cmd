@@ -198,7 +198,7 @@ time = 20
 
 [Command]
 name = "624x"
-command = ~F, DF, D, DB, B a
+command = ~F, DF, D, DB, B, a
 time = 20
 
 [Command]
@@ -567,6 +567,24 @@ triggerall = !IsHelper
 trigger1 = 1
 map = "ar_bhas"
 value = 1
+ignorehitpause = 1
+
+;Abstract Reordered: launchers. The rising shot (623) may launch three times per combo, and the launch jump cancel
+;(ar_style.zss) may be used three times per combo.
+[State -1, AR launch jump cancel limit]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_as_jcmax"
+value = 3
+ignorehitpause = 1
+
+[State -1, AR launcher count reset]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = !NumEnemy || EnemyNear, MoveType != H
+map = "ar_jlaunch"
+value = 0
 ignorehitpause = 1
 
 [State -1, AR lifebar ar_bcd]
@@ -1608,10 +1626,10 @@ trigger4 = (stateno = 100 && animelemtime(8)>0);前ステ
 
 [State -1, 自分を撃つッ]
 type = ChangeState
-value = 1500
+value = 1541
 triggerall = !ishelper
 triggerall = var(59) <= 0
-triggerall = var(50) >= 3 && var(51)>=20;ACT3以降 残弾あり
+triggerall = var(50) >= 3 && var(51)>=10;ACT3以降 残弾あり
 triggerall = (helper(99999),command="22x"||helper(99999),var(16)>0)
 trigger1 = statetype != A
 trigger1 = ctrl
@@ -1621,7 +1639,7 @@ trigger4 = (stateno = 100 && animelemtime(8)>0);前ステ
 
 [State -1, あれは人殺しの目だ]
 type = ChangeState
-value = 1540
+value = 1542
 triggerall = !ishelper
 triggerall = var(59) <= 0
 triggerall = var(50) >= 3 && var(51)>=10;ACT3以降 残弾あり
@@ -1634,18 +1652,47 @@ trigger4 = (stateno = 100 && animelemtime(8)>0);前ステ
 
 [State -1, よし見える]
 type = ChangeState
-value = 1580
-triggerall = power >= 500   ;Abstract Reordered: C = EX, 500 meter
+value = 1543
 triggerall = !ishelper
 triggerall = var(59) <= 0
 triggerall = var(50) >= 3 && var(51)>=10;ACT3以降 残弾あり
 triggerall = (helper(99999),command="22z"||helper(99999),var(18)>0)
-triggerall = 1 || var(52):=1   ;EX paid flag (last, so it only sets with the C command)
 trigger1 = statetype != A
 trigger1 = ctrl
 trigger2 = (stateno = 200 && time > 5) || (stateno = 210 && time > 7) || (stateno = 220 && time = [15,31])
 trigger3 = (stateno = 400 && time = [5,12+4]) || (stateno = 410 && time > 7) || (stateno = 420 && time > 20 && !(var(1)>0&&numhelper(422)&&helper(422),HitPauseTime>0))
 trigger4 = (stateno = 100 && animelemtime(8)>0);前ステ
+
+
+;Abstract Reordered: Shoot Myself moved off 22A to 426 + A/B/C
+[State -1, AR Shoot Myself]
+type = ChangeState
+value = 1500
+triggerall = !ishelper
+triggerall = var(59) <= 0
+triggerall = var(50) >= 3 && var(51)>=20
+triggerall = command = "426x"
+trigger1 = statetype != A
+trigger1 = ctrl
+trigger2 = (stateno = 200 && time > 5) || (stateno = 210 && time > 7) || (stateno = 220 && time = [15,31])
+trigger3 = (stateno = 400 && time = [5,12+4]) || (stateno = 410 && time > 7) || (stateno = 420 && time > 20 && !(var(1)>0&&numhelper(422)&&helper(422),HitPauseTime>0))
+trigger4 = (stateno = 100 && animelemtime(8)>0)
+
+;Abstract Reordered: I Can See moved off 22C to 624 + A/B/C (still 500 meter)
+[State -1, AR I Can See]
+type = ChangeState
+value = 1580
+triggerall = power >= 500
+triggerall = !ishelper
+triggerall = var(59) <= 0
+triggerall = var(50) >= 3 && var(51)>=10
+triggerall = command = "624x"
+triggerall = 1 || var(52):=1
+trigger1 = statetype != A
+trigger1 = ctrl
+trigger2 = (stateno = 200 && time > 5) || (stateno = 210 && time > 7) || (stateno = 220 && time = [15,31])
+trigger3 = (stateno = 400 && time = [5,12+4]) || (stateno = 410 && time > 7) || (stateno = 420 && time > 20 && !(var(1)>0&&numhelper(422)&&helper(422),HitPauseTime>0))
+trigger4 = (stateno = 100 && animelemtime(8)>0)
 
 [State -1, 新しい道へ行くぞ！]
 type = ChangeState

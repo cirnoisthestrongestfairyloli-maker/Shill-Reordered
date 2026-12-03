@@ -5575,6 +5575,14 @@ ctrl = 0
 
 ;-------------------------------
 ; Kaioken Dash
+
+;Abstract Reordered: Kaioken Assault finisher by Goku's life when it starts (1 = Fullscreen Hyper Kick, 2 = Broken Back at 50 percent or less, 3 = Multi Ki Blast at 25 percent or less)
+[State 2700, AR finisher tier]
+type = VarSet
+trigger1 = Time <= 1
+fvar(25) = cond(Life > LifeMax * 0.5, 1, cond(Life > LifeMax * 0.25, 2, 3))
+ignorehitpause = 1
+
 [Statedef 2703]
 type    = S
 movetype= A
@@ -6854,7 +6862,7 @@ ctrl = 0
 
 [State 13100, Fullscreen Hyper Kick]
 type = ChangeState
-triggerall = fvar(27)=0
+triggerall = fvar(25) = 1
 trigger1 = AnimTime = 0
 value = 2765
 ctrl = 0
@@ -6868,20 +6876,20 @@ ctrl = 0
 
 [State 13100, Nappa Finisher]
 type = ChangeState
-triggerall = fvar(27)!=0 && fvar(28)<150
+triggerall = fvar(25) = 2
 trigger1 = AnimTime = 0
 value = 2820
 ctrl = 0
 
 [State 13100, Genkidama]
 type = ChangeState
-triggerall = fvar(28)>=150 && fvar(28)<300
+triggerall = fvar(25) = 3
 trigger1 = AnimTime = 0
 value = 2900
 ctrl = 0
 
 [State 13100, Absorb Genkidama]
-type = ChangeState
+type = null   ;Abstract Reordered: removed
 trigger1 = fvar(28)>=300
 trigger1 = AnimTime = 0
 value = 3200
@@ -15580,3 +15588,50 @@ value = 5050 ;HITA_FALL
 type = selfState
 trigger1 = AnimTime = 0
 value = 5035 ;HITA_UP (transition)
+
+;---- Abstract Reordered: hold X to keep charging the Spirit Bomb (Hope bar fills while X is held), release to call it
+[Statedef 7795]
+type = S
+physics = S
+movetype = I
+anim = 2503
+ctrl = 0
+velset = 0,0
+sprpriority = 1
+poweradd = 0
+
+[State 7795, charge]
+type = MapAdd
+trigger1 = Time > 4 && command = "ar_xhold"
+map = "ar_hope"
+value = 25
+ignorehitpause = 1
+
+[State 7795, clamp]
+type = MapSet
+trigger1 = map(ar_hope) > 3000
+map = "ar_hope"
+value = 3000
+ignorehitpause = 1
+
+[State 7795, glow]
+type = PalFX
+trigger1 = Time > 4 && command = "ar_xhold" && Time % 8 = 0
+time = 6
+add = 20, 40, 70
+ignorehitpause = 1
+
+[State 7795, tier sound]
+type = PlaySnd
+trigger1 = abs(map(ar_hope) - 2000) < 13 || abs(map(ar_hope) - 3000) < 13
+trigger1 = Time > 4 && command = "ar_xhold"
+value = 8,3
+channel = 1
+persistent = 0
+
+[State 7795, call]
+type = ChangeState
+trigger1 = Time > 4 && (command != "ar_xhold" || map(ar_hope) >= 3000)
+trigger2 = Time <= 4 && command != "ar_xhold"
+value = 2500
+ctrl = 0

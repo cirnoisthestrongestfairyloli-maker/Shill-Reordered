@@ -358,6 +358,11 @@ command = ~F, B, DB, D, DF, F, c
 time = 25
 
 [Command]
+name = "ar_lv3a"
+command = ~F, B, DB, D, DF, F, a
+time = 25
+
+[Command]
 name = "ar_236236_lv2"
 command = ~D, DF, F, D, DF, F, b+c
 time = 25
@@ -588,6 +593,11 @@ command = x
 time = 1
 
 [Command]
+name = "ar_xhold"
+command = /x
+time = 1
+
+[Command]
 name = "ar_y"
 command = y
 time = 1
@@ -782,7 +792,7 @@ ignorehitpause = 1
 
 [State -1, AR Spirit Bomb call]
 type = ChangeState
-value = 2500
+value = 7795
 triggerall = !AILevel && !IsHelper
 triggerall = command = "ar_x"
 triggerall = RoundState = 2 && Alive && StateType != A && fvar(27) = 0
@@ -829,6 +839,33 @@ trigger14 = movehit
 trigger15 = !((stateno = 1002 || stateno = 1005 || stateno = 1008) && AnimElem = 3, >= 5)  ;Ki Blast Hit
 trigger15 = cond(var(51) = 1 && (stateno != [2650,2655]), var(50) := 1, 0) ;Ground Kaioken Cancels
 value = 2650
+
+[State -1, Kaioken Assault]
+type = changestate
+triggerall = command = "ar_lv3a"
+triggerall= AIlevel<=0
+;triggerall = roundstate = 2
+triggerall = statetype != A
+triggerall = power >= 3000 && stateno != 2700
+triggerall = StateNo != [2500,2530]
+trigger1 = Ctrl
+trigger2 = (stateno = 100 && movecontact) || (stateno = 101 && movecontact)
+trigger3 = (stateno = 1300 && movecontact)  ;Slash Chop
+trigger4 = (stateno = 200 && movecontact) || (stateno = 210 && movecontact) || (stateno = 220 && movecontact) || (stateno = 215 && movecontact) || (stateno = 225 && movecontact) || (stateno = 226 && movecontact)
+trigger5 = (stateno = 230 && movecontact) || (stateno = 240 && movecontact) || (stateno = 250 && movecontact)
+trigger6 = (stateno = 400 && movecontact) || (stateno = 410 && movecontact) || (stateno = 420 && movecontact)
+trigger7 = (stateno = 430 && movecontact) || (stateno = 440 && movecontact)
+trigger8 = stateno=1002 && AnimElem = 3, >= 5
+trigger9 = stateno=1005 && AnimElem = 3, >= 5
+trigger10 = (stateno=[1008,1009]) && AnimElem = 3, >= 5
+trigger11 = stateno=1401 && anim=1402 ;hurricane kick
+trigger12 = (stateno = [1501,1502]) || (stateno = [1511,1512])
+trigger12 = movecontact
+trigger13 = stateno = 1604 && (anim = 1606 || anim = 47)
+trigger14 = stateno = 1700 || stateno = [1710,1721]
+trigger14 = movehit
+trigger15 = !((stateno = 1002 || stateno = 1005 || stateno = 1008) && AnimElem = 3, >= 5)  ;Ki Blast Hit
+value = 2700
 
 
 
@@ -1750,7 +1787,7 @@ triggerall = command = "c"
 trigger1 = ctrl
 trigger2 = MoveContact
 trigger2 = (StateNo = 600) || (StateNo = 630) || (StateNo = 610) || (StateNo = 640)
-value = 620
+value = 650   ;Abstract Reordered: all air normals are kicks
 
 [State -1, AR j.4B]
 type = ChangeState
@@ -1771,7 +1808,7 @@ triggerall = command = "b"
 trigger1 = ctrl
 trigger2 = MoveContact
 trigger2 = (StateNo = 600) || (StateNo = 630)
-value = 610
+value = 640   ;Abstract Reordered: kick
 
 [State -1, AR j.4A]
 type = ChangeState
@@ -1787,9 +1824,9 @@ type = ChangeState
 triggerall = !AILevel
 triggerall = StateType = A
 triggerall = command = "a"
-triggerall = StateNo != 600
+triggerall = StateNo != 630
 trigger1 = ctrl
-value = 600
+value = 630   ;Abstract Reordered: kick
 
 [state 0, Ground kaioken Cancels]
 type = varset
@@ -2202,14 +2239,14 @@ trigger2 = (random < 200 * (AIlevel ** 2 / 64.0))
 
 [State -1, Jumping Low Punch]
 type = ChangeState
-value = 600
-triggerall = AIlevel && numenemy&&roundstate=2&&statetype = A && stateno != 600
+value = 630
+triggerall = AIlevel && numenemy&&roundstate=2&&statetype = A && stateno != 630
 triggerall = (p2bodydist x = [0,70]) && (p2bodydist y = [ -40, 70]) && p2statetype != L
 trigger1 = ctrl && (random < 130 * (AIlevel ** 2 / 64.0))
 
 [State -1, Jumping Medium Punch]
 type = ChangeState
-value = 610
+value = 640
 triggerall = AIlevel && numenemy&&roundstate=2&&statetype = A 
 triggerall = (p2bodydist x = [0, 70]) && (p2bodydist y = [ -60, 50]) && p2statetype != L
 trigger1 = ctrl && random < (ifelse((vel x > 0 && p2statetype = A), 150, 50))
@@ -2226,7 +2263,7 @@ trigger3 = (stateno = 610||stateno = 640)&& movehit && (random < 250 * (AIlevel 
 
 [State -1, Jumping High Punch]
 type = ChangeState
-value = 620
+value = 650
 triggerall = AIlevel && numenemy && roundstate=2 && statetype = A
 triggerall = (p2bodydist x = [0, 80]) && (p2bodydist y = [ -80, 50]) && p2statetype != L
 trigger1 = ctrl && ceil(random<20+(10*AIlevel))

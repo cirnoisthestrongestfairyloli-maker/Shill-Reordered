@@ -9408,7 +9408,7 @@ value = 5, 15
 type = helper
 trigger1 = !numhelper(1157) && var(3)>=8
 helpertype = normal
-stateno = ifelse(var(3)=8 && !prevstateno,1156,ifelse(var(3)>=ifelse(root,AIlevel,560,280)||var(2)>=9+(var(10)*5)   ;Abstract Reordered: barrier takes more hits,1158,1157))
+stateno = ifelse(var(3)=8 && !prevstateno,1156,ifelse(var(3)>=ifelse(root,AIlevel,560,280)||var(2)>=9+(var(10)*5),1158,1157))   ;Abstract Reordered: barrier takes more hits
 ID = 1157
 name = "Powered Shell"
 postype = p1

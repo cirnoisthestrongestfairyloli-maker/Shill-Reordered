@@ -6,7 +6,7 @@
 ;Amount of life to start with
 life = 1000
 ;attack power (more is stronger)
-attack = 100
+attack = 112
 ;defensive power (more is stronger)
 defence = 100
 
@@ -395,74 +395,111 @@ ignorehitpause = 1
 
 [State -2, AR magic cost 80]
 type = VarAdd
-trigger1 = Time = 0 && (StateNo = 1000 || StateNo = 1400)
+trigger1 = Time = 1 && (StateNo = 1000 || StateNo = 1400)
 var(40) = -80
 ignorehitpause = 1
 
 [State -2, AR magic cost 90]
 type = VarAdd
-trigger1 = Time = 0 && (StateNo = 1300)
+trigger1 = Time = 1 && (StateNo = 1300)
 var(40) = -90
 ignorehitpause = 1
 
 [State -2, AR magic cost 100]
 type = VarAdd
-trigger1 = Time = 0 && (StateNo = 1100)
+trigger1 = Time = 1 && (StateNo = 1100)
 var(40) = -100
 ignorehitpause = 1
 
 [State -2, AR magic cost 110]
 type = VarAdd
-trigger1 = Time = 0 && (StateNo = 1450)
+trigger1 = Time = 1 && (StateNo = 1450)
 var(40) = -110
 ignorehitpause = 1
 
 [State -2, AR magic cost 120]
 type = VarAdd
-trigger1 = Time = 0 && (StateNo = 1050 || StateNo = 1200)
+trigger1 = Time = 1 && (StateNo = 1050 || StateNo = 1200)
 var(40) = -120
 ignorehitpause = 1
 
 [State -2, AR magic cost 130]
 type = VarAdd
-trigger1 = Time = 0 && (StateNo = 1350)
+trigger1 = Time = 1 && (StateNo = 1350)
 var(40) = -130
+ignorehitpause = 1
+
+[State -2, AR magic cost 150]
+type = VarAdd
+trigger1 = Time = 1 && StateNo = 790
+var(40) = -150
 ignorehitpause = 1
 
 [State -2, AR magic cost 140]
 type = VarAdd
-trigger1 = Time = 0 && (StateNo = 1150)
+trigger1 = Time = 1 && (StateNo = 1150)
 var(40) = -140
 ignorehitpause = 1
 
 [State -2, AR magic cost 180]
 type = VarAdd
-trigger1 = Time = 0 && (StateNo = 1250)
+trigger1 = Time = 1 && (StateNo = 1250)
 var(40) = -180
 ignorehitpause = 1
 
 [State -2, AR magic cost 200]
 type = VarAdd
-trigger1 = Time = 0 && (StateNo = 2000 || StateNo = 2300 || StateNo = 2400 || StateNo = 2500 || StateNo = 2700)
+trigger1 = Time = 1 && (StateNo = 2000 || StateNo = 2300 || StateNo = 2400 || StateNo = 2500 || StateNo = 2700)
 var(40) = -200
 ignorehitpause = 1
 
 [State -2, AR magic cost 220]
 type = VarAdd
-trigger1 = Time = 0 && (StateNo = 2100)
+trigger1 = Time = 1 && (StateNo = 2100)
 var(40) = -220
 ignorehitpause = 1
 
 [State -2, AR magic cost 250]
 type = VarAdd
-trigger1 = Time = 0 && (StateNo = 2200 || StateNo = 2600)
+trigger1 = Time = 1 && (StateNo = 2200 || StateNo = 2600)
 var(40) = -250
+ignorehitpause = 1
+
+[State -2, AR magic flight entry cost]
+type = VarAdd
+trigger1 = StateNo = 41 && Time = 1 && PrevStateNo != 41
+var(40) = -100
+ignorehitpause = 1
+
+[State -2, AR magic flight drain extra]
+type = VarAdd
+triggerall = roundstate = 2 && Alive
+trigger1 = StateType = A && GameTime % 3 = 0 && !(StateNo >= 5000 && StateNo < 6000)
+var(40) = -1
+ignorehitpause = 1
+
+[State -2, AR magic cost rune 100]
+type = VarAdd
+trigger1 = Time = 1 && StateNo = 3500
+var(40) = -100
+ignorehitpause = 1
+
+[State -2, AR magic cost rune 140]
+type = VarAdd
+trigger1 = Time = 1 && StateNo = 3501
+var(40) = -140
+ignorehitpause = 1
+
+[State -2, AR magic cost rune 200]
+type = VarAdd
+trigger1 = Time = 1 && StateNo = 3502
+var(40) = -200
 ignorehitpause = 1
 
 [State -2, AR magic hit refill]
 type = VarAdd
 trigger1 = MoveHit = 1 && var(42) = 0
-var(40) = 35
+var(40) = 20
 ignorehitpause = 1
 
 [State -2, AR magic latch on]
@@ -488,14 +525,14 @@ ignorehitpause = 1
 type = VarAdd
 triggerall = roundstate = 2 && Alive && var(41) <= 0
 trigger1 = StateType != A && MoveType = I && StateNo != 700 && !(StateNo >= 5000 && StateNo < 6000)
-var(40) = 2
+var(40) = 1
 ignorehitpause = 1
 
 [State -2, AR magic gauge charge]
 type = VarAdd
 triggerall = roundstate = 2 && Alive && var(41) <= 0
 trigger1 = StateNo = 700
-var(40) = 9
+var(40) = 5
 ignorehitpause = 1
 
 [State -2, AR magic cap]
@@ -520,7 +557,7 @@ ignorehitpause = 1
 [State -2, AR magic end of exhaustion]
 type = VarSet
 trigger1 = var(41) = 1
-var(40) = 200
+var(40) = 150
 ignorehitpause = 1
 
 [State -2, AR magic exhaust tick]
@@ -580,6 +617,18 @@ Type = DefenceMulSet
 Trigger1 = Life <= 150
 Value = 0.5
 IgnoreHitPause = 1
+
+[State -2, AR exhausted takes more damage]
+Type = DefenceMulSet
+Trigger1 = 1
+Value = cond(var(41) > 0, 0.75, 1) * cond(Life <= 150, 0.5, cond(Life <= 300, 0.7, 1))
+IgnoreHitPause = 1
+
+[State -2, AR ground pound bounce reset]
+type = VarSet
+trigger1 = EnemyNear, MoveType != H
+var(30) = 0
+ignorehitpause = 1
 
 [State 0, Width]
 type = Width

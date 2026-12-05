@@ -247,6 +247,30 @@ Time=20
 buffer.Time=10
 
 [Command]
+name = "QCB_a"
+command = ~D, DB, B, a
+time = 20
+buffer.time = 10
+
+[Command]
+name = "QCB_b"
+command = ~D, DB, B, b
+time = 20
+buffer.time = 10
+
+[Command]
+name = "QCB_c"
+command = ~D, DB, B, c
+time = 20
+buffer.time = 10
+
+[Command]
+name = "ar_lv3"
+command = ~D, DF, F, D, DF, F, c
+time = 40
+buffer.time = 5
+
+[Command]
 name = "QCF_a"
 command = ~D, DF, F, a
 time = 20
@@ -479,7 +503,7 @@ time = 1
 type = ChangeState
 value = 3000
 triggerall = (var(15)>30)
-triggerall = command = "HCF_c"
+triggerall = command = "ar_lv3" ;AR: 236236 + C
 triggerall=stateno!=3000
 triggerall=power>2999
 ;triggerall = statetype !=A
@@ -810,6 +834,39 @@ trigger2 = var(1)
 
 ;------------------------------------
 ;Beam A
+[State -1, Rune Trap A]
+type = ChangeState
+value = 3500
+triggerall = var(40) >= 100 && var(41) <= 0 ;AR: magic cost
+triggerall = (var(15)>30)
+triggerall = command = "QCB_a"
+triggerall = statetype != A
+trigger1 = (stateno=1 && anim=0) || ctrl
+trigger2 = StateNo = [200,699]
+trigger2 = var(1)
+
+[State -1, Rune Trap B]
+type = ChangeState
+value = 3501
+triggerall = var(40) >= 140 && var(41) <= 0 ;AR: magic cost
+triggerall = (var(15)>30)
+triggerall = command = "QCB_b"
+triggerall = statetype != A
+trigger1 = (stateno=1 && anim=0) || ctrl
+trigger2 = StateNo = [200,699]
+trigger2 = var(1)
+
+[State -1, Rune Trap C]
+type = ChangeState
+value = 3502
+triggerall = var(40) >= 200 && var(41) <= 0 ;AR: magic cost
+triggerall = (var(15)>30)
+triggerall = command = "QCB_c"
+triggerall = statetype != A
+trigger1 = (stateno=1 && anim=0) || ctrl
+trigger2 = StateNo = [200,699]
+trigger2 = var(1)
+
 [State -1, Beam A]
 type = ChangeState
 value = 1000
@@ -869,6 +926,8 @@ trigger1=(stateno=1 && anim=0)
 [State -1, Sheol Fear]
 type = ChangeState
 value = 790
+triggerall = command != "holdup"
+triggerall = var(40) >= 150 && var(41) <= 0 ;AR: magic cost ;AR: Up + X is the flight stance
 triggerall = (var(15)>30)
 ;triggerall=statetype!=A
 triggerall=numhelper(795)=0
@@ -915,7 +974,7 @@ trigger3=prevstateno=761
 	triggerall=pos Y <=0
 	TriggerAll = command = "holdup"
 	;triggerall=var(3)=0
-	triggerall=command="y"
+	triggerall = command = "y" || command = "x" ;AR: Up + X or Up + Y
 	trigger1=(stateno=1 && anim=0) || ctrl
 	trigger2=stateno=220 && var(1)
 	
@@ -992,7 +1051,7 @@ trigger3 = var(1)
 	value=700
 	triggerall = (var(15)>30)
 	;TriggerAll=StateType!=A
-	TriggerAll=command="hold_a"
+	TriggerAll=command="hold_b"
 	TriggerAll=command="hold_c"
 	TriggerAll=Power<PowerMax
 	Trigger1=(stateno=1 && anim=0) || ctrl

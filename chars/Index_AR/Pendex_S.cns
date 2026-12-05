@@ -3424,6 +3424,49 @@ persistent = 0
 [State 200, 1]
 type = HitDef
 trigger1 = !movecontact
+trigger1 = parent,var(30) = 0
+trigger1 = !movereversed
+attr = C, SA                     ;Attribute: Standing, Normal Attack
+damage = Ceil(45*parent,fvar(0)), 0                   ;Damage that move inflicts, guard damage
+animtype = Hard              ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = LA                   ;Flags on how move is to be guarded against
+hitflag = MAF                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 8, 4                 ;Time attacker pauses, time opponent shakes
+sparkno = -1                   ;Spark anim no (Def: set above)
+Guard.SparkNo=S6100
+Sparkxy=-20,floor(-50*const(Size.yScale))
+;Y-offset for the spark rel. to p1
+HitSound=S1,9                   ;Sound to play on hit
+GuardSound=S1,0                ;Sound to play on guard
+Ground.Type=Low
+		Ground.SlideTime=23
+		Ground.HitTime=23
+		Guard.SlideTime=21
+		Guard.HitTime=21
+		Air.HitTime=20
+		Ground.velocity=-0.5,-12
+		AirGuard.velocity=-6.25,.8
+		Air.Type=High
+		Air.velocity=-1,-11
+Fall=1
+Down.Bounce = 1
+Air.Fall = 1
+Fall.Recover = 0
+Fall.RecoverTime = 35
+;Y-velocity at which opponent is pushed
+getpower = 20,10
+GivePower = 20,10
+YAccel = .42+parent,fvar(11)*.00066
+ground.cornerpush.veloff = 0
+Air.cornerpush.veloff= 0
+sprpriority=0
+
+[State 200, 1]
+type = HitDef
+trigger1 = !movecontact
+trigger1 = parent,var(30) != 0
 trigger1 = !movereversed
 attr = C, SA                     ;Attribute: Standing, Normal Attack
 damage = Ceil(45*parent,fvar(0)), 0                   ;Damage that move inflicts, guard damage
@@ -3460,6 +3503,15 @@ YAccel = .42+parent,fvar(11)*.00066
 ground.cornerpush.veloff = 0
 Air.cornerpush.veloff= 0
 sprpriority=0
+
+[State 200, AR once-per-combo bounce flag]
+type = ParentVarSet
+trigger1 = movehit
+trigger1 = parent,var(30) = 0
+v = 30
+value = 1
+ignorehitpause = 1
+persistent = 0
 
 ;Hitspark
 [State 200, 線形ヒットエフェ]
@@ -3758,6 +3810,50 @@ persistent = 0
 [State 200, 1]
 type = HitDef
 trigger1 = !movecontact
+trigger1 = parent,var(30) = 0
+trigger1 = !movereversed
+attr = C, SA                     ;Attribute: Standing, Normal Attack
+damage = Ceil(55*parent,fvar(0)), 0                   ;Damage that move inflicts, guard damage
+animtype = Hard              ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = LA                   ;Flags on how move is to be guarded against
+hitflag = MAFD                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 8, 4                 ;Time attacker pauses, time opponent shakes
+sparkno = -1                   ;Spark anim no (Def: set above)
+Guard.SparkNo=S6100
+Sparkxy=-20,floor(-50*const(Size.yScale))
+;Y-offset for the spark rel. to p1
+HitSound=S1,9                   ;Sound to play on hit
+GuardSound=S1,0                ;Sound to play on guard
+Ground.Type=Low
+		Ground.SlideTime=23
+		Ground.HitTime=23
+		Guard.SlideTime=21
+		Guard.HitTime=21
+		Air.HitTime=20
+		Ground.velocity=-0.5,-12
+		AirGuard.velocity=-6.25,.8
+		Air.Type=High
+		Air.velocity=-1,-11
+		down.velocity=-1,-7
+Fall=1
+Down.Bounce = 1
+Air.Fall = 1
+Fall.Recover = 0
+Fall.RecoverTime = 35
+;Y-velocity at which opponent is pushed
+getpower = 20,10
+GivePower = 20,10
+YAccel = .42+parent,fvar(11)*.00022
+ground.cornerpush.veloff = 0
+Air.cornerpush.veloff= 0
+sprpriority=0
+
+[State 200, 1]
+type = HitDef
+trigger1 = !movecontact
+trigger1 = parent,var(30) != 0
 trigger1 = !movereversed
 attr = C, SA                     ;Attribute: Standing, Normal Attack
 damage = Ceil(55*parent,fvar(0)), 0                   ;Damage that move inflicts, guard damage
@@ -3795,6 +3891,15 @@ YAccel = .42+parent,fvar(11)*.00022
 ground.cornerpush.veloff = 0
 Air.cornerpush.veloff= 0
 sprpriority=0
+
+[State 200, AR once-per-combo bounce flag]
+type = ParentVarSet
+trigger1 = movehit
+trigger1 = parent,var(30) = 0
+v = 30
+value = 1
+ignorehitpause = 1
+persistent = 0
 
 ;Hitspark
 [State 200, 線形ヒットエフェ]

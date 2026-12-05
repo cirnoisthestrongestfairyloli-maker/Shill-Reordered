@@ -493,7 +493,90 @@ time = 1
 
 
 ; Don't remove the following line. It's required by the CMD standard.
+[Command]
+name = "ar_burst"
+command = a+b+c
+time = 1
+
 [Statedef -1]
+
+;---------------------------------------------------------------------------
+;Abstract Reordered: burst - A+B+C while being hit, recharges in 75 s (var(31)), fresh every round
+;var(32) = life when the combo started, var(33) = life last tick (for the comeback)
+[State -1, AR burst round reset]
+type = VarSet
+triggerall = !ishelper
+trigger1 = RoundState < 2
+var(31) = 0
+
+[State -1, AR burst recharge]
+type = VarAdd
+triggerall = !ishelper
+trigger1 = RoundState = 2
+trigger1 = var(31) > 0
+var(31) = -1
+ignorehitpause = 1
+
+;comeback: once a combo has done more than 15% of max life, every further hit knocks half a second off the cooldown
+[State -1, AR burst comeback]
+type = VarAdd
+triggerall = !ishelper
+triggerall = var(31) > 0
+trigger1 = movetype = H
+trigger1 = Life < var(33)
+trigger1 = var(32) - Life > LifeMax * 0.15
+var(31) = -30
+ignorehitpause = 1
+
+[State -1, AR burst comeback clamp]
+type = VarSet
+triggerall = !ishelper
+trigger1 = var(31) < 0
+var(31) = 0
+ignorehitpause = 1
+
+[State -1, AR burst combo start]
+type = VarSet
+triggerall = !ishelper
+trigger1 = movetype != H
+var(32) = Life
+ignorehitpause = 1
+
+[State -1, AR burst last life]
+type = VarSet
+triggerall = !ishelper
+trigger1 = 1
+var(33) = Life
+ignorehitpause = 1
+
+[State -1, AR lifebar ar_bhas]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_bhas"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR lifebar ar_bcd]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_bcd"
+value = var(31)
+ignorehitpause = 1
+
+[State -1, AR burst]
+type = ChangeState
+value = ifelse(StateType = A, 7751, 7750)
+triggerall = !ishelper
+triggerall = command = "ar_burst"
+triggerall = var(31) = 0
+triggerall = RoundState = 2
+triggerall = Alive
+trigger1 = (stateno = 5000 || stateno = 5010 || stateno = 5020 || stateno = 5070) && Time > 0
+trigger2 = stateno = [5001, 5099]
+trigger2 = stateno != 5000 && stateno != 5010 && stateno != 5020 && stateno != 5070
+
 
 ;----------------------------------------------
 ;Hypers

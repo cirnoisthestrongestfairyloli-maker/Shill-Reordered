@@ -514,6 +514,8 @@ AR.music = {
 	{path = 'Music/RWBY - Crossing Fate.mp3', w = 246, wh = 278},
 	{path = 'Music/Conciliation.mp3', w = 168, wh = 200},
 	{path = 'Music/Johnny - SPIN.mp3', w = 185, wh = 217},
+	{path = 'Music/Touma - Bite the bullet!!.mp3', w = 269, wh = 301},
+	{path = 'Music/Index.mp3', w = 115, wh = 147},
 }
 AR.musicSel = 1          -- index into AR.music: 1 = random Music track (default), 2 = the stage's own music
 AR.randomPick = nil      -- the track RANDOM resolved to for this match

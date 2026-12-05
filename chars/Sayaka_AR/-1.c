@@ -1628,6 +1628,27 @@ trigger1 = ctrl
 trigger2 = stateno = 400 || stateno = 410
 trigger2 = movecontact
 
+;Abstract Reordered: Matagi Shooting Sword on hit can cancel into the double jump, once until she lands (var(61))
+[state -1, matagi double jump flag]
+type = varset
+triggerall = var(50) = 0
+triggerall = command = "up"
+triggerall = sysvar(3) > 0
+triggerall = var(61) = 0
+trigger1 = stateno = 460
+trigger1 = movehit
+var(61) = 1
+
+[state -1, matagi double jump]
+type = changestate
+value = 45
+triggerall = var(50) = 0
+triggerall = command = "up"
+triggerall = sysvar(3) > 0
+triggerall = var(61) = 1
+trigger1 = stateno = 460
+trigger1 = movehit
+
 ;Abstract Reordered: after a landed ground 236A / 236C, jump cancel to start an air combo
 [state -1, oratorio jump cancel (ground)]
 type = changestate

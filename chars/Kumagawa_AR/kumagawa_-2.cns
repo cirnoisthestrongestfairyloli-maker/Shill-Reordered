@@ -508,6 +508,67 @@ Ignorehitpause = 1
 	Trigger1= var(3) >fvar(17)
 	var(3)=fvar(17)
 
+;Abstract Reordered: landed hits refill the barrier gauge (+5% of the bar each hit)
+[State -2, AR hit refills barrier]
+type = VarAdd
+triggerall = !IsHelper
+triggerall = !var(18)
+triggerall = var(62) = 0
+triggerall = var(3) < fvar(17)
+trigger1 = MoveHit = 1
+v = 3
+value = ceil(fvar(17) * 0.05)
+ignorehitpause = 1
+
+;Abstract Reordered: Weak-point marks (var(61), 0-3). Every Screw that connects adds one. With 3 marks his next EX special or super does +35% damage and he glows.
+[State -2, AR weak point mark]
+type = VarAdd
+triggerall = !IsHelper
+triggerall = var(62) = 0
+triggerall = var(61) < 3
+trigger1 = MoveHit = 1 && StateNo >= 1000 && StateNo < 1400
+v = 61
+value = 1
+ignorehitpause = 1
+
+[State -2, AR hit latch]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = 1
+v = 62
+value = ifelse(MoveHit = 1, 1, 0)
+ignorehitpause = 1
+
+[State -2, AR weak point spend]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = Time = 0 && StateNo < 2000 && PrevStateNo >= 2000 && PrevStateNo < 4000
+trigger2 = !NumEnemy || (EnemyNear, MoveType != H && Ctrl)
+v = 61
+value = 0
+ignorehitpause = 1
+
+[State -2, AR base damage]
+type = AttackMulSet
+triggerall = !IsHelper
+trigger1 = !(var(61) >= 3 && StateNo >= 2000 && StateNo < 4000)
+value = 0.8
+
+[State -2, AR weak point damage]
+type = AttackMulSet
+triggerall = !IsHelper
+trigger1 = var(61) >= 3 && StateNo >= 2000 && StateNo < 4000
+value = 1.1
+
+
+[State -2, AR weak point glow]
+type = PalFX
+triggerall = !IsHelper
+trigger1 = var(61) >= 3 && GameTime % 12 = 0
+time = 6
+add = 70, 0, 110
+ignorehitpause = 1
+
 [State -2];ATフィールド下限
 	Type= Varset
 	triggerAll = !var(18)

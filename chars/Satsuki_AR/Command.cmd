@@ -759,7 +759,7 @@ fvar(34) = 0
 type = VarAdd
 triggerall = !ishelper && RoundState = 2 && var(20) <= 0 && NumEnemy
 trigger1 = (EnemyNear, Life) < fvar(35)
-fvar(34) = (fvar(35) - (EnemyNear, Life)) * 1.2
+fvar(34) = (fvar(35) - (EnemyNear, Life)) * 0.6
 ignorehitpause = 1
 
 [State -1, AR blood from damage taken]
@@ -767,6 +767,13 @@ type = VarAdd
 triggerall = !ishelper && RoundState = 2 && var(20) <= 0
 trigger1 = Life < fvar(36)
 fvar(34) = (fvar(36) - Life) * 1.5
+ignorehitpause = 1
+
+[State -1, AR blood from guarding (Satsuki)]
+type = VarAdd
+triggerall = !ishelper && RoundState = 2 && var(20) <= 0
+trigger1 = MoveType = H && StateNo >= 150 && StateNo <= 155
+fvar(34) = 1.1
 ignorehitpause = 1
 
 [State -1, AR blood clamp]

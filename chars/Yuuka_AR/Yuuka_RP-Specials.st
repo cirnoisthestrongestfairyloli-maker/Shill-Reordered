@@ -15,7 +15,7 @@ facep2 = 1
 type = changestate
 trigger1 = numtarget(1000)
 trigger1 = movehit
-value = 1001
+value = ifelse(var(62) = 1, 1010, 1001) ;Abstract Reordered: grab cancelled from 236 goes straight into the throw up
 ignorehitpause = 1
 persistent = 0
 
@@ -241,6 +241,179 @@ value = 200
 type = targetpoweradd
 trigger1 = animelemtime(20)=0
 id = 1000
+value = 100
+
+[State 1050, CA2]
+type = changestate
+trigger1 = animtime = 0
+value = 1002
+
+;Abstract Reordered: heavy air Soil Tilling lands into the same multi-punch barrage as the ground grab (target id 1600)
+[Statedef 7802]
+type = S
+movetype = A
+physics = S
+velset = 0,0
+anim = 1010
+ctrl = 0
+sprpriority = 1
+
+[State 7802, Land]
+type = posset
+trigger1 = time = 0
+y = 0
+
+[State 1001, ST]
+type = targetstate
+trigger1 = time = 0
+id = 1600
+value = 1050
+
+[State 1001, TB]
+type = TargetBind
+trigger1 = time = 0
+id = 1600
+pos = 25,0
+
+[State 1001, PSND]
+type = playsnd
+trigger1 = animelemtime(2)=0
+value = 1,0
+channel = 3
+
+[State 1001, ST]
+type = targetstate
+trigger1 = animelemtime(7)=0||animelemtime(10)=0||animelemtime(12)=0
+trigger2 = animelemtime(15)=0||animelemtime(17)=0;||animelemtime(20)=0
+id = 1600
+value = 1051
+
+[State 1001, ST]
+type = targetstate
+trigger1 = animelemtime(20)=0
+id = 1600
+value = 1052
+
+[State 200, PSND]
+type = PlaySnd
+trigger1 = animelemtime(7)=0||animelemtime(10)=0||animelemtime(12)=0
+trigger2 = animelemtime(15)=0||animelemtime(17)=0
+value = 200,0
+channel = 0
+
+[State 200, PSND]
+type = PlaySnd
+trigger1 = animelemtime(20)=0
+value = 220,0
+channel = 0
+
+[State 1001, PSND]
+type = playsnd
+trigger1 = animelemtime(7)=0||animelemtime(10)=0||animelemtime(12)=0
+trigger2 = animelemtime(15)=0||animelemtime(17)=0;||animelemtime(20)=0
+value = 1,1
+channel = 3
+
+[State 1001, PSND]
+type = playsnd
+trigger1 = animelemtime(20)=0
+value = 1,8
+channel = 3
+
+[State 0, EnvShake]
+type = EnvShake
+trigger1 = animelemtime(2)=0
+time = 12
+freq = 60
+ampl = -4
+
+[State 1001, TargetLifeAdd]
+type = targetlifeadd
+trigger1 = animelemtime(2)=0
+id = 1600
+value = -20
+kill = 0
+
+[State 1001, TargetLifeAdd]
+type = targetlifeadd
+trigger1 = animelemtime(7)=0||animelemtime(10)=0||animelemtime(12)=0
+trigger2 = animelemtime(15)=0||animelemtime(17)=0
+id = 1600
+value = -ceil(5.0*fvar(11))
+kill = 0
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(7)=0||animelemtime(10)=0||animelemtime(12)=0
+trigger2 = animelemtime(15)=0||animelemtime(17)=0
+anim = 8000+(random%2)
+ID = 8000
+pos = 38,-10
+postype = p1 ;p2,front,back,left,right
+facing = 1
+removetime = -2
+scale = 1,1
+sprpriority = 5
+ontop = 1
+shadow = 0,0,0
+ownpal = 1
+removeongethit = 0
+ignorehitpause = 1
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(20)=0
+anim = 8020+(random%2)
+ID = 8000
+pos = 38,-10
+postype = p1 ;p2,front,back,left,right
+facing = 1
+removetime = -2
+scale = 1,1
+sprpriority = 5
+ontop = 1
+shadow = 0,0,0
+ownpal = 1
+removeongethit = 0
+ignorehitpause = 1
+
+[State 1001, TargetLifeAdd]
+type = targetlifeadd
+trigger1 = animelemtime(20)=0
+id = 1600
+value = -ceil((155+20*(var(10)=2)+40*(var(10)>=3))*fvar(11))+0*floor(var(4):=1)
+kill = 1
+
+[State 1001, HitAdd]
+type = hitadd
+trigger1 = animelemtime(7)=0||animelemtime(10)=0||animelemtime(12)=0
+trigger2 = animelemtime(15)=0||animelemtime(17)=0||animelemtime(20)=0
+value = 1
+
+[State 0, EnvShake]
+type = EnvShake
+trigger1 = animelemtime(7)=0||animelemtime(10)=0||animelemtime(12)=0
+trigger2 = animelemtime(15)=0||animelemtime(17)=0
+time = 4
+freq = 120
+ampl = -2
+
+[State 0, EnvShake]
+type = EnvShake
+trigger1 = animelemtime(20)=0
+time = 20
+freq = 120
+ampl = -16
+
+[State 0, PA]
+type = poweradd
+trigger1 = animelemtime(20)=0
+value = 200
+
+[State 0, PA]
+type = targetpoweradd
+trigger1 = animelemtime(20)=0
+id = 1600
 value = 100
 
 [State 1050, CA2]
@@ -1574,7 +1747,7 @@ facep2 = 1
 type = changestate
 trigger1 = numtarget(1000)
 trigger1 = movehit
-value = 1001
+value = ifelse(var(62) = 1, 1010, 1001) ;Abstract Reordered: grab cancelled from 236 goes straight into the throw up
 ignorehitpause = 1
 persistent = 0
 
@@ -1913,14 +2086,61 @@ trigger1 = animelemtime(5)=0
 value = 1400,0
 channel = 0
 
-[State 2000, Spellcard Effect]
+; Abstract Reordered: 22 tracks the opponent.
+;  L: tracks when they are close (within 170), otherwise the usual spot.
+;  M: slower startup; tracks ONLY when they are far (full screen), otherwise the usual spot.
+;  H: two flowers, one after the other, both tracking (a barrage).
+[State 1500, M slower startup]
+type = ChangeAnim
+trigger1 = var(10) = 2 && AnimElemNo(0) = 4 && Time < 26
+value = Anim
+elem = 4
+ignorehitpause = 1
+
+[State 2000, Spellcard Effect L]
 type = helper
-trigger1 = animelemtime(5)=0
+trigger1 = animelemtime(5)=0 && var(10)<=1
 helpertype = normal
 name = "VinesNStuff"
 id = 21500
 stateno = 21500
-pos = 90+90*(var(10)=2)+180*(var(10)>=3),0
+pos = ifelse(P2Dist X <= 170, ifelse(P2Dist X<40,40,ifelse(P2Dist X>170,170,P2Dist X)), 90),0
+postype = p1
+ownpal = 1
+facing = 1
+
+[State 2000, Spellcard Effect M]
+type = helper
+trigger1 = animelemtime(5)=0 && var(10)=2
+helpertype = normal
+name = "VinesNStuff"
+id = 21500
+stateno = 21500
+pos = ifelse(P2Dist X >= 240, ifelse(P2Dist X<240,240,ifelse(P2Dist X>520,520,P2Dist X)), 180),0
+postype = p1
+ownpal = 1
+facing = 1
+
+[State 2000, Spellcard Effect H 1]
+type = helper
+trigger1 = animelemtime(5)=0 && var(10)>=3
+helpertype = normal
+name = "VinesNStuff"
+id = 21500
+stateno = 21500
+pos = ifelse(P2Dist X<60,60,ifelse(P2Dist X>450,450,P2Dist X)),0
+postype = p1
+ownpal = 1
+facing = 1
+
+[State 2000, Spellcard Effect H 2]
+type = helper
+trigger1 = animelemtime(5)=14 && var(10)>=3
+helpertype = normal
+name = "VinesNStuff"
+id = 21500
+stateno = 21500
+pos = ifelse(P2Dist X<60,60,ifelse(P2Dist X>450,450,P2Dist X)),0
 postype = p1
 ownpal = 1
 facing = 1
@@ -2002,13 +2222,14 @@ persistent = 0
 
 [State 1012, HD]
 type = HitDef
-trigger1 = ifelse((root,var(34)&floor(exp(5*ln(2)) + 0.5)),0,1)
+trigger1 = ifelse((root,var(34)&floor(exp(5*ln(2)) + 0.5)),ifelse((root,var(10))>=3,1,0),1) ;Abstract Reordered: both heavy flowers can hit
 trigger1 = animelemtime(1)>=0 && animelemtime(3)<0
+trigger1 = !((enemynear,statetype = L) && (root,var(60) = 1))
 trigger1 = !movecontact && !movereversed
 attr = S,SP
 animtype = medium
 damage = ceil(root,fvar(11)*70.0),14
-hitflag = M
+hitflag = MAFD
 guardflag = L
 getpower = 60,60
 givepower = 30,30
@@ -2024,10 +2245,10 @@ ground.slidetime = 24
 ground.hittime = 24
 guard.slidetime = 21
 guard.hittime = 21
-ground.velocity = -1.0,-2.0
+ground.velocity = -1.2,-9.5-0.5*((root,var(10)) >= 2)-0.5*((root,var(10)) >= 3)
 air.animtype = Back
 airguard.velocity = -1.0,-2.0
-air.velocity = -1.0,-2.0
+air.velocity = -1.2,-9.5-0.5*((root,var(10)) >= 2)-0.5*((root,var(10)) >= 3)
 yaccel = 0.5
 fall = 1
 air.fall = 1
@@ -2038,6 +2259,24 @@ Guard.CornerPush.VelOff = 0
 AirGuard.CornerPush.VelOff = 0
 p2facing = 1
 id = 1500
+
+[State 22L, remember lying]
+type = VarSet
+trigger1 = animelemtime(1) >= 0 && animelemtime(3) < 0
+var(5) = (enemynear,statetype = L)
+ignorehitpause = 1
+
+[State 22L, OTG spent]
+type = ParentVarSet
+trigger1 = movehit = 1 && var(5) = 1
+var(60) = 1
+ignorehitpause = 1
+
+[State 22L, cancel into supers]
+type = ParentVarSet
+trigger1 = movehit = 1
+var(1) = 1
+ignorehitpause = 1
 
 [State -2, FLAG RECOVERY FRAMES]
 type = statetypeset
@@ -2050,6 +2289,7 @@ persistent = 0
 [State 0, Hard Knockdown]
 type = TargetState
 trigger1 = p2statetype=A && movehit && (p2stateno!=[6020,6110])
+trigger1 = 0 ;Abstract Reordered: no hard knockdown, so she can extend
 value = 6020
 ID = 1500
 ignorehitpause = 1
@@ -2194,10 +2434,8 @@ channel = 0
 type = HitDef
 trigger1 = animelemtime(5)>=0 && animelemtime(6)<0
 trigger1 = !movecontact && !movereversed
-trigger1 = var(30)=0 ;Throw Limited
-trigger1 = !((enemynear(0),stateno=[350,351]) && (p2movetype=H))
-attr = A,ST
-hitflag = AF
+attr = A,NA ;Abstract Reordered: a normal-attack hit that binds, so the grab also catches opponents in hitstun (combos)
+hitflag = MAF
 guardflag = 
 fall.animtype = Diagup
 priority = 7,Miss
@@ -2342,7 +2580,7 @@ y = 0.5
 type = changestate
 trigger1 = vel y > 0
 trigger1 = pos y >= (-vel y)
-value = 1603
+value = ifelse(var(10) >= 3, 7802, 1603)
 
 ;---------------------------------------------------------------------------
 ; "Air Grab"
@@ -2482,7 +2720,7 @@ type = targetstate
 trigger1 = time = 0
 trigger1 = numtarget(1600)
 id = 1600
-value = 862
+value = 7803 ;Abstract Reordered: stays down longer so 22L can follow
 
 [State 1002, CS]
 type = changestate

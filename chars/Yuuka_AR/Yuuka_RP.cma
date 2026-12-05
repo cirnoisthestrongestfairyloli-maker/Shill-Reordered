@@ -873,7 +873,83 @@ command = $U
 time = 1
 buffer.time = 10
 
+[Command]
+name = "ar_grabhcf_x"
+command = ~B, $D, $F, a
+time = 45
+buffer.time = 8
+
+[Command]
+name = "ar_grabhcf_x"
+command = ~B, $D, $F, ~a
+time = 45
+buffer.time = 8
+
+[Command]
+name = "ar_grabhcf_y"
+command = ~B, $D, $F, b
+time = 45
+buffer.time = 8
+
+[Command]
+name = "ar_grabhcf_y"
+command = ~B, $D, $F, ~b
+time = 45
+buffer.time = 8
+
+[Command]
+name = "ar_grabhcf_z"
+command = ~B, $D, $F, c
+time = 45
+buffer.time = 8
+
+[Command]
+name = "ar_grabhcf_z"
+command = ~B, $D, $F, ~c
+time = 45
+buffer.time = 8
+
 [Statedef -1]
+
+;Abstract Reordered: 22L OTG is once per combo (var(60)); resets once the opponent is no longer in hitstun
+[State -1, AR OTG reset]
+type = VarSet
+triggerall = !ishelper
+trigger1 = RoundState < 2
+trigger2 = NumEnemy && (EnemyNear, MoveType != H) && !(StateNo = [1500,1599])
+var(60) = 0
+ignorehitpause = 1
+
+
+;Abstract Reordered: a ground command grab cancelled out of 236 skips the punch barrage and goes straight into the throw up (var(62))
+[State -1, AR grab-from-236 flag on]
+type = VarSet
+triggerall = !ishelper
+trigger1 = stateno = 1100 && (movecontact || var(1))
+var(62) = 1
+ignorehitpause = 1
+
+[State -1, AR grab-from-236 flag off]
+type = VarSet
+triggerall = !ishelper
+trigger1 = ctrl || RoundState < 2
+var(62) = 0
+ignorehitpause = 1
+
+;Abstract Reordered: Garden Snare (new input): 41236 + A/B/C = vine lunge grab
+[State -1, AR Garden Snare]
+type = ChangeState
+value = 7800
+triggerall = !ishelper && AILevel <= 0 && RoundState = 2
+triggerall = statetype != A
+triggerall = ctrl || stateno=40 || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(2)>1) || (stateno=1100 && (movecontact||var(1)))
+trigger1 = command = "ar_grabhcf_x"
+trigger1 = (var(10):=1)||1
+trigger2 = command = "ar_grabhcf_y"
+trigger2 = (var(10):=2)||1
+trigger3 = command = "ar_grabhcf_z"
+trigger3 = (var(10):=3)||1
+
 
 ;Abstract Reordered: 3C is jump cancellable (hold up once it connects, hit or block)
 [State -1, AR 3C jump cancel]
@@ -1814,18 +1890,18 @@ type = ChangeState
 value = 1600
 triggerall = !ishelper
 triggerall = statetype = A
-triggerall = ctrl || ((stateno=105||stateno=110||stateno=115) && animelemtime(2)>1) || ((stateno=[600,629]) && (movecontact||var(1)))
+triggerall = ctrl || ((stateno=105||stateno=110||stateno=115) && animelemtime(2)>1) || ((stateno=[600,699]) && (movecontact||movehit||movecontact||var(1))) ;Abstract Reordered: any air normal that hit or was blocked cancels into the air grab
 trigger1 = AILevel <= 0 ;AI Off
-trigger1 = ifelse((anim!=[5,6]),command="63214_Z",command="214_Z")
+trigger1 = command="214_Z"
 trigger1 = power >= 500   ;AR: C = EX, 500 meter
 trigger1 = (var(10):=3)||1
 trigger1 = (var(37):=1)+(var(36):=0)||1
 trigger2 = AILevel <= 0 ;AI Off
-trigger2 = ifelse((anim!=[5,6]),command="63214_Y",command="214_Y")
+trigger2 = command="214_Y"
 trigger2 = (var(10):=2)||1
 trigger2 = (var(37):=0)||1
 trigger3 = AILevel <= 0 ;AI Off
-trigger3 = ifelse((anim!=[5,6]),command="63214_X",command="214_X")
+trigger3 = command="214_X"
 trigger3 = (var(10):=1)||1
 trigger3 = (var(37):=0)||1
 ;AI
@@ -1841,7 +1917,7 @@ type = ChangeState
 value = 1000+400*(var(10)>=2)
 triggerall = !ishelper
 triggerall = statetype != A
-triggerall = ctrl || stateno=40 || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(2)>1) || ((stateno=[200,629]) && (movecontact||var(1)))
+triggerall = ctrl || stateno=40 || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(2)>1) || ((stateno=[200,629]) && (movecontact||var(1))) || (stateno=1100 && (movecontact||var(1)))
 trigger1 = AILevel <= 0 ;AI Off
 trigger1 = ifelse((anim!=[5,6]),command="63214_Z",command="214_Z")
 trigger1 = power >= 500   ;AR: C = EX, 500 meter
@@ -1946,6 +2022,9 @@ trigger1 = (var(10):=1)||1
 trigger2 = AILevel <= 0 ;AI Off
 trigger2 = ifelse((anim!=[5,6]),command="236_Z",command="214_Z")||ifelse((anim!=[5,6]),command="236_Y",command="214_Y")||ifelse((anim!=[5,6]),command="236_X",command="214_X")
 trigger2 = (var(10):=2)||1
+trigger3 = AILevel <= 0 ;Abstract Reordered: X also continues the grab
+trigger3 = command = "ar_x"
+trigger3 = (var(10):=2)||1
 
 ;---------------------------------------------------------------------------
 ;623xyz
@@ -2168,7 +2247,7 @@ type = ChangeState
 value = 425
 triggerall = !ishelper
 triggerall = statetype != A
-triggerall = ctrl || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(2)>1) || ((stateno=200||stateno=400) && (movecontact||var(1)))
+triggerall = ctrl || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(2)>1) || ((stateno=200||stateno=400||stateno=420) && (movecontact||var(1)))
 trigger1 = AILevel <= 0 ;AI Off
 trigger1 = command = "z"
 trigger1 = command = "holddown"

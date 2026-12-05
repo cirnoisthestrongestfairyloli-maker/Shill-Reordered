@@ -132,6 +132,22 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 			}
 		}
+		# KUMAGAWA harsh scaling: from hit 3 each hit loses 8% (floor 35%), a combo that took 12% of life is cut to 75%,
+		# and his supers (states 2000-3999) take a further 25% off and get no 80% Lv3 floor
+		if numenemy {
+			if enemyNear, name = "Kumagawa Misogi" {
+				map(_ar_lv3) := 0;
+				if getHitVar(hitcount) > 2 {
+					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.08 * (getHitVar(hitcount) - 2) < 0.35, 0.35, 1 - 0.08 * (getHitVar(hitcount) - 2));
+				}
+				if (map(_ar_comboStartLife) - life) >= lifeMax * 0.12 {
+					map(_ar_scale) := map(_ar_scale) * 0.75;
+				}
+				if (enemyNear, stateno) >= 2000 && (enemyNear, stateno) <= 3999 {
+					map(_ar_scale) := map(_ar_scale) * 0.75;
+				}
+			}
+		}
 		if (map(_ar_lv3) = 1 || map(_ar_dhcHit) > 0) && map(_ar_scale) < 0.8 {
 			map(_ar_scale) := 0.8;
 		}

@@ -94,7 +94,7 @@ value = F6, 0
 [State 7741, Meter]
 type = PowerAdd
 trigger1 = Time = 0
-value = 40
+value = 200
 ignorehitpause = 1
 persistent = 1
 
@@ -490,3 +490,178 @@ trigger1 = Pos Y >= 0
 trigger1 = Vel Y > 0
 value = 52
 ctrl = 1
+
+
+;---------------------------------------------------------------------------
+; Tension power-ups (helpers spawned from the Statedef -2 blocks in sol.cns). Fire art: group 1001, 16-23 (action 7900).
+
+; Gun Flame: lingering fire pillar. 4 hits, the last one launches. Lasts 80 frames.
+[Statedef 7900]
+type     = S
+movetype = A
+physics  = N
+ctrl     = 0
+anim     = 7900
+sprpriority = 4
+
+[State 7900, Hit]
+type = HitDef
+trigger1 = time % 18 = 2
+attr = S, SP
+hitflag = MAFD
+guardflag = MA
+damage = ceil(12*root,fvar(19)*(root,var(51)*0.01)*(root,var(52)*0.01)*(root,var(52)*0.01)*root,fvar(21)), 0
+pausetime = 0, 6
+guard.pausetime = 0, 6
+sparkno = -1
+guard.sparkno = -1
+hitsound = s200, 11
+guardsound = s150, 4
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 22
+ground.velocity = -0.4, ifelse(time >= 56, -8, -3.2)
+air.velocity = -0.4, ifelse(time >= 56, -8, -3.2)
+guard.slidetime = 12
+guard.hittime = 12
+guard.velocity = -4
+airguard.velocity = -3, -1
+down.velocity = -1, -4
+fall = ifelse(time >= 56, 1, 0)
+fall.recovertime = 18
+getpower = 0, 0
+givepower = 0, 0
+p2facing = 1
+yaccel = 0.52
+sprpriority = 4
+id = 7900
+
+[State 7900, Palette]
+type = PalFX
+trigger1 = 1
+time = 1
+add = 60, 20, 0
+ignorehitpause = 1
+
+[State 7900, End]
+type = DestroySelf
+trigger1 = time >= 80
+trigger2 = roundstate != 2
+
+; Volcanic Viper: fire column around the target, 4 extra hits while it rises. Lasts 20 frames.
+[Statedef 7901]
+type     = S
+movetype = A
+physics  = N
+ctrl     = 0
+anim     = 7900
+sprpriority = 4
+
+[State 7901, Floor]
+type = PosSet
+trigger1 = time = 0
+y = 0
+
+[State 7901, Hit]
+type = HitDef
+trigger1 = time % 4 = 2
+trigger1 = time < 16
+attr = S, SP
+hitflag = MAFD
+guardflag = MA
+damage = ceil(8*root,fvar(19)*(root,var(51)*0.01)*(root,var(52)*0.01)*(root,var(52)*0.01)*root,fvar(21)), 0
+pausetime = 0, 4
+guard.pausetime = 0, 4
+sparkno = -1
+guard.sparkno = -1
+hitsound = s200, 11
+guardsound = s150, 4
+ground.type = High
+ground.slidetime = 10
+ground.hittime = 14
+ground.velocity = -0.3, ifelse(time >= 14, -9, -7)
+air.velocity = -0.3, ifelse(time >= 14, -9, -7)
+guard.slidetime = 10
+guard.hittime = 10
+guard.velocity = -4
+airguard.velocity = -3, -1
+down.velocity = -1, -4
+fall = ifelse(time >= 14, 1, 0)
+fall.recovertime = 18
+getpower = 0, 0
+givepower = 0, 0
+p2facing = 1
+yaccel = 0.52
+sprpriority = 4
+id = 7901
+
+[State 7901, Palette]
+type = PalFX
+trigger1 = 1
+time = 1
+add = 60, 20, 0
+ignorehitpause = 1
+
+[State 7901, End]
+type = DestroySelf
+trigger1 = time >= 20
+trigger2 = roundstate != 2
+
+; Bandit Revolver: a big burst appears under the target after 12 frames (follows the target until then).
+[Statedef 7902]
+type     = S
+movetype = A
+physics  = N
+ctrl     = 0
+anim     = 7900
+sprpriority = 4
+
+[State 7902, Follow]
+type = PosSet
+trigger1 = time < 12
+x = p2, Pos X
+y = 0
+
+[State 7902, Hit]
+type = HitDef
+trigger1 = time = 12
+attr = S, SP
+hitflag = MAFD
+guardflag = MA
+damage = ceil(32*root,fvar(19)*(root,var(51)*0.01)*(root,var(52)*0.01)*(root,var(52)*0.01)*root,fvar(21)), 0
+pausetime = 0, 10
+guard.pausetime = 0, 10
+sparkno = -1
+guard.sparkno = -1
+hitsound = s200, 11
+guardsound = s150, 4
+ground.type = High
+ground.slidetime = 14
+ground.hittime = 18
+ground.velocity = -2.5, -9
+air.velocity = -2.5, -9
+guard.slidetime = 14
+guard.hittime = 12
+guard.velocity = -7
+airguard.velocity = -4, -1
+down.velocity = -3, -5
+fall = 1
+fall.recovertime = 18
+getpower = 0, 0
+givepower = 0, 0
+p2facing = 1
+yaccel = 0.52
+sprpriority = 4
+id = 7902
+
+[State 7902, Palette]
+type = PalFX
+trigger1 = 1
+time = 1
+add = 60, 20, 0
+ignorehitpause = 1
+
+[State 7902, End]
+type = DestroySelf
+trigger1 = time >= 26
+trigger2 = roundstate != 2

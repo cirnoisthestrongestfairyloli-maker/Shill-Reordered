@@ -23,7 +23,7 @@ persistent = 0
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(3)=0
-var(13) = ceil(3*fvar(13))
+var(13) = ceil(4*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -70,9 +70,9 @@ sparkxy = -10,-46
 hitsound = s1,0                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 13+1*(var(42))             ;Time that the opponent slides back
-ground.hittime = 13+1*(var(42))             ;Time opponent is in hit state
-air.hittime = 13+1*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 16+1*(var(42))             ;Time that the opponent slides back
+ground.hittime = 16+1*(var(42))             ;Time opponent is in hit state
+air.hittime = 16+1*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 10
 guard.hittime = 10
 ground.velocity = -2.5             ;Velocity at which opponent is pushed
@@ -93,13 +93,13 @@ ID = 555
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.96*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.928*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.96*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.928*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -158,7 +158,7 @@ value = 0,1
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(7)=0
-var(13) = ceil(9*fvar(13))
+var(13) = ceil(14*fvar(13))
 [State 210, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -196,9 +196,9 @@ sparkxy = -10,-46
 hitsound = s1,1                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 18+3*(var(42))             ;Time that the opponent slides back
-ground.hittime = 18+3*(var(42))             ;Time opponent is in hit state
-air.hittime = 18+3*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 21+3*(var(42))             ;Time that the opponent slides back
+ground.hittime = 21+3*(var(42))             ;Time opponent is in hit state
+air.hittime = 21+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 13
 guard.hittime = 13
 ground.velocity = -5.0             ;Velocity at which opponent is pushed
@@ -219,13 +219,13 @@ ID = 555
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.9*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.826*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.9*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.826*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -288,7 +288,7 @@ value = 0,1
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(7)=0
-var(13) = ceil(16*fvar(13))
+var(13) = ceil(24*fvar(13))
 [State 200, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -326,9 +326,9 @@ sparkxy = -10,-46
 hitsound = s1,2                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 17+3*(var(42))             ;Time that the opponent slides back
-ground.hittime = 17+3*(var(42))             ;Time opponent is in hit state
-air.hittime = 17+3*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 20+3*(var(42))             ;Time that the opponent slides back
+ground.hittime = 20+3*(var(42))             ;Time opponent is in hit state
+air.hittime = 20+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 14
 guard.hittime = 14
 ground.velocity = -6.0             ;Velocity at which opponent is pushed
@@ -349,13 +349,13 @@ ID = 555
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.8*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.667*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.8*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.667*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -414,7 +414,7 @@ x = 5
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(5)=0
-var(13) = ceil(12*fvar(13))
+var(13) = ceil(18*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -452,9 +452,9 @@ sparkxy = -20,-57
 hitsound = s1,2                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 22+3*(var(42))             ;Time that the opponent slides back
-ground.hittime = 22+3*(var(42))             ;Time opponent is in hit state
-air.hittime = 22+3*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 25+3*(var(42))             ;Time that the opponent slides back
+ground.hittime = 25+3*(var(42))             ;Time opponent is in hit state
+air.hittime = 25+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 18
 guard.hittime = 18
 ground.velocity = -6.0             ;Velocity at which opponent is pushed
@@ -475,13 +475,13 @@ ID = 555
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.8*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.667*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.8*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.667*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -511,6 +511,32 @@ sprpriority = 1
 juggle = 0
 facep2 = 1
 
+;Abstract Reordered: hold C during the wind-up to charge Flame Punch (var(59) = charge ticks, full at 24).
+;A fully charged punch sends the opponent into a wall bounce (state 260), like the counter-hit version.
+[State 225, AR charge reset]
+type = VarSet
+trigger1 = time = 0
+var(59) = 0
+
+[State 225, AR charge count]
+type = VarAdd
+trigger1 = animelemno(0) = 2 && command = "holdz" && var(59) < 24 && time > 0
+var(59) = 1
+ignorehitpause = 1
+
+[State 225, AR charge hold]
+type = ChangeAnim
+trigger1 = animelemno(0) = 2 && command = "holdz" && var(59) < 24 && time > 0
+value = Anim
+elem = 2
+
+[State 225, AR charge glow]
+type = PalFX
+trigger1 = var(59) >= 24 && Time % 6 = 0
+time = 3
+add = 120, 60, 0
+
+
 [State Give 'em a lil' 40, taken from The_None]
 type = VarSet
 trigger1 = var(31) = [1,2]
@@ -527,7 +553,7 @@ x = 5.5
 
 [State 225, Flame]
 type = Explod
-trigger1 = animelemtime(2)=0
+trigger1 = animelemtime(3)=0
 anim = 20225
 id = 20225
 pos = 20,-37
@@ -562,7 +588,7 @@ value = 225,10
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(4)=0||animelemtime(6)=0
-var(13) = ceil(9*fvar(13))
+var(13) = ceil(14*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -635,12 +661,12 @@ sparkxy = -15,-45
 hitsound = s1,2                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 22+3*(var(42))             ;Time that the opponent slides back
-ground.hittime = 22+3*(var(42))             ;Time opponent is in hit state
-air.hittime = 22+3*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 25+3*(var(42))             ;Time that the opponent slides back
+ground.hittime = 25+3*(var(42))             ;Time opponent is in hit state
+air.hittime = 25+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 17
 guard.hittime = 17
-ground.velocity = -7.0,0.0-4.5*(var(42)!=0||var(24)!=0)            ;Velocity at which opponent is pushed
+ground.velocity = -7.0,0.0-4.5*(var(42)!=0||var(24)!=0||var(59)>=24)            ;Velocity at which opponent is pushed
 air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
 air.velocity = -7.0,-4.5           ;(X,Y)-velocity at which opponent is pushed
 getpower = 60,60
@@ -649,12 +675,12 @@ ground.cornerpush.veloff = 0
 guard.cornerpush.veloff = 0
 air.cornerpush.veloff = 0
 yaccel = 0.5
-fall = 1*(var(42)!=0||var(24)!=0)
+fall = 1*(var(42)!=0||var(24)!=0||var(59)>=24)
 air.fall = 1
 fall.recover = 1
 fall.recovertime = 120
 p2facing = 1
-ID = cond((var(42)!=0||var(24)!=0),225,555)
+ID = cond((var(42)!=0||var(24)!=0||var(59)>=24),225,555)
 
 [State 220, First Combo Hit]
 type = varset
@@ -691,35 +717,35 @@ persistent = 0
 type = varset
 trigger1 = animelemtime(4)>=0 && animelemtime(5)<1
 trigger1 = movehit
-fvar(10) = fvar(10)*0.895*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.817*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = animelemtime(6)>=0 && animelemtime(7)<1
 trigger1 = movehit
-fvar(10) = fvar(10)*0.895*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.817*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = animelemtime(4)>=0 && animelemtime(5)<1
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.895*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.817*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = animelemtime(6)>=0 && animelemtime(7)<1
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.895*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.817*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
 [State 220, Wallslam]
 type = targetstate
 trigger1 = movehit
-trigger1 = var(42);||var(24)
+trigger1 = var(42) || var(59)>=24
 persistent = 0
 ;ignorehitpause = 1
 value = 260
@@ -728,7 +754,7 @@ id = 225
 type = targetstate
 trigger1 = movehit
 trigger1 = animelemtime(6)>=0 && animelemtime(7)<1
-trigger1 = var(24)
+trigger1 = var(24) || var(59)>=24
 persistent = 0
 ignorehitpause = 1
 value = 260
@@ -774,7 +800,7 @@ persistent = 0
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(4)=0
-var(13) = ceil(3*fvar(13))
+var(13) = ceil(4*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -821,9 +847,9 @@ sparkxy = -10,0
 hitsound = s1,0                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = Low               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 14+1*(var(42))             ;Time that the opponent slides back
-ground.hittime = 14+1*(var(42))             ;Time opponent is in hit state
-air.hittime = 14+1*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 17+1*(var(42))             ;Time that the opponent slides back
+ground.hittime = 17+1*(var(42))             ;Time opponent is in hit state
+air.hittime = 17+1*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 11
 guard.hittime = 11
 ground.velocity = -4.0             ;Velocity at which opponent is pushed
@@ -844,13 +870,13 @@ ID = 555
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.9*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.826*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.9*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.826*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -899,7 +925,7 @@ channel = 0
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(4)=0
-var(13) = ceil(9*fvar(13))
+var(13) = ceil(14*fvar(13))
 [State 210, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -942,9 +968,9 @@ sparkxy = -10,-10
 hitsound = s1,2                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = Low               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 17+3*(var(42))             ;Time that the opponent slides back
-ground.hittime = 17+3*(var(42))             ;Time opponent is in hit state
-air.hittime = 17+3*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 20+3*(var(42))             ;Time that the opponent slides back
+ground.hittime = 20+3*(var(42))             ;Time opponent is in hit state
+air.hittime = 20+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 14
 guard.hittime = 14
 ground.velocity = -5.0             ;Velocity at which opponent is pushed
@@ -965,13 +991,13 @@ ID = 555
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.85*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.745*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.85*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.745*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -1020,7 +1046,7 @@ channel = 0
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(4)=0
-var(13) = ceil(12*fvar(13))
+var(13) = ceil(18*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -1068,9 +1094,9 @@ sparkxy = -20,-15
 hitsound = s1,2                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = Low               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 25+3*(var(42))             ;Time that the opponent slides back
-ground.hittime = 25+3*(var(42))             ;Time opponent is in hit state
-air.hittime = 25+3*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 28+3*(var(42))             ;Time that the opponent slides back
+ground.hittime = 28+3*(var(42))             ;Time opponent is in hit state
+air.hittime = 28+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 15
 guard.hittime = 15
 ground.velocity = -4.0,-5.0             ;Velocity at which opponent is pushed
@@ -1085,19 +1111,22 @@ air.cornerpush.veloff = 0
 yaccel = 0.75
 fall = 1
 fall.recover = 0
+;Abstract Reordered: 2C is a hard knockdown (no tech, slow wake-up)
+down.recover = 0
+down.recovertime = 50
 p2facing = 1
 ID = 420
 
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.75*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.592*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.75*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.592*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -1257,7 +1286,7 @@ persistent = 0
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(4)=0
-var(13) = ceil(6*fvar(13))
+var(13) = ceil(9*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -1304,9 +1333,9 @@ sparkxy = -10,-25
 hitsound = s1,0                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 13+1*(var(42))             ;Time that the opponent slides back
-ground.hittime = 13+1*(var(42))             ;Time opponent is in hit state
-air.hittime = 13+1*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 16+1*(var(42))             ;Time that the opponent slides back
+ground.hittime = 16+1*(var(42))             ;Time opponent is in hit state
+air.hittime = 16+1*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 10
 guard.hittime = 10
 ground.velocity = -5.0             ;Velocity at which opponent is pushed
@@ -1327,13 +1356,13 @@ ID = 555
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.93*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.876*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.93*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.876*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -1375,7 +1404,7 @@ channel = 0
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(3)=0
-var(13) = ceil(9*fvar(13))
+var(13) = ceil(14*fvar(13))
 [State 210, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -1416,14 +1445,14 @@ sparkxy = -10,-66
 hitsound = s1,2                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 13+3*(var(42))             ;Time that the opponent slides back
-ground.hittime = 13+3*(var(42))             ;Time opponent is in hit state
-air.hittime = 13+3*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 22+3*(var(42))             ;Time that the opponent slides back
+ground.hittime = 22+3*(var(42))             ;Time opponent is in hit state
+air.hittime = 22+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 14
 guard.hittime = 14
 ground.velocity = -5.0             ;Velocity at which opponent is pushed
 air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
-air.velocity = -5.0,-2.5           ;(X,Y)-velocity at which opponent is pushed
+air.velocity = -5.0,-4.0           ;(X,Y)-velocity at which opponent is pushed
 getpower = 80,80
 givepower = 40,40
 ground.cornerpush.veloff = 0
@@ -1439,13 +1468,13 @@ ID = 555
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.85*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.745*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.85*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.745*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -1487,7 +1516,7 @@ channel = 0
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(5)=0
-var(13) = ceil(12*fvar(13))
+var(13) = ceil(18*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -1549,9 +1578,9 @@ sparkxy = -20,-20
 hitsound = s1,2                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 13+3*(var(42))             ;Time that the opponent slides back
-ground.hittime = 13+3*(var(42))             ;Time opponent is in hit state
-air.hittime = 13+3*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 16+3*(var(42))             ;Time that the opponent slides back
+ground.hittime = 16+3*(var(42))             ;Time opponent is in hit state
+air.hittime = 16+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 18
 guard.hittime = 18
 ground.velocity = -8.0*cond(p2dist x<0,-1,1),-4.5*(var(42)!=0)             ;Velocity at which opponent is pushed
@@ -1573,13 +1602,13 @@ ID = 555
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.8*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.667*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.8*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.667*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -1630,7 +1659,7 @@ channel = 0
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(4)=0
-var(13) = ceil(12*fvar(13))
+var(13) = ceil(18*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -1689,23 +1718,26 @@ sparkxy = -10,0
 hitsound = s1,2                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 24+3*(var(42))             ;Time that the opponent slides back
-ground.hittime = 24+3*(var(42))             ;Time opponent is in hit state
-air.hittime = 24+3*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 27+3*(var(42))             ;Time that the opponent slides back
+ground.hittime = 27+3*(var(42))             ;Time opponent is in hit state
+air.hittime = 27+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 18
 guard.hittime = 18
-ground.velocity = -6.0             ;Velocity at which opponent is pushed
+ground.velocity = -5.5             ;Velocity at which opponent is pushed
 air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
-air.velocity = -6.0,2.5           ;(X,Y)-velocity at which opponent is pushed
+air.velocity = -5.5,9.0           ;(X,Y)-velocity at which opponent is pushed
 down.velocity = 0.0,0.0
 getpower = 120,120
 givepower = 60,60
 ground.cornerpush.veloff = 0
 guard.cornerpush.veloff = 0
 air.cornerpush.veloff = 0
-yaccel = 0.5
+yaccel = 0.9
 air.fall = 1
-fall.recover = 1
+fall = 1
+fall.recover = 0   ;Abstract Reordered: dragged down and pinned, no air tech
+down.recover = 0
+down.recovertime = 40
 fall.recovertime = 120
 p2facing = 1
 ID = 555
@@ -1713,15 +1745,24 @@ ID = 555
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.8*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.667*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.8*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.667*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
+
+;Abstract Reordered: like the Mt. Fuji Volcano super, the target is bound to her and dragged down with her until she lands
+[State 625, Drag down]
+type = TargetBind
+trigger1 = movehit
+trigger1 = numtarget
+trigger1 = target, StateType = A
+pos = 30, 0
+ignorehitpause = 1
 
 [State -2, FLAG RECOVERY FRAMES]
 type = statetypeset
@@ -2115,7 +2156,7 @@ value = 891
 type = varset
 trigger1 = animelemtime(18)=0
 trigger1 = (var(4):=1)||1
-fvar(10) = fvar(10)*0.9
+fvar(10) = fvar(10)*0.826
 
 [State 1205, CS]
 type = changestate

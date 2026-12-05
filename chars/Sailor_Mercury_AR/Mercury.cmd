@@ -91,6 +91,22 @@ command = D, DF, F, ~a
 time = 20
 
 [Command]
+name = "WBU_A"
+command = ~F, D, DF, a
+time = 20
+[Command]
+name = "WBU_A"
+command = F, D, DF, a
+time = 20
+[Command]
+name = "WBU_B"
+command = ~F, D, DF, b
+time = 20
+[Command]
+name = "WBU_B"
+command = F, D, DF, b
+time = 20
+[Command]
 name = "QCF_HP"
 command = ~D, DF, F, b
 time = 30
@@ -2922,7 +2938,7 @@ ignorehitpause = 1
 
 [State -1, EX Water Bullet]
 type = VarSet
-v = 20+0*(var(21):=var(56))
+v = 20+0*(var(21):=var(56))+0*(var(27):=1)   ;AR: EX (C) costs 500
 value = 2300
 triggerall = roundstate = 2
 triggerall = power>=500
@@ -2934,6 +2950,16 @@ trigger2 = helper(7000),command!="holda"&&helper(7000),var(4) = 1
 trigger3 = helper(7000),cond(facing=root,facing,command="QCB_LK",command="QCF_LK")
 trigger3 = helper(7000),cond(facing=root,facing,command="QCB_HK",command="QCF_HK")
 trigger4 = helper(7000),cond(facing=root,facing,command="QCB_KK",command="QCF_KK")
+ignorehitpause = 1
+
+[State -1, AR Water Bullet (free)]
+type = VarSet
+v = 20+0*(var(21):=var(56))+0*(var(27):=0)
+value = 2300
+triggerall = roundstate = 2
+triggerall = var(59) = 0
+trigger1 = helper(7000),command = "WBU_A"
+trigger2 = helper(7000),command = "WBU_B"
 ignorehitpause = 1
 
 ;===========================================================================
@@ -2977,7 +3003,7 @@ value = var(20)+0*(var(21):=0)
 triggerall = roundstate = 2
 triggerall = var(20) = [2000,2499]
 triggerall = statetype != A
-triggerall = power>=500
+triggerall = power>=500 || (var(20) = 2300 && var(27) = 0)   ;AR: free Water Bullet
 trigger1 = ctrl || (stateno = 40||stateno = 60||stateno = 151||stateno = 153)*(var(20)=2100)
 trigger2 = movecontact && (stateno = [200,799])
 trigger3 = stateno = [100,101]

@@ -47298,3 +47298,261 @@ value = floor(Enemynear,fvar(33))
 ignorehitpause = 1
 absolute = 1
 kill = 0
+
+;===========================================================================
+;Abstract Reordered: TENSION (power, 0-5000) on the lifebar, spent on specials, full Tension = Dragon Install
+;Maps: ar_mlabel / ar_meter = lifebar gauge, sol_ex = this special is powered up, sol_full = full-Tension install
+;===========================================================================
+[State -2, AR tension label]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 10
+ignorehitpause = 1
+
+[State -2, AR tension meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = 1000.0 * power / powermax
+ignorehitpause = 1
+
+;Gun Flame Feint builds Tension
+[State -2, AR tension feint gain]
+type = PowerAdd
+triggerall = !IsHelper
+trigger1 = stateno = 1050 || stateno = 1052
+trigger1 = time = 0
+value = 150
+ignorehitpause = 1
+
+;a new special starts: forget the previous power-up
+[State -2, AR tension spend reset]
+type = MapSet
+triggerall = !IsHelper
+triggerall = time = 0
+trigger1 = (stateno = 1000 || stateno = 2000 || ((stateno = [1100,1199] || stateno = [2100,2199]) && prevstateno != [1100,1199] && prevstateno != [2100,2199]) || ((stateno = [1300,1319] || stateno = [2300,2309]) && prevstateno != [1300,1319] && prevstateno != [2300,2309]))
+map = "sol_ex"
+value = 0
+ignorehitpause = 1
+
+;with more than 1 bar + 500 Tension the special is powered up and costs 500 (Gun Flame is judged after the feint window)
+[State -2, AR tension spend flag]
+type = MapSet
+triggerall = !IsHelper
+triggerall = power >= 1500
+trigger1 = time = 0
+trigger1 = (((stateno = [1100,1199] || stateno = [2100,2199]) && prevstateno != [1100,1199] && prevstateno != [2100,2199]) || ((stateno = [1300,1319] || stateno = [2300,2309]) && prevstateno != [1300,1319] && prevstateno != [2300,2309]))
+trigger2 = time = 7
+trigger2 = stateno = 1000 || stateno = 2000
+map = "sol_ex"
+value = 1
+ignorehitpause = 1
+
+[State -2, AR tension spend cost]
+type = PowerAdd
+triggerall = !IsHelper
+triggerall = power >= 1500
+trigger1 = time = 0
+trigger1 = (((stateno = [1100,1199] || stateno = [2100,2199]) && prevstateno != [1100,1199] && prevstateno != [2100,2199]) || ((stateno = [1300,1319] || stateno = [2300,2309]) && prevstateno != [1300,1319] && prevstateno != [2300,2309]))
+trigger2 = time = 7
+trigger2 = stateno = 1000 || stateno = 2000
+value = -500
+ignorehitpause = 1
+
+[State -2, AR tension spend leave]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = !(stateno = 1000 || stateno = 2000 || (stateno = [1100,1199] || stateno = [2100,2199]) || (stateno = [1300,1319] || stateno = [2300,2309]))
+map = "sol_ex"
+value = 0
+ignorehitpause = 1
+
+;powered-up Gun Flame: a fire pillar stays where the wave ends
+[State -2, AR tension pillar]
+type = Helper
+triggerall = !IsHelper
+triggerall = map(sol_ex) = 1
+triggerall = numhelper(7900) = 0
+trigger1 = stateno = 1000 || stateno = 2000
+trigger1 = time = 24
+helpertype = normal
+name = "tension pillar"
+ID = 7900
+stateno = 7900
+postype = p1
+pos = floor(190 / fvar(8)), 0
+facing = 1
+keyctrl = 0
+ownpal = 1
+size.xscale = 1.3
+size.yscale = 1.3
+ignorehitpause = 1
+
+[State -2, AR tension pillar used]
+type = MapSet
+triggerall = !IsHelper
+triggerall = map(sol_ex) = 1
+trigger1 = stateno = 1000 || stateno = 2000
+trigger1 = time = 24
+map = "sol_ex"
+value = 0
+ignorehitpause = 1
+
+;powered-up Volcanic Viper: a fire column rises around the target for extra hits
+[State -2, AR tension viper column]
+type = Helper
+triggerall = !IsHelper
+triggerall = map(sol_ex) = 1
+triggerall = numhelper(7901) = 0
+trigger1 = (stateno = [1100,1199] || stateno = [2100,2199])
+trigger1 = movehit
+helpertype = normal
+name = "tension column"
+ID = 7901
+stateno = 7901
+postype = p2
+pos = 0, 0
+facing = 1
+keyctrl = 0
+ownpal = 1
+size.xscale = 1.2
+size.yscale = 2.0
+ignorehitpause = 1
+
+[State -2, AR tension viper used]
+type = MapSet
+triggerall = !IsHelper
+triggerall = map(sol_ex) = 1
+trigger1 = (stateno = [1100,1199] || stateno = [2100,2199])
+trigger1 = movehit
+map = "sol_ex"
+value = 0
+ignorehitpause = 1
+
+;powered-up Bandit Revolver: a big fire burst follows the target
+[State -2, AR tension bandit burst]
+type = Helper
+triggerall = !IsHelper
+triggerall = map(sol_ex) = 1
+triggerall = numhelper(7902) = 0
+trigger1 = (stateno = [1300,1319] || stateno = [2300,2309])
+trigger1 = movehit
+helpertype = normal
+name = "tension burst"
+ID = 7902
+stateno = 7902
+postype = p2
+pos = 0, 0
+facing = 1
+keyctrl = 0
+ownpal = 1
+size.xscale = 1.8
+size.yscale = 1.8
+ignorehitpause = 1
+
+[State -2, AR tension bandit used]
+type = MapSet
+triggerall = !IsHelper
+triggerall = map(sol_ex) = 1
+trigger1 = (stateno = [1300,1319] || stateno = [2300,2309])
+trigger1 = movehit
+map = "sol_ex"
+value = 0
+ignorehitpause = 1
+
+;--- full Tension: Dragon Install starts by itself (same 1 bar cost and same install as ver.beta), but longer, stronger, and ends in a drain
+[State -2, AR full tension flag]
+type = MapSet
+triggerall = !IsHelper
+triggerall = alive
+triggerall = roundstate = 2
+triggerall = var(58) != 2
+triggerall = var(43) = 0
+triggerall = var(40) = 0
+triggerall = var(59) <= 0
+triggerall = power >= powermax
+triggerall = numenemy
+trigger1 = statetype != A
+trigger1 = movetype = I
+trigger1 = ctrl
+map = "sol_full"
+value = 1
+ignorehitpause = 1
+
+[State -2, AR full tension install]
+type = ChangeState
+triggerall = !IsHelper
+triggerall = alive
+triggerall = roundstate = 2
+triggerall = var(58) != 2
+triggerall = var(43) = 0
+triggerall = var(40) = 0
+triggerall = var(59) <= 0
+triggerall = power >= powermax
+triggerall = numenemy
+trigger1 = statetype != A
+trigger1 = movetype = I
+trigger1 = ctrl
+value = 3000
+ignorehitpause = 1
+
+;install over (or never started): clear the flag
+[State -2, AR full tension clear]
+type = MapSet
+triggerall = !IsHelper
+triggerall = var(43) = 0
+trigger1 = !(stateno = [3000,3109])
+map = "sol_full"
+value = 0
+ignorehitpause = 1
+
+;about 50% longer than the 1-bar install: the countdown var(36) runs at 2/3 speed
+[State -2, AR full tension longer]
+type = VarAdd
+triggerall = !IsHelper
+triggerall = map(sol_full) = 1
+triggerall = var(43) != 0
+triggerall = var(36) > 0
+trigger1 = gametime % 3 = 0
+var(36) = 1
+ignorehitpause = 1
+
+;Tension drains while it lasts
+[State -2, AR full tension drain]
+type = PowerAdd
+triggerall = !IsHelper
+triggerall = map(sol_full) = 1
+triggerall = var(43) != 0
+triggerall = var(36) > 0
+trigger1 = !(stateno = [3000,3100])
+value = -6
+ignorehitpause = 1
+
+;install ends: the rest of the Tension is gone
+[State -2, AR full tension crash]
+type = PowerSet
+triggerall = !IsHelper
+triggerall = map(sol_full) = 1
+trigger1 = stateno = 3101
+trigger1 = time = 0
+value = 0
+ignorehitpause = 1
+
+[State -2, AR full tension damage]
+type = AttackMulSet
+triggerall = !IsHelper
+trigger1 = 1
+value = ifelse(map(sol_full) = 1 && var(43) != 0, 1.08, 1)
+
+[State -2, AR full tension glow]
+type = PalFX
+triggerall = !IsHelper
+triggerall = map(sol_full) = 1
+triggerall = var(43) != 0
+trigger1 = gametime % 40 < 20
+time = 1
+add = 30, 8, 0
+ignorehitpause = 1

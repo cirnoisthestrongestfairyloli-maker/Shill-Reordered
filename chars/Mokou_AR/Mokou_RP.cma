@@ -1702,7 +1702,7 @@ trigger3 = (var(10):=1)||1
 type = ChangeState
 value = 1300
 triggerall = statetype != A
-triggerall = ctrl || stateno=40 || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(4)>1) || ((stateno=[200,629]) && (movecontact||var(1)))
+triggerall = ctrl || stateno=40 || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(4)>1) || ((stateno=[200,629]) && (movecontact||var(1))) || (var(61)=0 && movecontact && (stateno=[1200,1201]))
 trigger1 = AILevel <= 0 ;AI Off
 trigger1 = ifelse((anim=[5,6]),command="623_Z",command="421_Z")
 trigger1 = power >= 500   ;AR: C = EX, 500 meter
@@ -1739,7 +1739,7 @@ trigger6 = (var(10):=3)||1
 type = ChangeState
 value = 1000
 triggerall = statetype != A
-triggerall = ctrl || stateno=40 || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(4)>1) || ((stateno=[200,629]) && (movecontact||var(1)))
+triggerall = ctrl || stateno=40 || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(4)>1) || ((stateno=[200,629]) && (movecontact||var(1))) || (var(61)=0 && movecontact && (stateno=[1200,1201] || stateno=1300))
 trigger1 = AILevel <= 0 ;AI Off
 trigger1 = ifelse((anim!=[5,6]),command="623_Z",command="421_Z")
 trigger1 = power >= 500   ;AR: C = EX, 500 meter
@@ -1776,7 +1776,7 @@ trigger6 = (var(10):=3)||1
 type = ChangeState
 value = 1200
 triggerall = statetype != A
-triggerall = ctrl || stateno=40 || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(4)>1) || ((stateno=[200,629]) && (movecontact||var(1)))
+triggerall = ctrl || stateno=40 || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(4)>1) || ((stateno=[200,629]) && (movecontact||var(1))) || (var(61)=0 && movecontact && (stateno=1300))
 trigger1 = AILevel <= 0 ;AI Off
 trigger1 = ifelse((anim=[5,6]),command="214_Z",command="236_Z")
 trigger1 = power >= 500   ;AR: C = EX, 500 meter
@@ -1805,12 +1805,32 @@ trigger6 = (var(10):=3)||1
 trigger6 = (var(58):=0)||1
 
 ;---------------------------------------------------------------------------
+;Abstract Reordered: air Blazing Bamboo Tube - 214 in the air throws the packet down to the floor (OTG)
+[State -1, AR air Blazing Bamboo Tube]
+type = ChangeState
+value = 7780
+triggerall = statetype = A
+triggerall = AILevel <= 0
+triggerall = !(stateno >= 1000 && stateno <= 1999) && stateno != 7780
+triggerall = ctrl || ((stateno=[600,626]) && (movecontact||var(1))) || (stateno=110 && animelemtime(4)>1)
+trigger1 = ifelse((anim=[5,6]),command="236_Z",command="214_Z")
+trigger1 = power >= 500
+trigger1 = (var(10):=3)||1
+trigger1 = (var(37):=1)+(var(36):=0)||1
+trigger2 = ifelse((anim=[5,6]),command="236_Y",command="214_Y")
+trigger2 = (var(10):=2)||1
+trigger2 = (var(37):=0)||1
+trigger3 = ifelse((anim=[5,6]),command="236_X",command="214_X")
+trigger3 = (var(10):=1)||1
+trigger3 = (var(37):=0)||1
+
+;---------------------------------------------------------------------------
 ;236xyz: Blazing Bamboo Tube
 [State -1, 236xyz: Blazing Bamboo Tube]
 type = ChangeState
 value = 1100
 triggerall = statetype != A
-triggerall = ctrl || stateno=40 || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(4)>1) || ((stateno=[200,629]) && (movecontact||var(1)))
+triggerall = ctrl || stateno=40 || stateno=52 || stateno=101 || stateno=106 || (stateno=100 && animelemtime(4)>1) || ((stateno=[200,629]) && (movecontact||var(1))) || (var(61)=0 && movecontact && (stateno=[1200,1201] || stateno=1300))
 trigger1 = AILevel <= 0 ;AI Off
 trigger1 = ifelse((anim=[5,6]),command="236_Z",command="214_Z")
 trigger1 = power >= 500   ;AR: C = EX, 500 meter
@@ -2055,7 +2075,7 @@ trigger2 = (var(58):=0)||1
 type = ChangeState
 value = 625
 triggerall = statetype = A
-triggerall = ctrl || ((stateno=105||stateno=115) && animelemtime(3)>1) || (stateno=110 && animelemtime(4)>1) || ((stateno=[600,610]) && (movecontact||var(1)))
+triggerall = ctrl || ((stateno=105||stateno=115) && animelemtime(3)>1) || (stateno=110 && animelemtime(4)>1) || ((stateno=[600,610]) && (movecontact||var(1))) || (stateno=7780 && time >= 14 && numenemy && enemynear,movetype = H)
 trigger1 = AILevel <= 0 ;AI Off
 trigger1 = command = "z"
 trigger1 = command = "holddown"
@@ -2305,6 +2325,24 @@ map = "ar_rb625"
 value = 0
 ignorehitpause = 1
 
+[State -1, AR reverse beat 225]
+type = ChangeState
+value = 225
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype != A
+triggerall = movecontact && map(ar_rb225) = 0
+triggerall = command = "z" && command = "holdfwd" && command != "holddown"
+trigger1 = stateno = 200 || stateno = 210 || stateno = 215 || stateno = 220 || stateno = 400 || stateno = 410 || stateno = 420
+
+[State -1, AR reverse beat 215]
+type = ChangeState
+value = 215
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype != A
+triggerall = movecontact && map(ar_rb215) = 0
+triggerall = command = "y" && command = "holdfwd" && command != "holddown"
+trigger1 = stateno = 200 || stateno = 210 || stateno = 220 || stateno = 225 || stateno = 400 || stateno = 410 || stateno = 420
+
 [State -1, AR reverse beat 200]
 type = ChangeState
 value = 200
@@ -2320,7 +2358,7 @@ value = 210
 triggerall = !ishelper && !AILevel && roundstate = 2
 triggerall = statetype != A
 triggerall = movecontact && map(ar_rb210) = 0
-triggerall = command = "y" && command != "holddown"
+triggerall = command = "y" && command != "holddown" && command != "holdfwd"
 trigger1 = stateno = 200 || stateno = 215 || stateno = 220 || stateno = 225 || stateno = 400 || stateno = 410 || stateno = 420
 
 [State -1, AR reverse beat 220]
@@ -2329,7 +2367,7 @@ value = 220
 triggerall = !ishelper && !AILevel && roundstate = 2
 triggerall = statetype != A
 triggerall = movecontact && map(ar_rb220) = 0
-triggerall = command = "z" && command != "holddown"
+triggerall = command = "z" && command != "holddown" && command != "holdfwd"
 trigger1 = stateno = 200 || stateno = 210 || stateno = 215 || stateno = 225 || stateno = 400 || stateno = 410 || stateno = 420
 
 [State -1, AR reverse beat 400]
@@ -2359,6 +2397,15 @@ triggerall = movecontact && map(ar_rb420) = 0
 triggerall = command = "z" && command = "holddown"
 trigger1 = stateno = 200 || stateno = 210 || stateno = 215 || stateno = 220 || stateno = 225 || stateno = 400 || stateno = 410
 
+[State -1, AR reverse beat 625]
+type = ChangeState
+value = 625
+triggerall = !ishelper && !AILevel && roundstate = 2
+triggerall = statetype = A
+triggerall = movecontact && map(ar_rb625) = 0
+triggerall = command = "z" && command = "holddown"
+trigger1 = stateno = 600 || stateno = 610 || stateno = 620
+
 [State -1, AR reverse beat 600]
 type = ChangeState
 value = 600
@@ -2383,6 +2430,6 @@ value = 620
 triggerall = !ishelper && !AILevel && roundstate = 2
 triggerall = statetype = A
 triggerall = movecontact && map(ar_rb620) = 0
-triggerall = command = "z"
+triggerall = command = "z" && command != "holddown"
 trigger1 = stateno = 600 || stateno = 610 || stateno = 625
 

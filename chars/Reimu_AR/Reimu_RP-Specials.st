@@ -643,17 +643,17 @@ facing = 1
 
 [State 1200, PosAdd]
 type = PosAdd
-trigger1 = animtime = 0
+trigger1 = Time >= 8 ;Abstract Reordered: quicker teleport
 x = ifelse(var(10)>=3,50,ifelse(var(10)>=2,26,Floor(P2Dist X-100+200*(var(10)=3))))
 
 [State 1200, PosSet]
 type = PosSet
-trigger1 = animtime = 0
+trigger1 = Time >= 8 ;Abstract Reordered: quicker teleport
 y = 0
 
 [State 1060, ChangeState]
 type = ChangeState
-trigger1 = animtime = 0
+trigger1 = Time >= 8 ;Abstract Reordered: quicker teleport
 value = ifelse(var(10)<=1,1201,ifelse(var(10)=2,1203,1204))
 
 [State 0, Width]

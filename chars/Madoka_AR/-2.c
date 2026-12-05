@@ -139,7 +139,7 @@ triggerall = roundstate = 2
 triggerall = var(14) > var(26)
 triggerall = numenemy
 trigger1 = stateno < 3000 || stateno >= 5000
-var(24) = (var(14) - var(26)) * ifelse((enemynear,stateno >= 150) && (enemynear,stateno <= 155), 1, ifelse((stateno >= 1000) && (stateno < 2000), 5, 3))
+var(24) = (var(14) - var(26)) * ifelse((enemynear,stateno >= 150) && (enemynear,stateno <= 155), 1, ifelse((stateno >= 1000) && (stateno < 2000), 5, 3) + (var(14) >= 4) + (var(14) >= 8))
 ignorehitpause = 1
 
 [state -2, AR hope combo count]

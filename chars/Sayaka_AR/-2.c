@@ -271,7 +271,7 @@ triggerall = var(39) = 1
 triggerall = var(38) = 0
 triggerall = RoundState = 2
 trigger1 = Life < var(8)
-fvar(5) = (var(8) - Life) * 3
+fvar(5) = (var(8) - Life) * 3 * (1 + 0.1 * ifelse(GetHitVar(hitcount) > 8, 8, GetHitVar(hitcount)))
 ignorehitpause = 1
 
 [state -2, AR despair fill (block)]
@@ -283,6 +283,13 @@ triggerall = RoundState = 2
 trigger1 = stateno = 150 || stateno = 152 || stateno = 154
 trigger1 = Time = 0
 fvar(5) = 15
+
+[state -2, AR matagi double jump reset]
+type = varset
+triggerall = !ishelper
+trigger1 = statetype != a
+var(61) = 0
+ignorehitpause = 1
 
 [state -2, AR despair clamp]
 type = VarSet

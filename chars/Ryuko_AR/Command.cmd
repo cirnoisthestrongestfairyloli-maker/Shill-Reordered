@@ -761,7 +761,7 @@ fvar(34) = 0
 type = VarAdd
 triggerall = !ishelper && RoundState = 2 && var(20) <= 0 && NumEnemy
 trigger1 = (EnemyNear, Life) < fvar(35)
-fvar(34) = (fvar(35) - (EnemyNear, Life)) * 1.2
+fvar(34) = (fvar(35) - (EnemyNear, Life)) * 1.7
 ignorehitpause = 1
 
 [State -1, AR blood from damage taken]
@@ -769,6 +769,13 @@ type = VarAdd
 triggerall = !ishelper && RoundState = 2 && var(20) <= 0
 trigger1 = Life < fvar(36)
 fvar(34) = (fvar(36) - Life) * 1.5
+ignorehitpause = 1
+
+[State -1, AR blood decay (Ryuko)]
+type = VarAdd
+triggerall = !ishelper && RoundState = 2 && var(20) <= 0 && fvar(34) > 0
+trigger1 = MoveType != A && MoveType != H && !MoveContact
+fvar(34) = -0.35
 ignorehitpause = 1
 
 [State -1, AR blood clamp]

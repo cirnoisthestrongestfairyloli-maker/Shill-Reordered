@@ -88,6 +88,7 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 		map(_as6) := 600; map(_at6) := -9999;
 		map(_as7) := 615; map(_at7) := -9999;
 		map(_as8) := 620; map(_at8) := -9999;
+		map(_as9) := 310; map(_as10) := 450;
 	}
 	if name = "Black Z2" {
 		map(_as0) := 200; map(_at0) := -9999;
@@ -99,6 +100,7 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 		map(_as6) := 600; map(_at6) := -9999;
 		map(_as7) := 610; map(_at7) := -9999;
 		map(_as8) := 620; map(_at8) := -9999;
+		map(_as9) := 250; map(_as10) := 450;
 	}
 	if name = "Kamijou Touma" {
 		map(_as0) := 200; map(_at0) := -9999;
@@ -118,6 +120,15 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 		map(_as3) := 400; map(_at3) := -9999;
 		map(_as4) := 410; map(_at4) := -9999;
 		map(_as5) := 420; map(_at5) := -9999;
+		map(_as6) := 600; map(_at6) := -9999;
+		map(_as7) := 610; map(_at7) := -9999;
+		map(_as8) := 620; map(_at8) := -9999;
+	}
+	# Index: no crouching normals, so only the standing and air slots are set
+	if name = "Index (John's Pen)" {
+		map(_as0) := 200; map(_at0) := -9999;
+		map(_as1) := 210; map(_at1) := -9999;
+		map(_as2) := 220; map(_at2) := -9999;
 		map(_as6) := 600; map(_at6) := -9999;
 		map(_as7) := 610; map(_at7) := -9999;
 		map(_as8) := 620; map(_at8) := -9999;
@@ -407,6 +418,7 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 		map(_as6) := 600; map(_at6) := -9999;
 		map(_as7) := 610; map(_at7) := -9999;
 		map(_as8) := 620; map(_at8) := -9999;
+		map(_as9) := 250; map(_as10) := 420;
 	}
 	if name = "Piccolo Z2" {
 		map(_as0) := 200; map(_at0) := -9999;
@@ -414,10 +426,11 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 		map(_as2) := 220; map(_at2) := -9999;
 		map(_as3) := 430; map(_at3) := -9999;
 		map(_as4) := 440; map(_at4) := -9999;
-		map(_as5) := 450; map(_at5) := -9999;
+		map(_as5) := 470; map(_at5) := -9999;
 		map(_as6) := 600; map(_at6) := -9999;
 		map(_as7) := 610; map(_at7) := -9999;
 		map(_as8) := 620; map(_at8) := -9999;
+		map(_as9) := 227; map(_as10) := 450;
 	}
 	if name = "Shin Akuma" {
 		map(_as0) := 200; map(_at0) := -9999;
@@ -440,6 +453,7 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 		map(_as6) := 630; map(_at6) := -9999;
 		map(_as7) := 640; map(_at7) := -9999;
 		map(_as8) := 650; map(_at8) := -9999;
+		map(_as9) := 250; map(_as10) := 225;
 	}
 	if name = "Weiss Schnee" {
 		map(_as0) := 200; map(_at0) := -9999;
@@ -641,6 +655,12 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 	if stateNo = map(_as8) || stateNo = map(_at8) {
 		map(_as_cur) := 8;
 	}
+	if map(_as9) > 0 && stateNo = map(_as9) {
+		map(_as_cur) := 9;
+	}
+	if map(_as10) > 0 && stateNo = map(_as10) {
+		map(_as_cur) := 10;
+	}
 	if moveType != A || map(_as_cur) < 0 {
 		map(_as_used) := 0;
 	}
@@ -673,10 +693,24 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 		if map(_as_cur) = 8 {
 			map(_as_used) := map(_as_used) | 256;
 		}
+		if map(_as_cur) = 9 {
+			map(_as_used) := map(_as_used) | 512;
+		}
+		if map(_as_cur) = 10 {
+			map(_as_used) := map(_as_used) | 1024;
+		}
 	}
 	# Yang's air C is a finisher: no reverse beat out of it
 	if alive && !map(_as_rc) && moveType = A && moveContact && hitPauseTime = 0 && map(_as_cur) >= 0 && name != "Haruhi Suzumiya" && !(name = "Yang Xiao Long" && stateNo = 620) {
 		if inputTime(c) > 0 && inputTime(c) <= 10 && inputTime(c) <= time {
+			if map(_as_go) < 0 && stateType != A && inputTime(D) > 0 && inputTime(F) > 0 && map(_as10) > 0 && map(_as_cur) != 10 &&
+				(map(_as_used) & 1024) = 0 {
+				map(_as_go) := map(_as10);
+			}
+			if map(_as_go) < 0 && stateType != A && inputTime(F) > 0 && !(inputTime(D) > 0) && map(_as9) > 0 && map(_as_cur) != 9 &&
+				(map(_as_used) & 512) = 0 {
+				map(_as_go) := map(_as9);
+			}
 			if map(_as_go) < 0 && stateType = A && name != "johnny" && map(_as8) > 0 && map(_as_cur) != 8 &&
 				(map(_as_used) & 256) = 0 {
 				map(_as_go) := cond(floor(map(_at8) / 100) = floor(stateNo / 100), map(_at8), map(_as8));

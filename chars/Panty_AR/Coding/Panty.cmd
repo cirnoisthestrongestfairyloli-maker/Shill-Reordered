@@ -582,6 +582,22 @@ time = 1
 
 [Statedef -1]
 
+;Abstract Reordered: free link - the first single-round gun special after a normal that connected costs no round (var(47) = 1 while armed)
+[State -1, AR free link armed]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = (StateNo = [200,699]) && MoveContact
+var(47) = 1
+ignorehitpause = 1
+
+[State -1, AR free link off]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = Ctrl || RoundState < 2
+var(47) = 0
+ignorehitpause = 1
+
+
 ;---------------------------------------------------------------------------
 ;Abstract Reordered: burst (Kamijo's)   [AR BURST + BURST HUD - restyle here: explods 9601/9602/9603] - A+B+C while being hit, recharges in 75 s (var(40))
 [State -1, AR burst round reset]

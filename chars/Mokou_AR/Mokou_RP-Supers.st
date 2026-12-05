@@ -28,12 +28,12 @@ time = 50
 type = varset
 trigger1 = time=0
 trigger1 = fvar(10)<1.0
-fvar(10)=fvar(10)*0.925
+fvar(10)=fvar(10)*0.868
 [State 2000, VS]
 type = varset
 trigger1 = time=0
 trigger1 = fvar(12)<1.0
-fvar(12)=fvar(12)*0.925
+fvar(12)=fvar(12)*0.868
 
 [State 4000, Effect]
 type = helper
@@ -118,7 +118,7 @@ y = 0.5
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(15)=0
-var(13) = ceil(8*fvar(13))
+var(13) = ceil(12*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -191,13 +191,13 @@ persistent = 0
 [State 2000, PSND]
 type = varset
 trigger1 = movehit=1
-fvar(10) = fvar(10)*0.9*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.826*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact=1
-fvar(12) = fvar(12)*0.9*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.826*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -264,13 +264,13 @@ type = varset
 trigger1 = prevstateno!=2000
 trigger1 = time=0
 trigger1 = fvar(10)<1.0
-fvar(10)=fvar(10)*0.925
+fvar(10)=fvar(10)*0.868
 [State 2000, VS]
 type = varset
 trigger1 = prevstateno!=2000
 trigger1 = time=0
 trigger1 = fvar(12)<1.0
-fvar(12)=fvar(12)*0.925
+fvar(12)=fvar(12)*0.868
 
 [State 2000, NotHitBy]
 type = NotHitBy
@@ -349,7 +349,7 @@ y = 6.5;5.0
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(2)=0
-var(13) = ceil(8*fvar(13))
+var(13) = ceil(12*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -426,13 +426,13 @@ persistent = 0
 [State 2000, PSND]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.92*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.859*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 persistent = 0
 ignorehitpause = 1
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.92*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.859*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 persistent = 0
 ignorehitpause = 1
 
@@ -1002,12 +1002,12 @@ channel = 0
 type = varset
 trigger1 = time=0
 trigger1 = fvar(10)<1.0
-fvar(10)=fvar(10)*0.925
+fvar(10)=fvar(10)*0.868
 [State 2000, VS]
 type = varset
 trigger1 = time=0
 trigger1 = fvar(12)<1.0
-fvar(12)=fvar(12)*0.925
+fvar(12)=fvar(12)*0.868
 
 [State 4000, Effect]
 type = helper
@@ -1453,12 +1453,12 @@ ignorehitpause = 1
 type = varset
 trigger1 = time=0
 trigger1 = fvar(10)<1.0
-fvar(10)=fvar(10)*0.925
+fvar(10)=fvar(10)*0.868
 [State 2000, VS]
 type = varset
 trigger1 = time=0
 trigger1 = fvar(12)<1.0
-fvar(12)=fvar(12)*0.925
+fvar(12)=fvar(12)*0.868
 
 [State 4000, ProjInv]
 type = nothitby
@@ -1577,13 +1577,13 @@ id = 4000
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.65*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.456*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.65*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.456*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -1730,11 +1730,11 @@ channel = 4
 [State 2000, PSND]
 type = varset
 trigger1 = projhit24000=1
-fvar(10) = fvar(10)*0.98*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.964*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 [State 2000, PSND]
 type = varset
 trigger1 = projcontact24000=1
-fvar(12) = fvar(12)*0.98*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.964*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 
 [State 0, Hard Knockdown]
 type = TargetState
@@ -2992,12 +2992,12 @@ ignorehitpause = 1
 type = varset
 trigger1 = time=0
 trigger1 = fvar(10)<1.0
-fvar(10)=fvar(10)*0.925
+fvar(10)=fvar(10)*0.868
 [State 2000, VS]
 type = varset
 trigger1 = time=0
 trigger1 = fvar(12)<1.0
-fvar(12)=fvar(12)*0.925
+fvar(12)=fvar(12)*0.868
 
 [State 200, PSND]
 type = PlaySnd

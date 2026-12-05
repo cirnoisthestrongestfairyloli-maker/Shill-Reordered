@@ -304,15 +304,15 @@ time = 1
 
 [Command]
 name = "『裸エプロン』"
-command = ~D, DB, B, D, DB, B, a+b
+command = ~F, DF, D, DB, B, a+b
 time = 30
 [Command]
 name = "『裸エプロン』"
-command = ~D, DB, B, D, DB, B, b+c
+command = ~F, DF, D, DB, B, b+c
 time = 30
 [Command]
 name = "『裸エプロン』"
-command = ~D, DB, B, D, DB, B, a+c
+command = ~F, DF, D, DB, B, a+c
 time = 30
 
 [Command]
@@ -322,15 +322,15 @@ time = 20
 
 [Command]
 name = "『ゲートオブネジロン』"
-command = ~D, DF, F, D, DF, F, a+b
+command = ~B, DB, D, DF, F, a+b
 time = 30
 [Command]
 name = "『ゲートオブネジロン』"
-command = ~D, DF, F, D, DF, F, b+c
+command = ~B, DB, D, DF, F, b+c
 time = 30
 [Command]
 name = "『ゲートオブネジロン』"
-command = ~D, DF, F, D, DF, F, a+c
+command = ~B, DB, D, DF, F, a+c
 time = 30
 
 [Command]
@@ -1450,6 +1450,7 @@ trigger1 = ctrl
 	trigger2 = stateno = [400,599]
 	trigger2 = var(1)
 
+	trigger3 = (stateno = 1000||stateno = 1010||stateno = 1100||stateno = 1110||stateno = 1200||stateno = 1260) && var(1) && var(60) < 1 && stateno != 1100
 [State -1, 『螺子上げる』B]
 	type = ChangeState
 	value = 1110
@@ -1461,6 +1462,7 @@ trigger1 = ctrl
 	trigger2 = var(1)
 	trigger3 = StateNo=[400,599]
 	trigger3 = MoveGuarded
+	trigger4 = (stateno = 1000||stateno = 1010||stateno = 1100||stateno = 1110||stateno = 1200||stateno = 1260) && var(1) && var(60) < 1 && stateno != 1110
 
 ;------------------------------------------------------------------------------
 ;『螺子蹴る』
@@ -1474,6 +1476,7 @@ trigger1 = ctrl
 	trigger2 = stateno = 53 || stateno = 1000 || stateno = 1010
 	trigger2 = var(1)
 
+	trigger3 = (stateno = 1000||stateno = 1010||stateno = 1100||stateno = 1110||stateno = 1200||stateno = 1260) && var(1) && var(60) < 1 && stateno != 1200
 [State -1, 『螺子伏せる』B]
 	type = ChangeState
 	value = 1260
@@ -1485,6 +1488,7 @@ trigger1 = ctrl
 	trigger2 = var(1)
 ;------------------------------------------------------------------------------
 ;『螺子り込む』
+	trigger3 = (stateno = 1000||stateno = 1010||stateno = 1100||stateno = 1110||stateno = 1200||stateno = 1260) && var(1) && var(60) < 1 && stateno != 1260
 [State -1, 『螺子蹴る』A]
 	type = ChangeState
 	value = 1300
@@ -1522,6 +1526,7 @@ trigger1 = ctrl
 	trigger3 = stateno = 1310
 	trigger3 = var(1)
 
+	trigger4 = (stateno = 1000||stateno = 1010||stateno = 1100||stateno = 1110||stateno = 1200||stateno = 1260) && var(1) && var(60) < 1 && stateno != 1000
 [State -1, 『螺子り込むB]
 	type = ChangeState
 	value = 1010
@@ -1533,6 +1538,7 @@ trigger1 = ctrl
 	trigger2 = var(1)
 	
 ;『螺子り込む』空中
+	trigger3 = (stateno = 1000||stateno = 1010||stateno = 1100||stateno = 1110||stateno = 1200||stateno = 1260) && var(1) && var(60) < 1 && stateno != 1010
 [State -1,『螺子り込むA]
 	type = ChangeState
 	value = 1050
@@ -1583,6 +1589,40 @@ trigger1 = ctrl
 ; 移動関連
 ;==============================================================================
 ;------------------------------------------------------------------------------
+;Abstract Reordered: Screw rekka. Press A again during a Screw that hit: In -> Up -> Down -> In (two follow-ups per string)
+[State -1, AR screw rekka]
+type = ChangeState
+value = ifelse(stateno = 1000 || stateno = 1010, 1100, ifelse(stateno = 1100 || stateno = 1110, 1200, 1000))
+TriggerAll = !var(59)
+TriggerAll = statetype != A
+TriggerAll = command = "a"
+TriggerAll = command != "holddown"
+TriggerAll = var(1)
+TriggerAll = var(60) < 2
+Trigger1 = stateno = 1000 || stateno = 1010 || stateno = 1100 || stateno = 1110 || stateno = 1200 || stateno = 1260
+
+;Abstract Reordered: var(60) = how many Screw-to-Screw cancels this string; cleared when he is free again
+[State -1, AR screw chain count]
+type = VarAdd
+triggerall = !IsHelper
+trigger1 = Time = 0
+trigger1 = prevstateno != stateno
+trigger1 = stateno = 1000 || stateno = 1010 || stateno = 1100 || stateno = 1110 || stateno = 1200 || stateno = 1260
+trigger1 = (prevstateno = 1000 || prevstateno = 1010 || prevstateno = 1100 || prevstateno = 1110 || prevstateno = 1200 || prevstateno = 1260)
+v = 60
+value = 1
+ignorehitpause = 1
+
+[State -1, AR screw chain reset]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = Ctrl
+trigger2 = !NumEnemy
+v = 60
+value = 0
+ignorehitpause = 1
+
+
 [State -1,JumpC];ジャンプキャンセル
 	Type=ChangeState
 	value=40
@@ -1611,6 +1651,8 @@ trigger3 = stateno = 106
 Trigger3 = time >= 6
 trigger4 = stateno = 53
 Trigger4 = time >= 9
+trigger5 = stateno = 230 || stateno = 430   ;Abstract Reordered: dash cancel a grounded heavy on hit
+trigger5 = var(1)
 
 [State -1, バックステップ]
 type = ChangeState

@@ -518,7 +518,7 @@ value = 7760, 0
 
 [State 7760, Border]
 type = Helper
-trigger1 = Time = 12
+trigger1 = Time = 8
 trigger1 = NumHelper(7765) = 0
 helpertype = normal
 name = "Border"
@@ -530,7 +530,7 @@ ownpal = 1
 
 [State 7760, End]
 type = ChangeState
-trigger1 = Time >= 34
+trigger1 = Time >= 26
 value = ifelse(StateType = A, 50, 0)
 ctrl = 1
 
@@ -569,7 +569,7 @@ value = 7760, 0
 
 [State 7761, Border]
 type = Helper
-trigger1 = Time = 9
+trigger1 = Time = 7
 trigger1 = NumHelper(7765) = 0
 helpertype = normal
 name = "Border EX"
@@ -581,7 +581,7 @@ ownpal = 1
 
 [State 7761, End]
 type = ChangeState
-trigger1 = Time >= 34 - 3
+trigger1 = Time >= 24
 value = ifelse(StateType = A, 50, 0)
 ctrl = 1
 
@@ -686,9 +686,9 @@ hitsound = s1, 2
 guardsound = s2, 0
 ground.type = High
 ground.slidetime = 30
-ground.hittime = 30
+ground.hittime = 36
 guard.hittime = 22
-air.hittime = 30
+air.hittime = 36
 guard.dist = 10
 ground.velocity = -1, -8
 guard.velocity = -6
@@ -778,3 +778,50 @@ ignorehitpause = 1
 type = DestroySelf
 trigger1 = Parent, StateNo != [7765, 7766]
 trigger2 = Time >= 200
+
+;---------------------------------------------------------------------------
+; Abstract Reordered: Dimensional Rift in the air (same teleport as the ground one, no follow-up kick).
+[Statedef 7770]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 1200
+velset = 0,0
+sprpriority = 1
+
+[State 7770, Hover]
+type = VelSet
+trigger1 = 1
+x = 0
+y = 0
+
+[State 7770, Sound]
+type = PlaySnd
+trigger1 = animelemtime(4) = 0
+value = 1200,0
+channel = 0
+
+[State 7770, Clone]
+type = Helper
+trigger1 = animelemtime(4) = 0
+helpertype = normal
+name = "Teleport Clone"
+id = 1210
+stateno = 21200
+pos = 0,0
+postype = p1
+ownpal = 0
+facing = 1
+
+[State 7770, Teleport]
+type = PosAdd
+trigger1 = Time = 8
+x = ifelse(var(10)>=3,50,ifelse(var(10)>=2,26,Floor(P2Dist X-100)))
+
+[State 7770, Back to the air]
+type = ChangeState
+trigger1 = Time >= 9
+value = 50
+ctrl = 1
+

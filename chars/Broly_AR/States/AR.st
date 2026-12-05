@@ -730,3 +730,246 @@ type = ChangeState
 trigger1 = animtime = 0
 value = 0
 ctrl = 1
+
+;---------------------------------------------------------------------------
+; Abstract Reordered: Broly grappler kit. Command grabs reuse his throw chain (801/803 -> 805/810).
+; 7770 Gigantic Grip (ground, ~B,DB,D,DF,F + A/B/C), 7772 Rampage Catch (Y while running),
+; 7771 Gigantic Snatch (air, same motion). Hyper armor comes from the -2 block (var(60)).
+[Statedef 7770]
+type = S
+movetype = A
+physics = S
+juggle = 15
+velset = 0, 0
+ctrl = 0
+anim = 800
+sprpriority = 1
+facep2 = 1
+poweradd = 18 * !var(20)
+
+[State 7770, Strength]
+type = varset
+trigger1 = !time
+var(10) = ifelse(command = "ar_grabhcf_c", 2, 1)
+var(61) = ifelse(command = "ar_grabhcf_a", 4, ifelse(command = "ar_grabhcf_b", 6, 8))
+
+[State 7770, Tech window]
+type = varset
+trigger1 = !time
+var(19) = 0
+[State 7770, Tech window]
+type = varset
+trigger1 = !time
+trigger1 = numenemy
+trigger1 = enemynear, statetype != A
+trigger1 = (enemynear, stateno = [0, 999]) && (enemynear, stateno != [100, 119]) && (enemynear, stateno != [200, 799])
+var(19) = 7
+
+[State 7770, Do not guard]
+type = attackdist
+trigger1 = 1
+value = 0
+
+[State 7770, Grab]
+type = hitdef
+trigger1 = Time = var(61)
+attr = S, NT
+hitflag = M-
+priority = 1, Miss
+sparkno = -1
+hitsound = s0, 800
+p1facing = 1
+p2facing = -1
+p1stateno = ifelse(var(10) = 1, 801, 803)
+guard.dist = 0
+fall = 1
+fall.recover = 1
+fall.recovertime = 120
+
+[State 7770, Reach]
+type = velset
+trigger1 = Time < 6
+x = ifelse(var(10) = 2, 2.6, 1.6)
+
+[State 7770, Stop]
+type = velset
+trigger1 = Time >= 6
+x = 0
+
+[State 7770, End]
+type = changestate
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;--- Rampage Catch: run + Y, covers distance then grabs
+[Statedef 7772]
+type = S
+movetype = A
+physics = S
+juggle = 15
+velset = 7, 0
+ctrl = 0
+anim = 800
+sprpriority = 1
+facep2 = 1
+poweradd = 18 * !var(20)
+
+[State 7772, Strength]
+type = varset
+trigger1 = !time
+var(10) = 1
+[State 7772, Tech window]
+type = varset
+trigger1 = !time
+var(19) = 7
+
+[State 7772, Do not guard]
+type = attackdist
+trigger1 = 1
+value = 0
+
+[State 7772, Grab]
+type = hitdef
+trigger1 = Time = 7
+attr = S, NT
+hitflag = M-
+priority = 1, Miss
+sparkno = -1
+hitsound = s0, 800
+p1facing = 1
+p2facing = -1
+p1stateno = 801
+guard.dist = 0
+fall = 1
+fall.recover = 1
+fall.recovertime = 120
+
+[State 7772, Brake]
+type = velmul
+trigger1 = Time >= 7
+x = 0.6
+
+[State 7772, End]
+type = changestate
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;--- Gigantic Snatch: air grab, slams them to the ground
+[Statedef 7771]
+type = A
+movetype = A
+physics = A
+juggle = 15
+ctrl = 0
+anim = 270
+sprpriority = 1
+facep2 = 1
+
+[State 7771, Do not guard]
+type = attackdist
+trigger1 = 1
+value = 0
+
+[State 7771, Grab]
+type = hitdef
+trigger1 = Time = 4
+attr = A, NT
+hitflag = MAF
+priority = 1, Miss
+sparkno = -1
+hitsound = s0, 800
+p1facing = 1
+p2facing = -1
+p1stateno = 7773
+guard.dist = 0
+fall = 1
+
+[State 7771, Land]
+type = changestate
+trigger1 = Pos Y >= 0 && Vel Y > 0
+value = 52
+ctrl = 1
+
+[State 7771, Gravity]
+type = veladd
+trigger1 = 1
+y = 0.45
+
+[Statedef 7773]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+anim = 270
+velset = 0, 0
+sprpriority = 1
+
+[State 7773, Victim]
+type = targetstate
+trigger1 = !time
+value = 7774
+
+[State 7773, Hold them]
+type = targetbind
+trigger1 = Time < 12
+pos = 40, -10
+
+[State 7773, Slam]
+type = hitdef
+trigger1 = Time = 12
+attr = A, NT
+hitflag = MAF
+damage = 95, 0
+priority = 1, Miss
+sparkno = -1
+hitsound = s5, 0
+p1stateno = 7775
+ground.velocity = 0, 4
+fall = 1
+fall.recover = 0
+envshake.time = 14
+envshake.ampl = 6
+
+[State 7773, Dive]
+type = velset
+trigger1 = Time = 12
+x = 1
+y = 9
+
+[State 7773, Land]
+type = changestate
+trigger1 = Time > 12 && Pos Y >= 0
+value = 7775
+
+[Statedef 7775]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+anim = 0
+velset = 0, 0
+
+[State 7775, Free]
+type = changestate
+trigger1 = Time >= 18
+value = 0
+ctrl = 1
+
+[Statedef 7774]
+type = A
+movetype = H
+physics = N
+velset = 0, 0
+sprpriority = 0
+[State 7774, Anim]
+type = changeanim2
+trigger1 = !time
+value = 802
+[State 7774, Safety]
+type = selfstate
+trigger1 = time >= 60
+value = ifelse(pos y < 0, 5040, 0)
+ctrl = 1
+

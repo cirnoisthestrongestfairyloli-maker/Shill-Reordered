@@ -4160,6 +4160,42 @@ value = 5901
 ;===========================================================================
 [Statedef -2]
 
+
+;Abstract Reordered: Broly hyper armor - heavies, launcher, big specials and his grabs absorb one hit
+;(costs 3% of max life, no hit reaction) until the move connects. var(60) = armor already spent this move.
+[State -2, AR armor reset]
+type = VarSet
+trigger1 = RoundState < 2 || Time = 0
+var(60) = 0
+ignorehitpause = 1
+
+[State -2, AR armor]
+type = HitOverride
+triggerall = RoundState = 2 && var(60) = 0 && !MoveContact
+trigger1 = StateNo = 210 || StateNo = 240 || StateNo = 255 || StateNo = 270
+trigger2 = StateNo = 1100 || StateNo = 1200 || StateNo = 1300 || StateNo = 1400 || StateNo = 1450 || StateNo = 1500
+trigger3 = StateNo = 7770 || StateNo = 7771 || StateNo = 7772
+attr = SCA, NA, SA, HA, NP, SP, HP, AA, AP
+slot = 3
+stateno = 0
+time = 1
+keepstate = 1
+ignorehitpause = 1
+forceair = 0
+
+[State -2, AR armor cost]
+type = LifeAdd
+trigger1 = HitOverridden
+value = -ceil(LifeMax * 0.03)
+kill = 0
+ignorehitpause = 1
+
+[State -2, AR armor spent]
+type = VarSet
+trigger1 = HitOverridden
+var(60) = 1
+ignorehitpause = 1
+
 [State -2, NotHitBy]
 type = NotHitBy
 trigger1 = roundstate = 2 && movetype != H && numhelper(1155);&&helper(1155),stateno=1155

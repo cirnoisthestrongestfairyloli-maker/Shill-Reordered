@@ -646,6 +646,7 @@ var(56)=root,var(56)
 
 [State 21000, Explod]
 type = explod
+triggerall = 0   ;Abstract Reordered: drawn on the lifebar now (ar_meter)
 trigger1 = numexplod(30000)=0
 anim = 30000
 id = 30000
@@ -664,6 +665,7 @@ removeongethit = 0
 
 [State 21000, Explod]
 type = explod
+triggerall = 0   ;Abstract Reordered: drawn on the lifebar now (ar_meter)
 trigger1 = numexplod(30001)=0
 anim = 30001
 id = 30001

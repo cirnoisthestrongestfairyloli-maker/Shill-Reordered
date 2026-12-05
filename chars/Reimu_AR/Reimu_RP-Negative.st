@@ -130,12 +130,12 @@ var(45) = 0
 
 [State -2, Fwd Charge Buffer Activation]
 type = VarSet
-trigger1 = var(45)>=42
+trigger1 = var(45)>=24
 var(46) = 35
 
 [State -2, Fwd Charge Buffer Decrement]
 type = VarAdd
-trigger1 = var(45)<42 && var(46)>0
+trigger1 = var(45)<24 && var(46)>0
 var(46) = -1
 ;-----------
 [State -2, Back Charge Increment]
@@ -151,12 +151,12 @@ var(47) = 0
 
 [State -2, Back Charge Buffer Activation]
 type = VarSet
-trigger1 = var(47)>=42
+trigger1 = var(47)>=24
 var(48) = 35
 
 [State -2, Back Charge Buffer Decrement]
 type = VarAdd
-trigger1 = var(47)<42 && var(48)>0
+trigger1 = var(47)<24 && var(48)>0
 var(48) = -1
 ;-----------
 [State -2, Down Charge Increment]
@@ -172,12 +172,12 @@ var(49) = 0
 
 [State -2, Down Charge Buffer Activation]
 type = VarSet
-trigger1 = var(49)>=42
+trigger1 = var(49)>=24
 var(50) = 32
 
 [State -2, Down Charge Buffer Decrement]
 type = VarAdd
-trigger1 = var(49)<42 && var(50)>0
+trigger1 = var(49)<24 && var(50)>0
 var(50) = -1
 
 ;-----------------------------------

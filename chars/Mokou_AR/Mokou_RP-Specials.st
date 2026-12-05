@@ -6,7 +6,7 @@ movetype = A
 physics = S
 velset = 0,0
 anim = 1000+1*(var(10)=2)+2*(var(10)>=3)+0*(var(8):=0)+0*floor(var(18):=cond(((var(34)&floor(exp(2*ln(2)) + 0.5))),0,1))+0*floor(var(57):=0)
-poweradd = 45*(prevstateno!=1900)
+poweradd = (45+35*(var(16)=2))*(prevstateno!=1900)
 ctrl = 0
 sprpriority = 1
 juggle = 0
@@ -112,7 +112,7 @@ velocity = 0,0
 offset = 0,0
 attr = S,SA
 animtype = back
-damage = ceil(var(17)*(fvar(11)/cond(var(57)=2,(fvar(30)),1))*ifelse(var(42),1.25,1.0)),var(19)
+damage = ceil(var(17)*(fvar(11)/cond(var(57)=2,(fvar(30)),1))*ifelse(var(42),1.25,1.0)*ifelse(var(16)=2,1.2,1.0)),var(19)
 priority = 4,Hit
 hitflag = MAF
 guardflag = MA
@@ -155,11 +155,11 @@ persistent = 0
 ;[State 200, Damage Dampen]
 ;type = varset
 ;trigger1 = projhittime(21010)=1
-;fvar(10) = fvar(10)*0.95
+;fvar(10) = fvar(10)*0.911
 ;[State 200, Damage Dampen]
 ;type = varset
 ;trigger1 = projcontacttime(21010)=1
-;fvar(12) = fvar(12)*0.95
+;fvar(12) = fvar(12)*0.911
 
 [State 200, Damage Dampen]
 type = varset
@@ -385,7 +385,7 @@ y = 0.5
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(3)=0
-var(13) = ceil(12*fvar(13))
+var(13) = ceil(18*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -411,6 +411,20 @@ ID = 21101
 pos = 36,-47
 postype = p1
 stateno = 21101
+keyctrl = 0
+ownpal = 1
+
+;Abstract Reordered: 214C throws two tubes, one on the 214A arc and one on the 214B arc
+[State 1000, Helper]
+type = Helper
+triggerall = var(10) >= 3
+trigger1 = animelemtime(3)=0
+helpertype = normal
+name = "Packet2"
+ID = 21103
+pos = 36,-47
+postype = p1
+stateno = 21103
 keyctrl = 0
 ownpal = 1
 
@@ -506,7 +520,7 @@ IgnoreHitPause = 1
 type = varset
 trigger1 = prevstateno != 21105
 trigger1 = time = 0
-var(10)=root,var(10)
+var(10)=ifelse(root,var(10)=3,var(10),root,var(10))
 
 [State 21100, CA]
 type = changeanim
@@ -629,6 +643,18 @@ value = 999
 
 ;---------------------------------------------------------------------------
 ; Tube
+[Statedef 21103]
+type = A
+movetype = A
+physics = N
+anim = 21101
+sprpriority = 5
+
+[State 21103, Go]
+type = ChangeState
+trigger1 = 1
+value = 21101
+
 [Statedef 21101]
 type = A
 movetype = A
@@ -660,7 +686,7 @@ ignorehitpause = 1
 [State 21100, VS]
 type = varset
 trigger1 = time = 0
-var(10)=root,var(10)
+var(10)=ifelse(root,var(10)=3,ifelse(prevstateno=21103,2,1),root,var(10))
 
 [State 21100, VS]
 type = velset
@@ -775,7 +801,7 @@ value = 1200,10
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(5)=0
-var(13) = ceil(12*fvar(13))
+var(13) = ceil(18*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -879,13 +905,13 @@ p2facing = 1
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.9*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.826*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.9*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.826*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -965,7 +991,7 @@ channel = 0
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(4)=0
-var(13) = ceil(12*fvar(13))
+var(13) = ceil(18*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -1069,13 +1095,13 @@ p2facing = 1
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.9*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.826*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.9*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.826*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -1163,7 +1189,7 @@ value = 1200,10
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(5)=0
-var(13) = ceil(12*fvar(13))
+var(13) = ceil(18*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -1251,11 +1277,11 @@ ground.hittime = 24+3*((var(42)=1))
 air.hittime = 24+3*((var(42)=1))
 guard.hittime = 18
 guard.slidetime = 18
-ground.velocity = -3.0,-6.0
-air.velocity = -3.0,-6.0
+ground.velocity = -2.5,-6.0-4.0*(var(37)=1)
+air.velocity = -2.5,-6.0-4.0*(var(37)=1)
 getpower = 40,40
 givepower = 20,20
-yaccel = 0.5
+yaccel = 0.5-0.05*(var(37)=1)
 fall = 1
 fall.recover = 1
 fall.recovertime = 120
@@ -1267,13 +1293,13 @@ p2facing = 1
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movehit
-fvar(10) = fvar(10)*0.85*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.745*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 [State 200, Damage Dampen]
 type = varset
 trigger1 = movecontact
-fvar(12) = fvar(12)*0.85*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.745*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
@@ -1284,6 +1310,13 @@ trigger2 = movecontact||movereversed
 movetype = I
 ignorehitpause = 1
 persistent = 0
+
+;Abstract Reordered: EX Talons launches high and gives control back after the hit for an air combo (air normals, double jump)
+[State 1202, AR EX air follow-up]
+type = CtrlSet
+trigger1 = var(37) = 1 && movehit && vel y > -1
+value = 1
+ignorehitpause = 1
 
 [State 1200, CS]
 type = changestate
@@ -1447,7 +1480,7 @@ ignorehitpause = 1
 type = varset
 triggerall = var(16)=2
 trigger1 = animelemtime(6)=0
-var(13) = ceil(16*fvar(13))
+var(13) = ceil(24*fvar(13))
 [State 220, LifeDrain]
 type = varadd
 triggerall = var(16)=2
@@ -1540,11 +1573,11 @@ id = 1300
 [State 200, Damage Dampen]
 type = varset
 trigger1 = projhittime(21300)=1
-fvar(10) = fvar(10)*0.75*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.592*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 [State 200, Damage Dampen]
 type = varset
 trigger1 = projcontacttime(21300)=1
-fvar(12) = fvar(12)*0.75*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.592*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 
 [State 200, Recovery Flag]
 type = statetypeset

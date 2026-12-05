@@ -48,6 +48,56 @@ trigger1 = var(37) = 1 && StateNo = [1000, 1899]
 time = 1
 add = 60, 60, 60
 
+;Abstract Reordered: Resurrection gauge (recoverable life, var(56)) shown on the lifebar like Johnny's spin gauge
+[State -2, AR lifebar ar_mlabel]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 10
+ignorehitpause = 1
+
+[State -2, AR lifebar ar_meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = 1000.0 * var(56) / LifeMax
+ignorehitpause = 1
+
+;Abstract Reordered: while burning, every landed hit gives meter (var(60) = edge latch)
+[State -2, AR burn meter]
+type = PowerAdd
+triggerall = !IsHelper
+triggerall = var(16) = 2
+triggerall = var(60) = 0
+trigger1 = MoveHit = 1
+value = 40
+ignorehitpause = 1
+
+[State -2, AR burn meter latch]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = 1
+var(60) = ifelse(MoveHit = 1, 1, 0)
+ignorehitpause = 1
+
+;Abstract Reordered: chain counter. var(61) = 1 after a special was cancelled into another one, cleared when the opponent is free again
+[State -2, AR special chain used]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = Time = 0 && (StateNo = 1000 || StateNo = 1100 || StateNo = 1200 || StateNo = 1300) && PrevStateNo >= 1000 && PrevStateNo <= 1399
+var(61) = 1
+ignorehitpause = 1
+
+[State -2, AR special chain reset]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = StateNo < 1000 && !(StateNo >= 200 && StateNo <= 629) && NumEnemy && EnemyNear, MoveType != H
+trigger2 = StateNo < 1000 && !(StateNo >= 200 && StateNo <= 629) && PrevStateNo < 1000
+var(61) = 0
+ignorehitpause = 1
+
 [State -2, AR EX damage]
 type = AttackMulSet
 triggerall = !IsHelper
@@ -89,11 +139,11 @@ ignorehitpause = 1
 [State 200, Damage Dampen]
 type = varset
 trigger1 = projhittime(21010)=1
-fvar(10) = fvar(10)*0.95*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(10) = fvar(10)*0.911*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 [State 200, Damage Dampen]
 type = varset
 trigger1 = projcontacttime(21010)=1
-fvar(12) = fvar(12)*0.95*cond(fvar(10)>=1.0,(fvar(30)),1.0)
+fvar(12) = fvar(12)*0.911*cond(fvar(10)>=1.0,(fvar(30)),1.0)
 
 [State -2, LifeAdd]
 type = Varadd

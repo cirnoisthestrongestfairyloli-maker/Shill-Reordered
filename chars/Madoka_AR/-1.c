@@ -1602,8 +1602,13 @@ triggerall = var(50) = 0
 triggerall = command = "ff"
 trigger1 = statetype != a
 trigger1 = ctrl
-trigger2 = stateno = 197
-trigger2 = time > 10
+;Abstract Reordered: dash cancel Magical Arrow recovery once the opponent is hit
+trigger2 = stateno = 7765
+trigger2 = time >= 2
+trigger2 = numenemy
+trigger2 = enemynear, movetype = H
+trigger3 = stateno = 197
+trigger3 = time > 10
 ;---------------------------------------------------------------------------
 ;■バックステップ
 [state -1, step back]

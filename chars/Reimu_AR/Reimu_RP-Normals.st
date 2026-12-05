@@ -51,8 +51,8 @@ sparkxy = -10,-34
 hitsound = s1,0                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 13+1*((var(42)=1))            ;Time that the opponent slides back
-ground.hittime = 13+1*((var(42)=1))         ;Time opponent is in hit state
+ground.slidetime = 16+1*((var(42)=1))            ;Time that the opponent slides back
+ground.hittime = 16+1*((var(42)=1))         ;Time opponent is in hit state
 air.hittime = 13+1*((var(42)=1))       ;Time before opponent regains control in air
 guard.slidetime = 10
 guard.hittime = 10
@@ -173,8 +173,8 @@ guard.sparkno = S8030
 sparkxy = -10,-40
 hitsound = s1,0
 guardsound = s2,0
-ground.slidetime = 15+3*(var(42)=1)            ;Time that the opponent slides back
-ground.hittime = 15+3*(var(42)=1)         ;Time opponent is in hit state
+ground.slidetime = 18+3*(var(42)=1)            ;Time that the opponent slides back
+ground.hittime = 18+3*(var(42)=1)         ;Time opponent is in hit state
 air.hittime = 15+3*(var(42)=1)       ;Time before opponent regains control in air
 guard.slidetime = 10
 guard.hittime = 10
@@ -284,8 +284,8 @@ sparkxy = -10,-50
 hitsound = s1,1
 guardsound = s2,0
 ground.type = High
-ground.slidetime = 16+3*((var(42)=1))
-ground.hittime = 16+3*((var(42)=1))
+ground.slidetime = 19+3*((var(42)=1))
+ground.hittime = 19+3*((var(42)=1))
 air.hittime = 16+3*((var(42)=1))
 guard.slidetime = 13
 guard.hittime = 13
@@ -394,8 +394,8 @@ sparkxy = -10,-35
 hitsound = s1,1
 guardsound = s2,0
 ground.type = High
-ground.slidetime = 16+3*((var(42)=1))
-ground.hittime = 16+3*((var(42)=1))
+ground.slidetime = 19+3*((var(42)=1))
+ground.hittime = 19+3*((var(42)=1))
 air.hittime = 16+3*((var(42)=1))
 guard.slidetime = 13
 guard.hittime = 13
@@ -855,8 +855,8 @@ sparkxy = -10,-10
 hitsound = s1,0
 guardsound = s2,0
 ground.type = Low
-ground.slidetime = 13+1*((var(42)=1))
-ground.hittime = 13+1*((var(42)=1))
+ground.slidetime = 16+1*((var(42)=1))
+ground.hittime = 16+1*((var(42)=1))
 air.hittime = 13+1*((var(42)=1))
 guard.slidetime = 10
 guard.hittime = 10
@@ -963,8 +963,8 @@ sparkxy = -10,-6
 hitsound = s1,1
 guardsound = s2,0
 ground.type = Low
-ground.slidetime = 16+3*((var(42)=1))
-ground.hittime = 16+3*((var(42)=1))
+ground.slidetime = 19+3*((var(42)=1))
+ground.hittime = 19+3*((var(42)=1))
 air.hittime= 16+3*((var(42)=1))
 guard.slidetime = 13
 guard.hittime = 13
@@ -1359,8 +1359,8 @@ sparkxy = -10,-52
 hitsound = s1,0
 guardsound = s2,0
 ground.type = High
-ground.slidetime = 14+1*((var(42)=1))
-ground.hittime = 14+1*((var(42)=1))
+ground.slidetime = 17+1*((var(42)=1))
+ground.hittime = 17+1*((var(42)=1))
 air.hittime = 14+1*((var(42)=1))
 guard.slidetime = 11
 guard.hittime = 11

@@ -1228,7 +1228,30 @@ var(19) = 0
 type = VarAdd
 triggerall = !IsHelper
 trigger1 = ComboCount > var(46)
-var(43) = 12 * (ComboCount - var(46))
+var(43) = 18 * (ComboCount - var(46))
+ignorehitpause = 1
+
+[State -1, AR sugar rush perk: hits keep the rush going and sweeten it]
+type = VarAdd
+triggerall = !IsHelper
+triggerall = var(44) > 0
+trigger1 = ComboCount > var(46)
+var(44) = 12 * (ComboCount - var(46))
+ignorehitpause = 1
+
+[State -1, AR sugar rush perk: timer cap]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = var(44) > 720
+var(44) = 720
+ignorehitpause = 1
+
+[State -1, AR sugar rush perk: extra sugar]
+type = VarAdd
+triggerall = !IsHelper
+triggerall = var(44) > 0
+trigger1 = ComboCount > var(46)
+var(43) = 6 * (ComboCount - var(46))
 ignorehitpause = 1
 
 [State -1, AR hits counted]
@@ -2139,7 +2162,7 @@ triggerall = power >= 3000
 triggerall = life <= 200
 triggerall = NumHelper(3042) = 0
 triggerall = statetype != A
-triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1080])) && (MoveContact || var(1)))
+triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1099])) && (MoveContact || var(1)))
 trigger1 = command = "FLY AWAY NOW"
 
 ;---------------------------------------------------------------------------
@@ -2152,7 +2175,7 @@ triggerall = var(59) <= 0
 triggerall = power >= 3000
 triggerall = statetype != A
 triggerall = life != 1000
-triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1080])) && (MoveContact || var(1)))
+triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1099])) && (MoveContact || var(1)))
 trigger1 = command = "Sweet healing"
 
 ;---------------------------------------------------------------------------
@@ -2164,7 +2187,7 @@ triggerall = var(59) <= 0
 triggerall = power >= 3000
 triggerall = NumHelper(3062) = 0
 triggerall = statetype != A
-triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1080])) && (MoveContact || var(1)))
+triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1099])) && (MoveContact || var(1)))
 trigger1 = command = "Critical Slash"
 
 ;---------------------------------------------------------------------------
@@ -2175,7 +2198,7 @@ value = 3030
 triggerall = var(59) <= 0
 triggerall = power >= 2000
 triggerall = statetype != A
-triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1080])) && (MoveContact || var(1)))
+triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1099])) && (MoveContact || var(1)))
 trigger1 = command = "Hyper Cutting Barrage"
 
 ;---------------------------------------------------------------------------
@@ -2187,7 +2210,7 @@ triggerall = var(59) <= 0
 triggerall = power >= 2000
 triggerall = NumHelper(3022) = 0
 triggerall = statetype != A
-triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1080])) && (MoveContact || var(1)))
+triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1099])) && (MoveContact || var(1)))
 trigger1 = command = "Stripping Blender"
 
 ;---------------------------------------------------------------------------
@@ -2198,7 +2221,7 @@ value = 3000
 triggerall = var(59) <= 0
 triggerall = power >= 1000
 triggerall = statetype != A
-triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1080])) && (MoveContact || var(1)))
+triggerall = ctrl || (stateno=[100,101]) || (((stateno=[200,440]) || (stateno=[1000,1099])) && (MoveContact || var(1)))
 trigger1 = command = "Backstabbing Air"
 
 ;===========================================================================

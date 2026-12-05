@@ -1323,6 +1323,8 @@ triggerall = var(54)=0         ;time stop
 triggerall = statetype != A
 triggerall = stateno != 100
 trigger1 = ctrl = 1
+trigger2 = MoveHit = 1
+trigger2 = StateNo >= 200 && StateNo < 500
 ;---------------------------------------------------------------------------
 
 [State -1, warp fwd air]
@@ -1358,6 +1360,8 @@ triggerall = command = "holdback"
 triggerall = var(54)=0         ;time stop
 triggerall = statetype != A
 trigger1 = ctrl = 1
+trigger2 = MoveHit = 1
+trigger2 = StateNo >= 200 && StateNo < 500
 
 ;---------------------------------------------------------------------------
 
@@ -1369,6 +1373,8 @@ triggerall = command = "holddown"
 triggerall = var(54)=0       ;time stop
 triggerall = statetype != A
 trigger1 = ctrl = 1
+trigger3 = MoveHit = 1
+trigger3 = StateNo >= 200 && StateNo < 500
 trigger2 = stateno = 460
 
 ;---------------------------------------------------------------------------

@@ -1660,7 +1660,68 @@ command = ~F, B, DB, D, DF, F, b
 name = "ar_lv3C"
 command = ~F, B, DB, D, DF, F, c
 
+[Command]
+name = "ar_grabhcf_a"
+command = ~B, $D, $F, a
+time = 45
+buffer.time = 8
+
+[Command]
+name = "ar_grabhcf_a"
+command = ~B, $D, $F, ~a
+time = 45
+buffer.time = 8
+
+[Command]
+name = "ar_grabhcf_b"
+command = ~B, $D, $F, b
+time = 45
+buffer.time = 8
+
+[Command]
+name = "ar_grabhcf_b"
+command = ~B, $D, $F, ~b
+time = 45
+buffer.time = 8
+
+[Command]
+name = "ar_grabhcf_c"
+command = ~B, $D, $F, c
+time = 45
+buffer.time = 8
+
+[Command]
+name = "ar_grabhcf_c"
+command = ~B, $D, $F, ~c
+time = 45
+buffer.time = 8
+
 [Statedef -1]
+
+;Abstract Reordered: grappler kit (new inputs only). HCF + A/B/C = Gigantic Grip (ground) / Snatch (air), run + Y = Rampage Catch
+[State -1, AR Gigantic Grip]
+type = changestate
+value = 7770
+triggerall = !AIlevel
+triggerall = roundstate = 2 && statetype = S && ctrl
+triggerall = command = "ar_grabhcf_a" || command = "ar_grabhcf_b" || command = "ar_grabhcf_c"
+trigger1 = 1
+
+[State -1, AR Gigantic Snatch]
+type = changestate
+value = 7771
+triggerall = !AIlevel
+triggerall = roundstate = 2 && statetype = A && ctrl
+triggerall = command = "ar_grabhcf_a" || command = "ar_grabhcf_b" || command = "ar_grabhcf_c"
+trigger1 = 1
+
+[State -1, AR Rampage Catch]
+type = changestate
+value = 7772
+triggerall = !AIlevel
+triggerall = command = "ar_grab"
+trigger1 = roundstate = 2 && stateno = [100, 106] && statetype = S
+
 
 ;---------------------------------------------------------------------------
 ;Abstract Reordered: burst (Kamijo's) - A+B+C while being hit, recharges in 75 s (var(41))

@@ -352,8 +352,9 @@ time = 1
 ;==============================================================================
 [Command]
 name = "ar_lv3"
-command = ~F, B, DB, D, DF, F, c
-time = 25
+command = ~D, DF, F, D, DF, F, c
+time = 40
+buffer.time = 5
 
 [Command]
 name = "ar_236236_lv2"
@@ -805,7 +806,7 @@ type = MapAdd
 triggerall = !IsHelper
 trigger1 = HitCount > map(ar_hits)
 map = "ar_pot"
-value = cond(stateno = [400,459], 120, 40) * (HitCount - map(ar_hits))
+value = cond(stateno = [400,459], 120, 40) * (1 + (Life < LifeMax * 0.5) * 0.5) * (HitCount - map(ar_hits))
 ignorehitpause = 1
 
 [State -1, AR potential passive]
@@ -813,7 +814,7 @@ type = MapAdd
 triggerall = !IsHelper
 trigger1 = RoundState = 2 && Alive
 map = "ar_pot"
-value = 1
+value = 1 + (Life < LifeMax * 0.5)
 ignorehitpause = 1
 
 [State -1, AR potential hit count]
@@ -921,14 +922,15 @@ ignorehitpause = 1
 type = AttackMulSet
 triggerall = !IsHelper
 trigger1 = map(ar_active) = 1
-value = 1.25
+value = 1.25 * (0.92 + 0.5 * (LifeMax - Life) * 1.0 / LifeMax)
 ignorehitpause = 1
 
 [State -1, AR potential damage off]
+;Abstract Reordered: comeback - weaker at full life (x0.92), stronger as life drops (up to x1.42)
 type = AttackMulSet
 triggerall = !IsHelper
-trigger1 = map(ar_active) = 0 && map(ar_boosted) = 1
-value = 1
+trigger1 = map(ar_active) = 0
+value = (0.92 + 0.5 * (LifeMax - Life) * 1.0 / LifeMax)
 ignorehitpause = 1
 
 [State -1, AR potential armour]
@@ -968,6 +970,8 @@ ignorehitpause = 1
 [State -1, Gekiretsu Ranbu]
 type = ChangeState
 triggerall = command = "ar_lv3"
+triggerall = command != "ar_236236"
+triggerall = command != "ar_236236_lv2"
 triggerall= !AILevel
 triggerall = !WinKo ;&& StateType != A
 triggerall = (ifelse(fvar(27)=0,power>=3000,power>=2000)) && StateNo != 2700; && fvar(27)=0

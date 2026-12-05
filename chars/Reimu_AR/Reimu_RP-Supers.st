@@ -528,7 +528,7 @@ GuardFlag = MA
 AnimType = Hard
 Air.AnimType = Back
 Priority = 7,Hit
-Damage = ceil(20*(root,fvar(11)/cond(root,var(57)=6,(root,fvar(30)),1))),3;ceil(15*root,fvar(11)),1
+Damage = ceil(28*(root,fvar(11)/cond(root,var(57)=6,(root,fvar(30)),1))),3;ceil(15*root,fvar(11)),1
 GetPower = 0,0
 GivePower = 18,18
 hitsound = s1,10
@@ -759,7 +759,7 @@ GuardFlag = MA
 AnimType = Hard
 Air.AnimType = Back
 Priority = 7,Hit
-Damage = ceil(20*(root,fvar(11)/cond(root,var(57)=6,(root,fvar(30)),1))),3;ceil(15*root,fvar(11)),1
+Damage = ceil(28*(root,fvar(11)/cond(root,var(57)=6,(root,fvar(30)),1))),3;ceil(15*root,fvar(11)),1
 GetPower = 0,0
 GivePower = 18,18
 hitsound = s1,10

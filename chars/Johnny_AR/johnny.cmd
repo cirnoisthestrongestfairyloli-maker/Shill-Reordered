@@ -579,6 +579,14 @@ map = "_as_jcmax"
 value = 3
 ignorehitpause = 1
 
+[State -1, AR heavy grab reset]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = !NumEnemy || EnemyNear, MoveType != H
+map = "ar_jgrabh"
+value = 0
+ignorehitpause = 1
+
 [State -1, AR launcher count reset]
 type = MapSet
 triggerall = !IsHelper
@@ -1654,6 +1662,7 @@ trigger4 = (stateno = 100 && animelemtime(8)>0);前ステ
 type = ChangeState
 value = 1543
 triggerall = !ishelper
+triggerall = map(ar_jgrabh) = 0   ;Abstract Reordered: heavy Killer's Eye grab once per combo
 triggerall = var(59) <= 0
 triggerall = var(50) >= 3 && var(51)>=10;ACT3以降 残弾あり
 triggerall = (helper(99999),command="22z"||helper(99999),var(18)>0)

@@ -862,6 +862,36 @@ function arPlayRankedReplay(path)
 	return true
 end
 
+-- The ranked Discord bot (discord_presence/ar_botsync.py) owns the real rating when it is reachable. It writes
+-- save/ar_botstatus.txt (state=online/offline/off, rating, wins, losses, linked, code, last). Offline or not set up:
+-- the local rating in save/ar_ranked.txt is used exactly as before.
+function L.botStatus()
+	local f = io.open('save/ar_botstatus.txt', 'r')
+	if not f then return nil end
+	local text = f:read('*a') or ''
+	f:close()
+	local d = {}
+	for k, v in text:gmatch('([%w_]+)=([^\r\n]*)') do d[k] = v end
+	if d.state == nil or d.state == 'off' then return nil end
+	return d
+end
+
+local function botLines()
+	local b = L.botStatus()
+	if b == nil then return {} end
+	local out = {''}
+	if b.state == 'online' and b.rating then
+		table.insert(out, string.format('Server rating: %s   (%sW-%sL)', b.rating, b.wins or '0', b.losses or '0'))
+	else
+		table.insert(out, 'Ranked server: offline - your local rating is used')
+	end
+	if b.last and b.last ~= '' then table.insert(out, 'Result: ' .. b.last) end
+	if b.linked == '0' and b.code and b.code ~= '' then
+		table.insert(out, 'Link Discord: type  /link ' .. b.code .. '  in the server')
+	end
+	return out
+end
+
 -- result after the netplay session; returns true to search again with the same character
 local function rankedAfter(rk, pick)
 	local t = 0
@@ -884,9 +914,22 @@ local function rankedAfter(rk, pick)
 	table.insert(lines, '')
 	table.insert(lines, 'CONFIRM: search again with ' .. charName(pick.ref) .. (pick.tag and (' / ' .. charName(pick.ref2)) or ''))
 	table.insert(lines, 'ESC: back to the lobby')
+	-- tell the ranked server who won (solo matches only; it works out the Elo itself). Fails quietly when offline.
+	local reportIt = res and res.sides and rk.side and res.sides[rk.side] and not rk.tag and res.w ~= nil
 	local text = table.concat(lines, '\\n')
 	while true do
 		t = t + 1
+		if t == 1 and reportIt then
+			pcall(command, 'rreport', (res.w == rk.side and '1' or '0') .. '|' .. tostring(res.grade or 1))
+		end
+		if t > 1 and t % 30 == 20 and reportIt then
+			-- the server lines go in front of the last three lines (blank, CONFIRM, ESC)
+			local shown = {}
+			for i = 1, #lines - 3 do shown[i] = lines[i] end
+			for _, l in ipairs(botLines()) do table.insert(shown, l) end
+			for i = #lines - 2, #lines do table.insert(shown, lines[i]) end
+			text = table.concat(shown, '\\n')
+		end
 		drawScreen(text, true)
 		if t > 30 then
 			if pressed('done') then

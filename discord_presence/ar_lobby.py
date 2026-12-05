@@ -18,6 +18,11 @@ import socket
 import threading
 import time
 
+try:                                   # optional: the ranked Discord bot (ar_botsync.py); everything works without it
+    from ar_botsync import BotSync
+except Exception:                      # missing or broken file must never stop the lobby
+    BotSync = None
+
 APP = "AbstractReordered"
 PROTO = 1
 HELLO_EVERY = 2.0
@@ -91,6 +96,12 @@ class Lobby(threading.Thread):
         self.board_file = os.path.join(root, "save", "ar_leaderboard.txt")
         self.uid = self.load_uid()
         self.board = self.load_board()      # uid -> (name, rating, wins, losses)
+        self.bot = None                     # ranked server link (rating owned by the Discord bot), see ar_botsync.py
+        if BotSync is not None:
+            try:
+                self.bot = BotSync(root, self.name, log)
+            except Exception as e:
+                log(f"lobby: ranked server link unavailable: {e!r}")
 
     # ---------------------------------------------------------------- leaderboard
     def load_uid(self):
@@ -155,6 +166,8 @@ class Lobby(threading.Thread):
         info = {"uid": self.uid, "rating": int(d.get("rating", 1000)), "wins": int(d.get("wins", 0)),
                 "losses": int(d.get("losses", 0))}
         info["card"] = list(self.my_card())
+        if self.bot is not None and self.bot.pid:
+            info["bid"] = self.bot.pid       # public id on the ranked server (the key stays secret)
         self.record(self.uid, self.name, info["rating"], info["wins"], info["losses"], info["card"])
         return info
 
@@ -267,6 +280,8 @@ class Lobby(threading.Thread):
                 m = re.search(r"^name=(.*)$", f.read(), re.M)
             if m and m.group(1).strip():
                 self.name = _clean(m.group(1), 20)
+                if self.bot is not None:
+                    self.bot.name = self.name
         except OSError:
             pass
 
@@ -401,7 +416,7 @@ class Lobby(threading.Thread):
                 if self.ranked:
                     seed = random.randrange(1, 1 << 30)
                     reply.update(ranked=self.ranked, seed=seed)
-                    self.set_rmatch(1, name, theirs, seed)
+                    self.set_rmatch(1, name, theirs, seed, pid)
                 self.send(reply, ip)
                 self.match = {"name": name, "ip": ip, "auto": auto}
                 self.online = {"opp": name, "id": pid, "side": 1}
@@ -432,7 +447,7 @@ class Lobby(threading.Thread):
                         self.searching = False
                         o["auto"] = bool(msg.get("auto"))
                         if self.ranked and isinstance(msg.get("ranked"), dict):
-                            self.set_rmatch(2, o["name"], msg["ranked"], msg.get("seed", 0))
+                            self.set_rmatch(2, o["name"], msg["ranked"], msg.get("seed", 0), o["id"])
                 elif o.get("mm"):
                     self.mm_skip[o["id"]] = now      # they stopped searching; keep looking
                     self.outgoing = None
@@ -516,6 +531,9 @@ class Lobby(threading.Thread):
             self.joining = None
         elif cmd == "clear_match":
             self.match = None
+        elif cmd == "rreport":         # arg: won(1/0) | grade, sent by the game after a ranked KO
+            if self.bot is not None:
+                self.bot.report(arg)
         elif cmd == "clear_ranked":
             self.rmatch = None
             self.ranked = None
@@ -524,7 +542,7 @@ class Lobby(threading.Thread):
         b = self.peers.get(pid, {}).get("build")
         return not self.build or not b or b == self.build
 
-    def set_rmatch(self, side, opp, theirs, seed):
+    def set_rmatch(self, side, opp, theirs, seed, pid=None):
         """RANKED: remember the opponent's pre-pick and rating (side 1 = we host = P1)."""
         try:
             self.rmatch = {"side": side, "opp": opp, "char": _clean(theirs.get("char", ""), 120),
@@ -533,6 +551,9 @@ class Lobby(threading.Thread):
             tag = theirs.get("tag")
             if tag:
                 self.rmatch["tag"] = [_clean(tag[0], 120), int(tag[1]), int(tag[2]), int(tag[3])]
+            if self.bot is not None:       # 1v1 only: the ranked server tracks the solo rating
+                obid = ((self.peers.get(pid) or {}).get("rank") or {}).get("bid") if not self.rmatch["tag"] else None
+                self.bot.note_match(obid, self.rmatch["seed"])
             self.log(f"lobby: ranked match vs {opp}: their pick {self.rmatch['char']} pal {self.rmatch['pal']} "
                      f"rating {self.rmatch['rating']}, we are P{side}")
         except (TypeError, ValueError, AttributeError, IndexError, KeyError):
@@ -679,6 +700,8 @@ class Lobby(threading.Thread):
             self.log(f"lobby: cannot open UDP port {self.port}: {e!r}")
             return
         threading.Thread(target=self.compute_build, daemon=True).start()
+        if self.bot is not None:
+            self.bot.start()
         self.log(f"lobby: up as '{self.name}' on UDP {self.port}, adapters {self.local_ips()}")
         next_hello = 0.0
         while not self.stop_flag:

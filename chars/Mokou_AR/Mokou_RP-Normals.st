@@ -1333,14 +1333,14 @@ sparkxy = -10,-25
 hitsound = s1,0                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 16+1*(var(42))             ;Time that the opponent slides back
-ground.hittime = 16+1*(var(42))             ;Time opponent is in hit state
-air.hittime = 16+1*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 20+1*(var(42))             ;Time that the opponent slides back
+ground.hittime = 20+1*(var(42))             ;Time opponent is in hit state
+air.hittime = 21+1*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 10
 guard.hittime = 10
-ground.velocity = -5.0             ;Velocity at which opponent is pushed
+ground.velocity = -2.5             ;Velocity at which opponent is pushed
 air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
-air.velocity = -5.0,-5.0           ;(X,Y)-velocity at which opponent is pushed
+air.velocity = -2.5,-5.0           ;(X,Y)-velocity at which opponent is pushed
 getpower = 40,40
 givepower = 20,20
 ground.cornerpush.veloff = 0
@@ -1445,14 +1445,14 @@ sparkxy = -10,-66
 hitsound = s1,2                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 22+3*(var(42))             ;Time that the opponent slides back
-ground.hittime = 22+3*(var(42))             ;Time opponent is in hit state
-air.hittime = 22+3*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 26+3*(var(42))             ;Time that the opponent slides back
+ground.hittime = 26+3*(var(42))             ;Time opponent is in hit state
+air.hittime = 27+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 14
 guard.hittime = 14
-ground.velocity = -5.0             ;Velocity at which opponent is pushed
+ground.velocity = -2.5             ;Velocity at which opponent is pushed
 air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
-air.velocity = -5.0,-4.0           ;(X,Y)-velocity at which opponent is pushed
+air.velocity = -2.5,-4.0           ;(X,Y)-velocity at which opponent is pushed
 getpower = 80,80
 givepower = 40,40
 ground.cornerpush.veloff = 0
@@ -1578,14 +1578,14 @@ sparkxy = -20,-20
 hitsound = s1,2                  ;Sound to play on hit
 guardsound = s2,0                ;Sound to play on guard
 ground.type = High               ;Type: High, Low, Trip (def: Normal)
-ground.slidetime = 16+3*(var(42))             ;Time that the opponent slides back
-ground.hittime = 16+3*(var(42))             ;Time opponent is in hit state
-air.hittime = 16+3*(var(42))             ;Time opponent is in hit state
+ground.slidetime = 20+3*(var(42))             ;Time that the opponent slides back
+ground.hittime = 20+3*(var(42))             ;Time opponent is in hit state
+air.hittime = 21+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 18
 guard.hittime = 18
-ground.velocity = -8.0*cond(p2dist x<0,-1,1),-4.5*(var(42)!=0)             ;Velocity at which opponent is pushed
+ground.velocity = -4.0*cond(p2dist x<0,-1,1),-4.5*(var(42)!=0)             ;Velocity at which opponent is pushed
 air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
-air.velocity = -8.0*cond(p2dist x<0,-1,1),-4.5           ;(X,Y)-velocity at which opponent is pushed
+air.velocity = -4.0*cond(p2dist x<0,-1,1),-4.5           ;(X,Y)-velocity at which opponent is pushed
 getpower = 120,120
 givepower = 60,60
 ground.cornerpush.veloff = 0
@@ -1737,7 +1737,8 @@ air.fall = 1
 fall = 1
 fall.recover = 0   ;Abstract Reordered: dragged down and pinned, no air tech
 down.recover = 0
-down.recovertime = 40
+down.recovertime = 100
+down.hittime = 60
 fall.recovertime = 120
 p2facing = 1
 ID = 555
@@ -1758,10 +1759,10 @@ persistent = 0
 ;Abstract Reordered: like the Mt. Fuji Volcano super, the target is bound to her and dragged down with her until she lands
 [State 625, Drag down]
 type = TargetBind
-trigger1 = movehit
-trigger1 = numtarget
-trigger1 = target, StateType = A
-pos = 30, 0
+trigger1 = numtarget(555)
+trigger1 = target(555), MoveType = H
+trigger1 = target(555), StateType = A
+pos = 28, -4
 ignorehitpause = 1
 
 [State -2, FLAG RECOVERY FRAMES]

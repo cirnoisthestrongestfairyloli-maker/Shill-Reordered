@@ -1893,7 +1893,7 @@ triggerall = statetype = A
 triggerall = ctrl || ((stateno=105||stateno=110||stateno=115) && animelemtime(2)>1) || ((stateno=[600,699]) && (movecontact||movehit||movecontact||var(1))) ;Abstract Reordered: any air normal that hit or was blocked cancels into the air grab
 trigger1 = AILevel <= 0 ;AI Off
 trigger1 = command="214_Z"
-trigger1 = power >= 500   ;AR: C = EX, 500 meter
+trigger1 = power >= 1000   ;Abstract Reordered: the EX air grab costs a full bar
 trigger1 = (var(10):=3)||1
 trigger1 = (var(37):=1)+(var(36):=0)||1
 trigger2 = AILevel <= 0 ;AI Off
@@ -2027,7 +2027,27 @@ trigger3 = command = "ar_x"
 trigger3 = (var(10):=2)||1
 
 ;---------------------------------------------------------------------------
-;623xyz
+;Abstract Reordered: 236 rekka - 236 + A/B/C again after a 236 that hit or was blocked = Soil Tilling (command grab, no meter)
+[State -1, AR 236 rekka grab]
+type = ChangeState
+value = 1000
+triggerall = !ishelper
+triggerall = AILevel <= 0
+triggerall = RoundState = 2
+triggerall = statetype != A
+triggerall = stateno = 1100
+triggerall = movecontact
+triggerall = (var(62):=1)||1
+trigger1 = command = "236_Z"
+trigger1 = (var(10):=3)||1
+trigger1 = (var(37):=0)||1
+trigger2 = command = "236_Y"
+trigger2 = (var(10):=2)||1
+trigger2 = (var(37):=0)||1
+trigger3 = command = "236_X"
+trigger3 = (var(10):=1)||1
+trigger3 = (var(37):=0)||1
+
 [State -1, 623]
 type = ChangeState
 value = 1100
@@ -2102,6 +2122,21 @@ trigger6 = (var(10):=3)||1
 ;===========================================================================
 
 ;---------------------------------------------------------------------------
+;Abstract Reordered: the EX Flower Parasol Charge (236C) cancels into her forward dash on hit or block
+[State -1, AR 236C dash cancel]
+type = ChangeState
+value = 100
+triggerall = !ishelper
+triggerall = AILevel <= 0
+triggerall = RoundState = 2
+triggerall = stateno = 1100
+triggerall = var(10) >= 3
+triggerall = movecontact
+triggerall = command = "FF" || (command = "ar_x" && command = "holdfwd")
+trigger1 = var(8):=(var(8)+1)
+ctrl = 1
+
+
 ;Run Fwd
 [State -1, Run Fwd]
 type = ChangeState

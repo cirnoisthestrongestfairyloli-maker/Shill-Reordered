@@ -106,16 +106,23 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 			}
 		}
-		# YUUKA harshest scaling: from hit 3 each hit loses 10% (floor 25%), and a combo that took 10% of life is cut to 65%
+		# YUUKA slightly harsher scaling: from hit 4 each hit loses 5% (floor 45%), and a combo that took 12% of life is cut to 85%.
+		# Not during her Level 3: it adds no scaling of its own, so it keeps the shared 80% floor (always above 60% of its damage)
 		if numenemy {
 			if enemyNear, name = "Yuuka_RP" {
-				# no 80% floor for her big supers: they scale like any other hit
-				map(_ar_lv3) := 0;
-				if getHitVar(hitcount) > 2 {
-					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.10 * (getHitVar(hitcount) - 2) < 0.25, 0.25, 1 - 0.10 * (getHitVar(hitcount) - 2));
+				if map(_ar_lv3) != 1 {
+					if getHitVar(hitcount) > 3 {
+						map(_ar_scale) := map(_ar_scale) * cond(1 - 0.05 * (getHitVar(hitcount) - 3) < 0.45, 0.45, 1 - 0.05 * (getHitVar(hitcount) - 3));
+					}
+					if (map(_ar_comboStartLife) - life) >= lifeMax * 0.12 {
+						map(_ar_scale) := map(_ar_scale) * 0.85;
+					}
 				}
-				if (map(_ar_comboStartLife) - life) >= lifeMax * 0.10 {
-					map(_ar_scale) := map(_ar_scale) * 0.65;
+				# Twin Spark (state 4100-4199) scales, but never below 50%
+				if (enemyNear, stateno) >= 4100 && (enemyNear, stateno) <= 4199 {
+					if map(_ar_scale) < 0.5 {
+						map(_ar_scale) := 0.5;
+					}
 				}
 			}
 		}

@@ -40,11 +40,48 @@ channel = 0
 type = HitDef
 trigger1 = animelemtime(2)>=0 && animelemtime(3)<0
 trigger1 = var(30)=0 ;Throw Limited
+trigger1 = var(62) != 1
 attr = S,ST
 hitflag = M-
 guardflag = 
 fall.animtype = Diagup
 priority = 7,Miss
+damage = 0,0
+pausetime = 0,0
+sparkno = -1
+hitsound = -1
+yaccel = 0.5
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = 0
+guard.cornerpush.veloff = 0
+airguard.cornerpush.veloff = 0
+p1facing = 1
+p2facing = 1
+id = 1000
+numhits = 0
+
+[State 1000, AR rekka pull]
+type = TargetBind
+triggerall = var(62) = 1
+triggerall = numtarget
+triggerall = !movecontact
+triggerall = target, MoveType = H
+trigger1 = animelemtime(2) >= -6 && animelemtime(3) < 0
+pos = 40, target, Pos Y - Pos Y
+ignorehitpause = 1
+
+
+[State 1000, AR hit grab]
+type = HitDef
+trigger1 = animelemtime(2)>=0 && animelemtime(3)<0
+trigger1 = var(30)=0 ;Throw Limited
+trigger1 = var(62) = 1 ;Abstract Reordered: from 236 it is a hit grab (hits opponents in hitstun / air) so it combos
+attr = S,NA
+hitflag = MAFD
+guardflag = 
+fall.animtype = Diagup
+priority = 7,Hit
 damage = 0,0
 pausetime = 0,0
 sparkno = -1
@@ -292,7 +329,7 @@ value = 1051
 type = targetstate
 trigger1 = animelemtime(20)=0
 id = 1600
-value = 1052
+value = 7804
 
 [State 200, PSND]
 type = PlaySnd
@@ -610,6 +647,26 @@ value = 1052
 [State 1052, Selfstate]
 type = selfstate
 trigger1 = animelemtime(2)>=60
+value = ifelse(!alive,5150,5120)
+
+;---------------------------------------------------------------------------
+; Abstract Reordered: EX air grab hitstate - the opponent stays down for about 1.7 seconds (hittable OTG)
+[Statedef 7804]
+type = L
+movetype = H
+physics = N
+velset = 0,0
+ctrl = 0
+sprpriority = 0
+
+[State 7804, Anim]
+type = ChangeAnim2
+trigger1 = time = 0
+value = 4151
+
+[State 7804, Get up]
+type = SelfState
+trigger1 = time >= 100
 value = ifelse(!alive,5150,5120)
 
 ;---------------------------------------------------------------------------
@@ -1546,8 +1603,8 @@ ground.hittime = 26+3*((var(42)=1))
 air.hittime = 26+3*((var(42)=1))
 guard.hittime = 20
 guard.slidetime = 20
-ground.velocity = -(2.0-cond((var(10)>=3),cond(animelemno(0)=19,1.5,2.0),0))*ifelse(p2dist x<0,-1,1),-8.0+cond((var(10)>=3),cond(animelemno(0)=19,-3.0,8.0),0.0)
-air.velocity = -(2.0-cond((var(10)>=3),cond(animelemno(0)=19,1.5,2.0),0))*ifelse(p2dist x<0,-1,1),-8.0+cond((var(10)>=3),cond(animelemno(0)=19,-3.0,6.0),0.0)
+ground.velocity = -(2.0-cond((var(10)>=3),cond(animelemno(0)=19,1.5,2.0),0))*ifelse(p2dist x<0,-1,1),-8.0+cond((var(10)>=3),cond(animelemno(0)=19,-6.0,8.0),0.0)
+air.velocity = -(2.0-cond((var(10)>=3),cond(animelemno(0)=19,1.5,2.0),0))*ifelse(p2dist x<0,-1,1),-8.0+cond((var(10)>=3),cond(animelemno(0)=19,-6.0,6.0),0.0)
 getpower = (26-13*(var(10)>=3))*(prevstateno!=1900),(26-13*(var(10)>=3))*(prevstateno!=1900)
 givepower = (13-7*(var(10)>=3)),(13-7*(var(10)>=3))
 yaccel = 0.5
@@ -2245,10 +2302,10 @@ ground.slidetime = 24
 ground.hittime = 24
 guard.slidetime = 21
 guard.hittime = 21
-ground.velocity = -1.2,-9.5-0.5*((root,var(10)) >= 2)-0.5*((root,var(10)) >= 3)
+ground.velocity = -1.2,-12.5-0.5*((root,var(10)) >= 2)-0.5*((root,var(10)) >= 3)
 air.animtype = Back
 airguard.velocity = -1.0,-2.0
-air.velocity = -1.2,-9.5-0.5*((root,var(10)) >= 2)-0.5*((root,var(10)) >= 3)
+air.velocity = -1.2,-12.5-0.5*((root,var(10)) >= 2)-0.5*((root,var(10)) >= 3)
 yaccel = 0.5
 fall = 1
 air.fall = 1

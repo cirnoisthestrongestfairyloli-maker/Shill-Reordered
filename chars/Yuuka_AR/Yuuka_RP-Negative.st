@@ -17,7 +17,7 @@ ignorehitpause = 1
 type = PowerAdd
 triggerall = !IsHelper
 trigger1 = var(37) = 1 && var(36) = 0 && StateNo = [1000, 1899]
-value = -500
+value = -500*(1+(StateNo = [1600,1699])) ;Abstract Reordered: the EX air grab (1600) costs a full bar
 ignorehitpause = 1
 
 [State -2, AR EX paid]
@@ -317,7 +317,7 @@ var(15) = 0
 [State -2, Final Dampen]
 type = null
 trigger1 = (stateno!=[2000,4999])
-trigger1 = (fvar(11):=ifelse(fvar(9)>fvar(10),fvar(9),fvar(10))*ifelse(var(4)>0,0.5,1)) || 1
+trigger1 = (fvar(11):=ifelse(fvar(9)>fvar(10),fvar(9),fvar(10))*ifelse(var(4)>0,0.5,1)*0.92) || 1 ;Abstract Reordered: normals and specials do 8% less (supers are unchanged)
 ignorehitpause = 1
 
 [State -2, Final Dampen]

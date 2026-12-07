@@ -886,6 +886,11 @@ SprPriority = -1
 anim = 30050
 velset = 0,0
 
+[State 30050, AR strike order]
+type = ChangeState
+trigger1 = (root, map(ar_myongo)) = 1 && (root, var(54)) = 0
+value = 7785
+
 [State 0, ModifyExplod]
 type = palfx
 trigger1 = root,stateno != 4100

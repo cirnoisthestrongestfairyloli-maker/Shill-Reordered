@@ -534,6 +534,44 @@ fvar(10) = (root,fvar(10))*0.85*cond(root,fvar(10)>=1.0,(root,fvar(30)),1.0)
 ignorehitpause = 1
 persistent = 0
 
+[State 1110, Seal]
+type = RootMapAdd
+trigger1 = movehit
+map = "ar_seal"
+value = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 1110, Through the border]
+type = VarSet
+trigger1 = var(2) = 0 && (root, map(ar_wallon)) = 1
+trigger1 = abs(pos x - (root, map(ar_wallx))) < 18
+var(2) = 1
+
+[State 1110, Turn after them]
+type = Turn
+trigger1 = var(2) = 1 && p2dist x < -20
+
+[State 1110, Turned]
+type = VarSet
+trigger1 = var(2) = 1 && p2dist x < -20
+var(2) = 2
+
+[State 1110, Aim]
+type = VarSet
+trigger1 = var(2) > 0 && numenemy
+fvar(2) = ((enemynear, pos y) - 40 - pos y) * 0.12
+
+[State 1110, Aim limit]
+type = VarSet
+trigger1 = var(2) > 0 && abs(fvar(2)) > 4
+fvar(2) = ifelse(fvar(2) > 0, 4, -4)
+
+[State 1110, Curve]
+type = VelSet
+trigger1 = var(2) > 0 && numenemy
+y = fvar(2)
+
 [State 1110, CS]
 type = changestate
 trigger1 = movecontact || movereversed || movehit
@@ -644,7 +682,7 @@ facing = 1
 [State 1200, PosAdd]
 type = PosAdd
 trigger1 = Time >= 8 ;Abstract Reordered: quicker teleport
-x = ifelse(var(10)>=3,50,ifelse(var(10)>=2,26,Floor(P2Dist X-100+200*(var(10)=3))))
+x = ifelse(command = "holdfwd", Floor(P2Dist X+60), ifelse(var(10)>=3,50,ifelse(var(10)>=2,26,Floor(P2Dist X-100+200*(var(10)=3)))))
 
 [State 1200, PosSet]
 type = PosSet
@@ -966,6 +1004,7 @@ ctrl = 1
 ;---------------------------------------------------------------------------
 ; Dimensional Rift - Z Version
 [Statedef 1204]
+facep2 = 1
 type = A
 movetype = A
 physics = N

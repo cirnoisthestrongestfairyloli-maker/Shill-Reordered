@@ -704,6 +704,13 @@ guard.cornerpush.veloff = 0
 airguard.cornerpush.veloff = 0
 yaccel = .45
 
+[State 7766, Seal burst]
+type = RootMapSet
+trigger1 = movehit && (root, map(ar_seal)) >= 3
+map = "ar_pend"
+value = 14
+ignorehitpause = 1
+
 [State 7766, End]
 type = ChangeState
 trigger1 = MoveContact
@@ -817,11 +824,237 @@ facing = 1
 [State 7770, Teleport]
 type = PosAdd
 trigger1 = Time = 8
-x = ifelse(var(10)>=3,50,ifelse(var(10)>=2,26,Floor(P2Dist X-100)))
+x = ifelse(command = "holdfwd", Floor(P2Dist X+60), ifelse(var(10)>=3,50,ifelse(var(10)>=2,26,Floor(P2Dist X-100))))
+
+[State 7770, Face them]
+type = Turn
+trigger1 = Time = 9 && p2dist x < 0
 
 [State 7770, Back to the air]
 type = ChangeState
 trigger1 = Time >= 9
 value = 50
 ctrl = 1
+
+;---------------------------------------------------------------------------
+; Back + X: plant a standing border
+[Statedef 7774]
+type = U
+movetype = A
+physics = N
+anim = 1100
+ctrl = 0
+velset = 0,0
+facep2 = 1
+poweradd = 25
+
+[State 7774, Air]
+type = VelSet
+trigger1 = StateType = A
+y = 0.3
+
+[State 7774, Sound]
+type = PlaySnd
+trigger1 = Time = 8
+value = 1100,0
+
+[State 7774, Wall]
+type = Helper
+trigger1 = Time = 8
+trigger1 = NumHelper(7775) = 0
+helpertype = normal
+name = "Wall"
+id = 7775
+stateno = 7775
+pos = 62, -50
+postype = p1
+ownpal = 1
+
+[State 7774, End]
+type = ChangeState
+trigger1 = Time >= 24
+value = ifelse(StateType = A, 50, 0)
+ctrl = 1
+
+; the standing border: bounces the opponent back off it (twice at most), curves her amulets
+[Statedef 7775]
+type = A
+movetype = A
+physics = N
+anim = 7764
+velset = 0,0
+sprpriority = 2
+juggle = 0
+
+[State 7775, Where]
+type = RootMapSet
+trigger1 = 1
+map = "ar_wallx"
+value = floor(pos x)
+ignorehitpause = 1
+
+[State 7775, On]
+type = RootMapSet
+trigger1 = 1
+map = "ar_wallon"
+value = 1
+ignorehitpause = 1
+
+[State 7775, No shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+ignorehitpause = 1
+
+[State 7775, Look]
+type = Trans
+trigger1 = 1
+trans = addalpha
+alpha = 190, 256
+ignorehitpause = 1
+
+[State 7775, Not hittable]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+ignorehitpause = 1
+
+[State 7775, Face them]
+type = Turn
+trigger1 = p2dist x < -6
+
+[State 7775, Cooldown]
+type = VarAdd
+trigger1 = var(2) > 0
+var(2) = -1
+
+[State 7775, Again]
+type = MoveHitReset
+trigger1 = var(2) = 1
+
+[State 7775, Hit]
+type = HitDef
+trigger1 = Time >= 6 && !MoveContact && var(2) = 0 && var(3) < 2
+attr = S, SP
+hitflag = MAF
+guardflag = MA
+animtype = Hard
+air.animtype = Back
+damage = 22, 2
+pausetime = 0, 10
+sparkno = S8000
+guard.sparkno = -1
+sparkxy = -6, 0
+hitsound = s1, 2
+guardsound = s2, 0
+ground.type = High
+ground.slidetime = 20
+ground.hittime = 30
+guard.hittime = 16
+air.hittime = 34
+guard.dist = 0
+ground.velocity = -4.5, -5.5
+guard.velocity = -6
+air.velocity = -4.5, -5.5
+airguard.velocity = -4, -3
+fall = 1
+fall.recover = 0
+yaccel = .45
+getpower = 15, 0
+givepower = 10, 10
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+guard.cornerpush.veloff = 0
+airguard.cornerpush.veloff = 0
+
+[State 7775, Touched]
+type = VarAdd
+trigger1 = MoveContact && var(2) = 0
+var(3) = 1
+ignorehitpause = 1
+
+[State 7775, Touched cooldown]
+type = VarSet
+trigger1 = MoveContact && var(2) = 0
+var(2) = 45
+ignorehitpause = 1
+
+[State 7775, Off]
+type = RootMapSet
+trigger1 = Time >= 300
+trigger2 = var(3) >= 2 && var(2) <= 30
+trigger3 = Root, MoveType = H && Root, StateNo != [120,155]
+trigger4 = RoundState > 2
+map = "ar_wallon"
+value = 0
+ignorehitpause = 1
+
+[State 7775, End]
+type = ChangeState
+trigger1 = Time >= 300
+trigger2 = var(3) >= 2 && var(2) <= 30
+trigger3 = Root, MoveType = H && Root, StateNo != [120,155]
+trigger4 = RoundState > 2
+value = 7767
+
+; the three seals going off
+[Statedef 7776]
+type = A
+movetype = A
+physics = N
+anim = 7776
+velset = 0,0
+sprpriority = 6
+juggle = 0
+
+[State 7776, Draw]
+type = AngleDraw
+trigger1 = 1
+scale = 2, 2
+ignorehitpause = 1
+
+[State 7776, Sound]
+type = PlaySnd
+trigger1 = Time = 0
+value = 1100,1
+
+[State 7776, Not hittable]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+ignorehitpause = 1
+
+[State 7776, Hit]
+type = HitDef
+trigger1 = !MoveContact && Time < 8
+attr = S, SP
+hitflag = MAFD
+guardflag = MA
+animtype = Hard
+air.animtype = Back
+damage = 95, 0
+priority = 7, Hit
+pausetime = 0, 14
+sparkno = S8000
+sparkxy = 0, 0
+hitsound = s1, 2
+ground.type = High
+ground.slidetime = 30
+ground.hittime = 40
+air.hittime = 40
+down.hittime = 40
+ground.velocity = -1, -9.5
+air.velocity = -1, -8.5
+down.velocity = -1, -8
+fall = 1
+fall.recover = 0
+yaccel = .42
+getpower = 0, 0
+givepower = 20, 20
+
+[State 7776, End]
+type = DestroySelf
+trigger1 = AnimTime = 0
 

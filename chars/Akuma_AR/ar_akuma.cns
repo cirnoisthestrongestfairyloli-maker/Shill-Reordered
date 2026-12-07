@@ -556,3 +556,59 @@ type = ChangeState
 trigger1 = Time >= 16
 value = 50
 ctrl = 1
+
+;---- Abstract Reordered: Demon Raid feint (X): vanish and land behind them (hold back: in front)
+[Statedef 7795]
+type = A
+movetype = I
+physics = N
+anim = 41
+ctrl = 0
+velset = 0, 0
+
+[State 7795, sound]
+type = PlaySnd
+trigger1 = Time = 0
+value = s1080, 8
+
+[State 7795, gone]
+type = AssertSpecial
+trigger1 = Time < 11
+flag = invisible
+flag2 = noshadow
+
+[State 7795, safe]
+type = NotHitBy
+trigger1 = Time < 11
+value = SCA
+time = 1
+
+[State 7795, through]
+type = PlayerPush
+trigger1 = Time < 11
+value = 0
+
+[State 7795, land]
+type = PosSet
+trigger1 = Time = 9
+y = 0
+
+[State 7795, side]
+type = PosAdd
+trigger1 = Time = 9 && NumEnemy
+x = ifelse(command = "holdback", p2dist x - 55, p2dist x + 55)
+
+[State 7795, face]
+type = Turn
+trigger1 = Time = 10 && p2dist x < 0
+
+[State 7795, feet]
+type = ChangeAnim
+trigger1 = Time = 10
+value = 47
+
+[State 7795, end]
+type = ChangeState
+trigger1 = Time >= 16
+value = 0
+ctrl = 1

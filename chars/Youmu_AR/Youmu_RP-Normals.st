@@ -1373,16 +1373,16 @@ ground.hittime = 25+3*(var(42))             ;Time opponent is in hit state
 air.hittime = 25+3*(var(42))             ;Time opponent is in hit state
 guard.slidetime = 17
 guard.hittime = 17
-ground.velocity = cond(var(53)>=2,-1.2,-3.0), cond(var(53)>=2,-10.0,-6.5)   ;AR: launcher at Spirit Level 2+
+ground.velocity = -3.0, -6.5   ;AR: launcher at Spirit Level 2+
 guard.velocity = -7.5
 air.type = Low                  ;Type: High, Low, Trip (def: same as ground.type)
-air.velocity = cond(var(53)>=2,-1.2,-3.0), cond(var(53)>=2,-8.5,-6.5)   ;AR: launcher at Spirit Level 2+
+air.velocity = -3.0, -6.5   ;AR: launcher at Spirit Level 2+
 getpower = 90,90
 givepower = 45,45
 ground.cornerpush.veloff = 0
 guard.cornerpush.veloff = 0
 air.cornerpush.veloff = 0
-yaccel = cond(var(53)>=2,0.42,0.75)   ;AR: launcher at Spirit Level 2+
+yaccel = 0.75   ;AR: launcher at Spirit Level 2+
 fall = 1
 fall.recover = 0
 p2facing = 1
@@ -1436,7 +1436,7 @@ persistent = 0
 [State 420, Custom Trip]
 type = TargetState
 triggerall = numtarget(420)
-triggerall = var(53) < 2   ;AR: no trip when it launches
+
 trigger1 = target,stateno!=[120,155]
 trigger1 = movehit=1 && !movereversed
 trigger1 = !target(420),ishelper

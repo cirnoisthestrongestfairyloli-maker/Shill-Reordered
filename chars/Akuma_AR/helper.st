@@ -812,6 +812,11 @@ type = varset
 trigger1 = !time
 var(10) = root, var(10)
 
+[State 3005, AR full charge]
+type = VarSet
+trigger1 = !time && prevstateno != 1780
+var(3) = ((root, map(ar_chg)) >= 13)
+
 [State 3005, Vel]
 type = velset
 trigger1 = time < 2 && var(2) > 1
@@ -855,6 +860,12 @@ supermovetime = 0
 pausemovetime = 0
 trans = add
 
+[State 3005, AR big]
+type = ModifyExplod
+trigger1 = var(3) = 1 && numexplod(1780)
+id = 1780
+scale = 1.05, 1.05
+
 [State 3005, Hit Number]
 type = varadd
 trigger1 = 1
@@ -896,6 +907,7 @@ sparkxy = -10, 0
 
 [State 3005, Hit]
 type = hitdef
+triggerall = var(3) = 0
 trigger1 = time >= ifelse(numtarget, 4, 0)
 priority = 4, Hit
 attr = S, SP
@@ -904,6 +916,45 @@ guard.dist = const(size.proj.attack.dist)
 animtype = Back
 hitflag = MAF
 guardflag = MA
+pausetime = 2, 12
+sparkno = -1
+guard.sparkno = -1
+sparkxy = -10, 0
+guardsound = s2,1
+ground.type = High
+ground.slidetime = 24
+ground.hittime = 24
+ground.velocity = ifelse(var(2) < 3, -5, -4), ifelse(var(2) < 3, 0, -5.25)
+guard.velocity = -10.52
+ground.cornerpush.veloff = 0
+air.velocity = -6.25, -5.25
+fall = (var(2) >= 3)
+air.fall = 1
+fall.recover = 0
+getpower = 0, 0
+givepower = 40, 40
+sprpriority = 4
+yaccel = 0.4850
+p2facing = ifelse((p2stateno != [5020, 5119]) && p2statetype != L, 1, 0)
+forcestand = 1
+ID = 1705
+palfx.time = 4
+palfx.add = 7,-120,-250
+palfx.mul = 256,256,256
+palfx.sinadd = 60,30,-50,6
+palfx.color = 0
+
+[State 3005, Hit full]
+type = hitdef
+triggerall = var(3) = 1
+trigger1 = time >= ifelse(numtarget, 4, 0)
+priority = 4, Hit
+attr = S, SP
+damage = 55,0
+guard.dist = const(size.proj.attack.dist)
+animtype = Back
+hitflag = MAF
+guardflag =
 pausetime = 2, 12
 sparkno = -1
 guard.sparkno = -1

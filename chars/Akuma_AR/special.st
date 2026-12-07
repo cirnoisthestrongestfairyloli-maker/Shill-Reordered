@@ -157,6 +157,30 @@ poweradd = 80
 ;trigger1 = !time && !AIlevel
 ;var(10) = ifelse(command = "QCF_z", 3, ifelse(command = "QCF_y", 2, 1))
 
+[State 1001, AR charge reset]
+type = MapSet
+trigger1 = Time = 0
+map = "ar_chg"
+value = 0
+
+[State 1001, AR charge count]
+type = MapAdd
+trigger1 = !AIlevel && AnimElemTime(8) = 0 && command = "holdp" && map(ar_chg) < 13
+map = "ar_chg"
+value = 1
+
+[State 1001, AR charge hold]
+type = ChangeAnim
+trigger1 = !AIlevel && AnimElemTime(8) = 0 && command = "holdp" && map(ar_chg) < 13
+value = 1001
+elem = 7
+
+[State 1001, AR charge full]
+type = PalFX
+trigger1 = map(ar_chg) >= 13 && AnimElemTime(9) < 0
+time = 1
+add = 160, -40, -40
+
 [State 1000, Hadouken]
 type = helper
 trigger1 = animelemtime(9) = 0

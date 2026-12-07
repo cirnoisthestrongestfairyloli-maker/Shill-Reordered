@@ -959,52 +959,6 @@ trigger1 = stateno = 45 && (prevstateno = [600,699] || prevstateno = [40600,4069
 trigger2 = stateno = 40045 && prevstateno = 45
 var(34) = var(34) - (var(34) & 3)
 
-;---------------------------------------------------------------------------
-;Abstract Reordered: Youmu, Spirit Level 2 or higher. 2C launches (see state 420): its hit gives her normals a
-;fresh juggle once per combo, and holding up follows the opponent with a high jump.
-[State -1, AR launcher reset]
-type = MapSet
-triggerall = !ishelper
-trigger1 = numenemy
-trigger1 = enemynear, movetype != H
-map = "ar_launch"
-value = 0
-ignorehitpause = 1
-
-[State -1, AR launcher juggle var(33)]
-type = VarSet
-triggerall = !ishelper
-triggerall = var(53) >= 2 && map(ar_launch) = 0
-trigger1 = stateno = 420 && movehit && numtarget
-var(33) = var(33) & 128   ;only 2C itself stays used, so it cannot loop
-ignorehitpause = 1
-
-[State -1, AR launcher juggle var(34)]
-type = VarSet
-triggerall = !ishelper
-triggerall = var(53) >= 2 && map(ar_launch) = 0
-trigger1 = stateno = 420 && movehit && numtarget
-var(34) = 0
-ignorehitpause = 1
-
-[State -1, AR launcher used]
-type = MapSet
-triggerall = !ishelper
-triggerall = var(53) >= 2
-trigger1 = stateno = 420 && movehit && numtarget
-map = "ar_launch"
-value = 1
-ignorehitpause = 1
-
-[State -1, AR launcher follow]
-type = ChangeState
-value = 7770
-triggerall = !ishelper && RoundState = 2
-triggerall = var(53) >= 2
-triggerall = stateno = 420 && movehit && numtarget
-trigger1 = AILevel <= 0 && command = "holdup"
-trigger2 = AILevel > 0 && Random < 120
-
 ;Abstract Reordered: burst gauge (var(35)) HUD
 ;Abstract Reordered: burst HUD - Touma's BURST gauge, recoloured, just under the lifebar.
 ;var(35) = cooldown ticks (4500 = just used, 0 = ready). Anims 9660-9668, explod IDs = anims.
@@ -1633,6 +1587,45 @@ triggerall = RoundState = 2
 trigger1 = ctrl
 
 ;Abstract Reordered: X = Half-Ghost (Myon joins in for 4-10 s, her hits repeat). Costs 400 spirit (needs 500+), state 4100.
+[State -1, AR Myon strike]
+type = MapSet
+triggerall = !ishelper
+triggerall = AILevel <= 0 && RoundState = 2 && movetype != H && var(54) = 0
+triggerall = var(50) >= 80 && var(50) < 950 && map(ar_myoncd) = 0 && numhelper(30050)
+triggerall = command = "ar_x"
+trigger1 = command != "holdfwd" && command != "holdback" && command != "holdup"
+map = "ar_myongo"
+value = 1
+
+[State -1, AR Myon cost]
+type = VarAdd
+triggerall = !ishelper
+trigger1 = map(ar_myongo) = 1 && map(ar_myoncd) = 0
+var(50) = -80
+
+[State -1, AR Myon wait]
+type = MapSet
+triggerall = !ishelper
+trigger1 = map(ar_myongo) = 1 && map(ar_myoncd) = 0
+map = "ar_myoncd"
+value = 90
+
+[State -1, AR cross-up dash]
+type = ChangeState
+triggerall = !ishelper
+value = 7790
+triggerall = RoundState = 2 && statetype != A && var(53) >= 2 && map(ar_cross) = 0
+triggerall = (stateno = 220 || stateno = 225 || stateno = 420) && movecontact
+trigger1 = AILevel <= 0
+trigger1 = command = "FF" || (command = "holdfwd" && command != "holdback" && command = "a")
+
+[State -1, AR cross-up used]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 7790
+map = "ar_cross"
+value = 1
+
 [State -1, AR Half-Ghost]
 type = ChangeState
 value = 4100

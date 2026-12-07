@@ -1398,7 +1398,109 @@ map = "ar_llife"
 value = Life
 ignorehitpause = 1
 
-;Abstract Reordered: Ashura Senku cooldown, shown on the lifebar tab
+;Abstract Reordered: Satsui no Hado (fills on damage dealt and taken; full = 8 s of free Ashura Senku)
+[State -1, AR satsui round reset]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+map = "ar_satsui"
+value = 0
+
+[State -1, AR mode round reset]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState != 2
+map = "ar_mode"
+value = 0
+
+[State -1, AR satsui dealt]
+type = MapAdd
+triggerall = !IsHelper
+triggerall = RoundState = 2 && map(ar_mode) <= 0 && numenemy
+triggerall = map(ar_elife) > (enemynear, life)
+trigger1 = enemynear, movetype = H
+map = "ar_satsui"
+value = floor((map(ar_elife) - (enemynear, life)) * 1.8)
+ignorehitpause = 1
+
+[State -1, AR satsui taken]
+type = MapAdd
+triggerall = !IsHelper
+triggerall = RoundState = 2 && map(ar_mode) <= 0
+trigger1 = map(ar_mylife) > life
+map = "ar_satsui"
+value = floor((map(ar_mylife) - life) * 2.2)
+ignorehitpause = 1
+
+[State -1, AR enemy life]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = numenemy
+map = "ar_elife"
+value = enemynear, life
+ignorehitpause = 1
+
+[State -1, AR my life]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mylife"
+value = life
+ignorehitpause = 1
+
+[State -1, AR mode drain]
+type = MapAdd
+triggerall = !IsHelper
+trigger1 = map(ar_mode) > 0
+map = "ar_mode"
+value = -1
+
+[State -1, AR mode start]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState = 2 && map(ar_satsui) >= 1000 && map(ar_mode) <= 0
+map = "ar_mode"
+value = 480
+ignorehitpause = 1
+
+[State -1, AR mode sound]
+type = PlaySnd
+triggerall = !IsHelper
+trigger1 = map(ar_mode) = 480
+value = s3,3
+
+[State -1, AR mode spent]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = map(ar_mode) > 0
+map = "ar_satsui"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR mode no recharge]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = map(ar_mode) > 0
+map = "ar_ash"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR mode glow]
+type = PalFX
+triggerall = !IsHelper
+trigger1 = map(ar_mode) > 0 && movetype != H
+time = 1
+add = 30, -20, 20
+sinadd = 80, 0, 60, 24
+
+[State -1, AR ashura ready flash]
+type = PalFX
+triggerall = !IsHelper
+trigger1 = map(ar_ash) = 1
+time = 8
+add = 140, 60, 170
+
+;Abstract Reordered: Ashura Senku cooldown
 [State -1, AR ashura round reset]
 type = MapSet
 triggerall = !IsHelper
@@ -1429,7 +1531,7 @@ type = MapSet
 triggerall = !IsHelper
 trigger1 = 1
 map = "ar_mlabel"
-value = 22
+value = 27
 ignorehitpause = 1
 
 [State -1, AR lifebar ar_meter]
@@ -1437,15 +1539,15 @@ type = MapSet
 triggerall = !IsHelper
 trigger1 = 1
 map = "ar_meter"
-value = 1000.0 * (180 - map(ar_ash)) / 180.0
+value = ifelse(map(ar_mode) > 0, 1000.0 * map(ar_mode) / 480.0, map(ar_satsui))
 ignorehitpause = 1
 
 [State -1, AR shared gauge]
 type = MapSet
-triggerall = !IsHelper && map(_ar_gshare) > 0
+triggerall = !IsHelper && map(_ar_gshare) > 0 && map(ar_mode) <= 0
 trigger1 = 1
-map = "ar_ash"
-value = 180 - (map(_ar_gshare) - 1) * 0.18
+map = "ar_satsui"
+value = map(_ar_gshare) - 1
 ignorehitpause = 1
 
 [State -1, AR lifebar ar_bhas]
@@ -1674,6 +1776,15 @@ trigger2 = (stateno=[200,699]) && movecontact
 ;===========================================================================
 
 ;Abstract Reordered: Demon Raid follow-ups (A / B = Demon Blade, C = Demon Guillotine)
+[State -1, AR raid teleport]
+type = ChangeState
+triggerall = !IsHelper
+value = 7795
+triggerall = !AIlevel && RoundState = 2 && statetype = A
+triggerall = command = "ar_x"
+triggerall = (stateno = [1300,1302]) || stateno = 2300
+trigger1 = time = [16,28]
+
 [State -1, Demon Blade]
 type = ChangeState
 triggerall = command = "a" || command = "b"
@@ -1934,6 +2045,8 @@ triggerall = RoundState = 2
 triggerall = command = "holdback"
 trigger1 = ctrl
 trigger2 = stateno = 100
+trigger3 = map(ar_mode) > 0 && stateno = [200, 699]
+trigger3 = movecontact
 value = 1401
 
 [State -1, AR ashura forward]
@@ -1946,6 +2059,8 @@ triggerall = RoundState = 2
 triggerall = command != "holdback"
 trigger1 = ctrl
 trigger2 = stateno = 100
+trigger3 = map(ar_mode) > 0 && stateno = [200, 699]
+trigger3 = movecontact
 value = 1400
 
 [State -1, Oboro Throw]

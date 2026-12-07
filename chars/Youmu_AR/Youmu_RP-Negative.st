@@ -3,6 +3,82 @@
 ;---------------------------------------------------------------------------
 [Statedef -2]
 
+;---- Abstract Reordered: Myon order, iaido / cross-up limits, MAX spirit risk
+[State -2, AR myon cooldown]
+type = MapAdd
+triggerall = !ishelper
+trigger1 = map(ar_myoncd) > 0
+map = "ar_myoncd"
+value = -1
+
+[State -2, AR myon drop]
+type = MapSet
+triggerall = !ishelper
+trigger1 = RoundState != 2 || movetype = H
+map = "ar_myongo"
+value = 0
+
+[State -2, AR iai reset]
+type = MapSet
+triggerall = !ishelper
+trigger1 = numenemy
+trigger1 = enemynear, movetype != H
+map = "ar_iai"
+value = 0
+ignorehitpause = 1
+
+[State -2, AR cross reset]
+type = MapSet
+triggerall = !ishelper
+trigger1 = numenemy
+trigger1 = enemynear, movetype != H
+map = "ar_cross"
+value = 0
+ignorehitpause = 1
+
+[State -2, AR MAX takes more]
+type = LifeAdd
+triggerall = !ishelper
+trigger1 = RoundState = 2 && alive && map(ar_max) = 1 && map(ar_hp) > life
+value = -ceil((map(ar_hp) - life) * 0.2)
+absolute = 1
+ignorehitpause = 1
+
+[State -2, AR hp]
+type = MapSet
+triggerall = !ishelper
+trigger1 = 1
+map = "ar_hp"
+value = life
+ignorehitpause = 1
+
+[State -2, AR max flag]
+type = MapSet
+triggerall = !ishelper
+trigger1 = 1
+map = "ar_max"
+value = (var(50) >= 950)
+ignorehitpause = 1
+
+[State -2, AR MAX speed 20]
+type = PosAdd
+triggerall = !ishelper
+trigger1 = var(50) >= 950 && stateno = 20
+x = vel x * 0.35
+
+[State -2, AR MAX speed 100]
+type = PosAdd
+triggerall = !ishelper
+trigger1 = var(50) >= 950 && stateno = 100
+x = vel x * 0.25
+
+[State -2, AR MAX speed 50]
+type = PosAdd
+triggerall = !ishelper
+trigger1 = var(50) >= 950 && stateno = 50
+x = vel x * 0.2
+
+
 ;---------------------------------------------------------------------------
 ; Abstract Reordered: her own proration is off (the shared AR combo scaling does it): fvar(10) stays 1 so fvar(11) = 1
 [State -2, AR own proration off]

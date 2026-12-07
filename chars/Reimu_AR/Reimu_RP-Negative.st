@@ -3,6 +3,139 @@
 ;---------------------------------------------------------------------------
 [Statedef -2]
 
+;---- Abstract Reordered: seal tags and floating
+[State -2, AR seal round reset]
+type = MapSet
+triggerall = !ishelper
+trigger1 = RoundState < 2
+map = "ar_seal"
+value = 0
+
+[State -2, AR wall round reset]
+type = MapSet
+triggerall = !ishelper
+trigger1 = RoundState < 2 || NumHelper(7775) = 0
+map = "ar_wallon"
+value = 0
+
+[State -2, AR seal cap]
+type = MapSet
+triggerall = !ishelper
+trigger1 = map(ar_seal) > 3
+map = "ar_seal"
+value = 3
+ignorehitpause = 1
+
+[State -2, AR seal mark 1]
+type = Explod
+triggerall = !ishelper
+trigger1 = map(ar_seal) >= 1 && numenemy && RoundState = 2
+anim = 1110
+postype = p2
+pos = -22, -108
+bindtime = 1
+removetime = 1
+scale = .4, .4
+sprpriority = 7
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, AR seal mark 2]
+type = Explod
+triggerall = !ishelper
+trigger1 = map(ar_seal) >= 2 && numenemy && RoundState = 2
+anim = 1110
+postype = p2
+pos = 0, -108
+bindtime = 1
+removetime = 1
+scale = .4, .4
+sprpriority = 7
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, AR seal mark 3]
+type = Explod
+triggerall = !ishelper
+trigger1 = map(ar_seal) >= 3 && numenemy && RoundState = 2
+anim = 1110
+postype = p2
+pos = 22, -108
+bindtime = 1
+removetime = 1
+scale = .4, .4
+sprpriority = 7
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, AR seal rain]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 1300 && movehit && map(ar_seal) >= 3
+map = "ar_pend"
+value = 8
+ignorehitpause = 1
+
+[State -2, AR seal wait]
+type = MapAdd
+triggerall = !ishelper
+trigger1 = map(ar_pend) > 1 && stateno != 1300
+map = "ar_pend"
+value = -1
+
+[State -2, AR seal burst]
+type = Helper
+triggerall = !ishelper
+trigger1 = map(ar_pend) = 1 && numenemy
+trigger1 = enemynear, movetype = H
+helpertype = normal
+name = "Seal Burst"
+id = 7776
+stateno = 7776
+postype = p2
+pos = 0, -40
+ownpal = 1
+
+[State -2, AR seal spent]
+type = MapSet
+triggerall = !ishelper
+trigger1 = map(ar_pend) = 1 && numenemy
+trigger1 = enemynear, movetype = H
+map = "ar_seal"
+value = 0
+
+[State -2, AR seal done]
+type = MapSet
+triggerall = !ishelper
+trigger1 = map(ar_pend) = 1
+map = "ar_pend"
+value = 0
+
+[State -2, AR float reset]
+type = MapSet
+triggerall = !ishelper
+trigger1 = statetype != A
+map = "ar_float"
+value = 0
+
+[State -2, AR float]
+type = VelSet
+triggerall = !ishelper
+triggerall = statetype = A && movetype != H && pos y < -20 && vel y >= 0
+triggerall = command = "holdup" && map(ar_float) < 60
+trigger1 = ctrl || stateno = 1101
+y = 0
+
+[State -2, AR float time]
+type = MapAdd
+triggerall = !ishelper
+triggerall = statetype = A && movetype != H && pos y < -20 && vel y >= 0
+triggerall = command = "holdup" && map(ar_float) < 60
+trigger1 = ctrl || stateno = 1101
+map = "ar_float"
+value = 1
+
+
 ;---------------------------------------------------------------------------
 ; Abstract Reordered: own proration is off (the shared AR combo scaling does it)
 [State -2, AR own proration off]

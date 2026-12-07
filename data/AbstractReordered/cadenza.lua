@@ -75,6 +75,8 @@ AR.data = {
 	['akuma_ar'] = {n = 59, plate_w = 147, bio_w = 1513, q = 3, vphd = true},
 	['goku_ar'] = {n = 60, plate_w = 146, bio_w = 1674, q = 3, vphd = true},
 	['index_ar'] = {n = 61, plate_w = 284, bio_w = 2157, q = 3, vphd = true},
+	['sumireko_ar'] = {n = 62, plate_w = 238, bio_w = 1753, q = 3, vphd = true},
+	['sanae_ar'] = {n = 63, plate_w = 238, bio_w = 1841, q = 3, vphd = true},
 }
 AR.random = {n = 99, plate_w = 185, bio_w = 758}
 AR.timeW = 169
@@ -1474,7 +1476,7 @@ hook.add('start.postMatch', 'abstractReorderedPostMatch', function()
 end)
 
 -- pause menu Command List: the character's art on the left, beside their movelist
-AR.movelistChars = {['akuma_ar'] = true, ['piccolo_ar'] = true, ['saber_ar'] = true, ['reimu_ar'] = true, ['haruhi_ar'] = true, ['ichigo_ar'] = true, ['homura_ar'] = true, ['broly_ar'] = true, ['kuroko_ar'] = true,
+AR.movelistChars = {['sanae_ar'] = true, ['sumireko_ar'] = true, ['akuma_ar'] = true, ['piccolo_ar'] = true, ['saber_ar'] = true, ['reimu_ar'] = true, ['haruhi_ar'] = true, ['ichigo_ar'] = true, ['homura_ar'] = true, ['broly_ar'] = true, ['kuroko_ar'] = true,
 	['meisaku_ar'] = true, ['stocking_ar'] = true, ['sailor_mercury_ar'] = true, ['cureblack_ar'] = true, ['aoko_ar'] = true,
 	['jotaro_ar'] = true, ['ippo_ar'] = true, ['kamijo_ar'] = true, ['gokublack_ar'] = true, ['vegeta_ar'] = true,
 	['madoka_ar'] = true, ['sayaka_ar'] = true, ['sol_ar'] = true, ['kumagawa_ar'] = true, ['shiki_ar'] = true, ['taiga_ar'] = true, ['panty_ar'] = true,

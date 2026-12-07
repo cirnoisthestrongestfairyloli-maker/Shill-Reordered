@@ -126,6 +126,55 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 			}
 		}
+		# SUMIREKO gentle per-hit scaling (many multi-hit objects): from hit 5 each hit loses 5% (floor 40%).
+		# Not during her Level 3, which keeps the shared 80% floor
+		if numenemy {
+			if enemyNear, name = "Sumireko_THIZ" {
+				if map(_ar_lv3) != 1 && getHitVar(hitcount) > 4 {
+					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.05 * (getHitVar(hitcount) - 4) < 0.4, 0.4, 1 - 0.05 * (getHitVar(hitcount) - 4));
+				}
+			}
+		}
+		# SANAE light per-hit scaling (her strong moves are limited by gauges): from hit 6 each hit loses 5% (floor 45%).
+		# Not during her Level 3s
+		if numenemy {
+			if enemyNear, name = "Sanae_RP" {
+				if map(_ar_lv3) != 1 && getHitVar(hitcount) > 5 {
+					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.05 * (getHitVar(hitcount) - 5) < 0.45, 0.45, 1 - 0.05 * (getHitVar(hitcount) - 5));
+				}
+			}
+		}
+		# REIMU: her projectiles (amulets, Border) never scale below 70%; close-range strings lose 9% a hit from
+		# hit 3 (floor 40%)
+		if numenemy {
+			if enemyNear, name = "Reimu_RP" {
+				if (enemyNear, stateno) = [200, 699] || (enemyNear, stateno) = [1000, 1001] || (enemyNear, stateno) = [1201, 1204] || (enemyNear, stateno) = [1300, 1301] {
+					if getHitVar(hitcount) > 2 {
+						map(_ar_scale) := map(_ar_scale) * cond(1 - 0.09 * (getHitVar(hitcount) - 2) < 0.4, 0.4, 1 - 0.09 * (getHitVar(hitcount) - 2));
+					}
+				} else if map(_ar_scale) < 0.7 {
+					map(_ar_scale) := 0.7;
+				}
+			}
+		}
+		# YOUMU: strong single hits, harsh per hit: from hit 3 each hit loses 10% (floor 35%)
+		if numenemy {
+			if enemyNear, name = "Youmu_RP" {
+				if getHitVar(hitcount) > 2 {
+					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.10 * (getHitVar(hitcount) - 2) < 0.35, 0.35, 1 - 0.10 * (getHitVar(hitcount) - 2));
+				}
+			}
+		}
+		# AKUMA: the first 3 hits are full, then each hit loses 12% (floor 30%); Raging Demon (4000-4012) is never scaled
+		if numenemy {
+			if enemyNear, name = "Shin Akuma" {
+				if (enemyNear, stateno) = [4000, 4012] {
+					map(_ar_scale) := 1;
+				} else if getHitVar(hitcount) > 3 {
+					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.12 * (getHitVar(hitcount) - 3) < 0.3, 0.3, 1 - 0.12 * (getHitVar(hitcount) - 3));
+				}
+			}
+		}
 		# ERI very harsh scaling: from hit 2 each hit loses 14% (floor 15%), a combo that took 8% of life is halved,
 		# and her big supers get no 80% floor
 		if numenemy {

@@ -1657,6 +1657,13 @@ ownpal = 1
 facing = 1
 supermovetime = 40
 
+[State 1200, AR Iaido]
+type = ChangeState
+triggerall = !ishelper
+trigger1 = AILevel <= 0 && AnimElemTime(7) = 0 && !MoveContact
+trigger1 = (var(10) <= 1 && command = "holdx") || (var(10) = 2 && command = "holdy") || (var(10) >= 3 && command = "holdz")
+value = 7780
+
 [State 200, DamageSet]
 type = null
 trigger1 = var(10)<=1
@@ -1860,6 +1867,13 @@ stateno = 21200
 ownpal = 1
 facing = 1
 supermovetime = 40
+
+[State 1201, AR Iaido]
+type = ChangeState
+triggerall = !ishelper
+trigger1 = AILevel <= 0 && AnimElemTime(7) = 0 && !MoveContact
+trigger1 = (var(10) <= 1 && command = "holdx") || (var(10) = 2 && command = "holdy") || (var(10) >= 3 && command = "holdz")
+value = 7780
 
 [State 200, DamageSet]
 type = null

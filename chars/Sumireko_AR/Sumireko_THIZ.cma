@@ -1,0 +1,1024 @@
+;-| Button Remapping |-----------------------------------------------------
+; If the following lines are NOT preceded by semicolons, please
+; add them or remove the remap entirely since Ricepigeon is a
+; lazy bastard who forgets to remove it before releasing stuff
+; *facepalms*
+;[Remap]
+;x = x
+;y = y
+;z = b;z
+;a = s;a
+;b = a;b
+;c = c
+;s = z
+
+;-| Default Values |-------------------------------------------------------
+[Defaults]
+; Default value for the "time" parameter of a Command. Minimum 1.
+command.time = 15
+; Default value for the "buffer.time" parameter of a Command. Minimum 1,
+; maximum 30.
+command.buffer.time = 1
+
+;-| Single Button |---------------------------------------------------------
+[Command]
+name = "a"
+command = x
+time = 1
+
+[Command]
+name = "b"
+command = y
+time = 1
+
+[Command]
+name = "c"
+command = z
+time = 1
+
+[Command]
+name = "x"
+command = a
+time = 1
+
+[Command]
+name = "y"
+command = b
+time = 1
+
+[Command]
+name = "z"
+command = c
+time = 1
+
+[Command]
+name = "start"
+command = s
+time = 1
+
+[Command]
+name = "back"     ; REQUIRED for command buffering
+command = B
+time = 1
+
+[Command]
+name = "fwd"      ; REQUIRED for command buffering
+command = F
+time = 1
+
+[Command]
+name = "up"       ; REQUIRED for command buffering
+command = U
+time = 1
+
+[Command]
+name = "down"     ; REQUIRED for command buffering
+command = D
+time = 1
+
+[Command]
+name = "fwd2"     ; REQUIRED for command buffering
+command = F
+time = 1
+
+[Command]
+name = "fwd2"     ; REQUIRED for command buffering
+command = DF
+time = 1
+
+[Command]
+name = "fwd2"     ; REQUIRED for command buffering
+command = UF
+time = 1
+
+[Command]
+name = "back2"    ; REQUIRED for command buffering
+command = B
+time = 1
+
+[Command]
+name = "back2"    ; REQUIRED for command buffering
+command = UB
+time = 1
+
+[Command]
+name = "back2"    ; REQUIRED for command buffering
+command = DB
+time = 1
+
+[Command]
+name = "up2"
+command = U      ; REQUIRED for command buffering
+time = 1
+
+[Command]
+name = "up2"
+command = UB      ; REQUIRED for command buffering
+time = 1
+
+[Command]
+name = "up2"
+command = UF      ; REQUIRED for command buffering
+time = 1
+
+[Command]
+name = "down2"    ; REQUIRED for command buffering
+command = D
+time = 1
+
+[Command]
+name = "down2"    ; REQUIRED for command buffering
+command = DB
+time = 1
+
+[Command]
+name = "down2"    ; REQUIRED for command buffering
+command = DF
+time = 1
+
+;-| Hold Button |--------------------------------------------------------------
+[Command]
+name = "holdx"
+command = /a
+time = 1
+
+[Command]
+name = "holdy"
+command = /b
+time = 1
+
+[Command]
+name = "holdz"
+command = /c
+time = 1
+
+[Command]
+name = "holda"
+command = /x
+time = 1
+
+[Command]
+name = "holdb"
+command = /y
+time = 1
+
+[Command]
+name = "holdc"
+command = /z
+time = 1
+
+[Command]
+name = "holdstart"
+command = /s
+time = 1
+
+;-| Hold Dir |--------------------------------------------------------------
+[Command]
+name = "holdfwd" ;Required (do not remove)
+command = /$F
+time = 1
+
+[Command]
+name = "holddown" ;Required (do not remove)
+command = /$D
+time = 1
+
+[Command]
+name = "holdback" ;Required (do not remove)
+command = /$B
+time = 1
+
+[Command]
+name = "holdup" ;Required (do not remove)
+command = /$U
+time = 1
+
+;-| Double Tap |-----------------------------------------------------------
+[Command]
+name = "FF"     ;Required (do not remove)
+command = F, F
+time = 10
+buffer.time = 2
+
+[Command]
+name = "BB"     ;Required (do not remove)
+command = B, B
+time = 10
+buffer.time = 2
+
+;-| Tech Recovery |--------------------------------------------------------
+[Command]
+name = "recovery";Required (do not remove)
+command = /a
+time = 1
+[Command]
+name = "recovery";Required (do not remove)
+command = /b
+time = 1
+[Command]
+name = "recovery";Required (do not remove)
+command = /c
+time = 1
+[Command]
+name = "recovery";Required (do not remove)
+command = /x
+time = 1
+[Command]
+name = "recovery";Required (do not remove)
+command = /y
+time = 1
+[Command]
+name = "recovery";Required (do not remove)
+command = /z
+time = 1
+
+
+;---------------------------------------------------------------------------
+; 2. State entry
+; --------------
+; Don't remove the following line. It's required by the CMD standard.
+;Abstract Reordered: A/B/C = light/medium/heavy (swapped above), X = unique, Y = grab, Z = parry, A+B+C = burst
+[Command]
+name = "ar_parry"
+command = z
+time = 1
+
+[Command]
+name = "ar_burst"
+command = a+b+c
+time = 1
+
+;Abstract Reordered: a fresh press of up (any diagonal) for the air combo double jump
+[Command]
+name = "ar_djump"
+command = $U
+time = 1
+buffer.time = 10
+
+[Statedef -1]
+;---------------------------------------------------------------------------
+;Abstract Reordered: air combo double jump. Once per combo, after an air normal HITS an airborne opponent,
+;press up: she jumps again and can do the whole air chain once more.
+[State -1, AR double jump reset]
+type = MapSet
+triggerall = !ishelper
+trigger1 = statetype != A
+trigger2 = numenemy
+trigger2 = enemynear, movetype != H
+map = "ar_dj"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR double jump]
+type = ChangeState
+value = 45
+triggerall = !ishelper && RoundState = 2 && statetype = A
+triggerall = map(ar_dj) = 0
+triggerall = stateno = [600,699] || stateno = [40600,40699]
+triggerall = movehit && numtarget
+triggerall = (target, statetype = A) && (target, movetype = H)
+trigger1 = AILevel <= 0 && command = "ar_djump"
+trigger2 = AILevel > 0 && Random < 60
+
+[State -1, AR double jump used]
+type = MapSet
+triggerall = !ishelper
+trigger1 = stateno = 45 && (prevstateno = [600,699] || prevstateno = [40600,40699])
+trigger2 = stateno = 40045 && prevstateno = 45
+map = "ar_dj"
+value = 1
+
+[State -1, AR lifebar ar_bhas]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_bhas"
+value = 1
+ignorehitpause = 1
+
+[State -1, AR lifebar ar_bcd]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_bcd"
+value = var(49)
+ignorehitpause = 1
+
+[State -1, AR lifebar _ar_lv1]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_lv1"
+value = 2100
+ignorehitpause = 1
+
+[State -1, AR lifebar _ar_c1]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_c1"
+value = 1000
+ignorehitpause = 1
+
+[State -1, AR lifebar _ar_lv3]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_lv3"
+value = 4000
+ignorehitpause = 1
+
+[State -1, AR lifebar _ar_c3]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_ar_c3"
+value = 3000
+ignorehitpause = 1
+
+[State -1, AR shared burst]
+type = VarSet
+triggerall = !IsHelper && map(_ar_bshare) > 0
+trigger1 = 1
+var(49) = map(_ar_bshare) - 1
+ignorehitpause = 1
+
+;---------------------------------------------------------------------------
+;=== AR BURST LOGIC ===
+;Abstract Reordered: burst (Kamijo's) - A+B+C while being hit, recharges in 75 s (var(49) counts down from 4500)
+[State -1, AR burst round reset]
+type = VarSet
+triggerall = !ishelper
+trigger1 = RoundState < 2
+var(49) = 0
+
+[State -1, AR burst recharge]
+type = VarAdd
+triggerall = !ishelper
+trigger1 = RoundState = 2
+trigger1 = var(49) > 0
+var(49) = -1
+ignorehitpause = 1
+
+[State -1, AR burst comeback]
+type = VarAdd
+triggerall = !ishelper
+triggerall = var(49) > 0
+trigger1 = movetype = H
+trigger1 = Life < fvar(33)
+trigger1 = fvar(31) - Life > LifeMax * 0.15
+var(49) = -30
+ignorehitpause = 1
+
+[State -1, AR burst comeback clamp]
+type = VarSet
+triggerall = !ishelper
+trigger1 = var(49) < 0
+var(49) = 0
+ignorehitpause = 1
+
+[State -1, AR burst combo start]
+type = VarSet
+triggerall = !ishelper
+trigger1 = movetype != H
+fvar(31) = Life
+ignorehitpause = 1
+
+[State -1, AR burst last life]
+type = VarSet
+triggerall = !ishelper
+trigger1 = 1
+fvar(33) = Life
+ignorehitpause = 1
+
+[State -1, AR burst]
+type = ChangeState
+value = ifelse(StateType = A, 7751, 7750)
+triggerall = !ishelper
+triggerall = command = "ar_burst"
+triggerall = var(49) = 0
+triggerall = RoundState = 2
+triggerall = Alive
+trigger1 = (stateno = 5000 || stateno = 5010 || stateno = 5020 || stateno = 5070) && Time > 0
+trigger2 = stateno = [5001, 5099]
+trigger2 = stateno != 5000 && stateno != 5010 && stateno != 5020 && stateno != 5070
+
+;=== END AR BURST ===
+
+;Abstract Reordered: parry on Z
+[State -1, AR Parry]
+type = ChangeState
+value = 7740
+triggerall = !ishelper
+triggerall = command = "ar_parry"
+triggerall = RoundState = 2
+trigger1 = ctrl
+
+[State -1, Tick Fix]
+type = CtrlSet
+triggerAll = !ctrl
+trigger1 = (StateNo = 52 || StateNo = 101 || StateNo = 5120) && !AnimTime
+trigger2 = (StateNo = [200,599]) && !AnimTime; && (stateno!=225)
+trigger3 = ((StateNo = [760,762]) || (StateNo = [900,915]) || (StateNo = [900,905])) && !AnimTime
+trigger4 = StateNo = 801 && time && !AnimTime
+trigger5 = (StateNo = 5001 || StateNo = 5011 || StateNo = 151 || StateNo = 153) && HitOver
+; Specials End
+trigger6 = (stateno=1000||stateno=1100||stateno=1200||stateno=1301||(stateno=[1400,1401])||(stateno=[1500,1510])||stateno=1800) && animtime=0
+; Spellcards End
+trigger7 = (stateno=2000||stateno=2100||(stateno=[3000,3010])||stateno=4000||stateno=4003) && animtime=0
+; System End
+trigger8 = (stateno=[1920,1940]) && animtime=0
+value = 1
+
+;===========================================================================
+[State -1, Combo condition Reset]
+type = VarSet
+trigger1 = 1
+var(1) = 0
+ignorehitpause = 1
+[State -1, Combo condition Reset]
+type = VarSet
+trigger1 = 1
+var(2) = 0
+ignorehitpause = 1
+
+[State -1, Combo condition Check]
+type = VarSet
+trigger1 = (stateno = [200,399]) || (stateno = [400,599]) || (stateno = [600,799])
+trigger1 = movecontact
+trigger2 = (stateno = 1000) && (animelemtime(6)>1);Phone Pole
+trigger3 = (stateno = 1100) && (animelemtime(4)>1);Urban Telekinesis
+trigger4 = (stateno = 1200) && (animelemtime(3)>1);Manhole
+trigger5 = ((stateno = 1300) && (animelemtime(5)>1)) || (stateno=1301);Chain Mail
+trigger6 = (stateno = 1500 && animelemtime(4)>1) ;Steel Beam
+trigger7 = (stateno = 1510 && animelemtime(2)>1) ;Steel Beam Followup
+var(1) = 1
+ignorehitpause = 1
+[State -1, Dash Cancel Check]
+type = VarSet
+trigger1 = (stateno = 2000 && movecontact)
+trigger2 = (stateno = 2100 && animelemtime(7)>1)
+var(2) = 1
+ignorehitpause = 1
+
+[State -1, Spell Overdrive Special Chain flag reset]
+type = VarSet
+triggerall = var(3)
+trigger1 = time<=1
+trigger1 = stateno!=[1000,1999]
+var(3) = 0
+ignorehitpause = 1
+
+
+;==============================================================================================
+;============================<Begin Attack Changestate Controllers>============================
+;==============================================================================================
+
+
+;===========================================================================
+; Sumireko's Last Word
+;---------------------------------------------------------------------------
+[State -1, See Visions of the Other World's Lunacy]
+type = ChangeState
+value = 4000
+triggerall = !ishelper
+triggerall = (ctrl) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (var(1))) || var(1)
+triggerall = statetype != A
+triggerall = power >= 3000   ;AR: Level 3 = 236236 + C
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(59)&(2**8)) > 0;command="QCFx2"
+trigger1 = (helper(10371),var(0)&516) > 0;command="z"/command="release_z"
+;AI SHIT
+
+; Teleportation
+[State -1, 421p: Teleport]
+type = ChangeState
+value = 1400
+triggerall = !ishelper
+triggerall = statetype!=A
+triggerall = ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1100,1199]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(59)&(2**3)) > 0;command="rDP"
+trigger1 = ((helper(10371),var(36)) > 0) ;Command="x+y+z/c"
+trigger1 = (var(10) := 1)||1
+;trigger2 = AILevel <= 0
+trigger2 = numHelper(10371)
+trigger2 = (helper(10371),var(59)&(2**2)) > 0;command="DP"
+trigger2 = ((helper(10371),var(36)) > 0) ;Command="x+y+z/c"
+trigger2 = (var(10) := 2)||1
+; AI SHIT:
+
+
+;===========================================================================
+; System Supers
+;---------------------------------------------------------------------------
+
+;===========================================================================
+; Sumireko's Spellcards
+;---------------------------------------------------------------------------
+
+; Psychokinesis App
+[State -1, 214214p: Psychokinesis App]
+type = ChangeState
+value = 2100
+triggerall = !ishelper
+triggerall = (ctrl) || (var(52)=2 && var(2)=1 && (stateno!=[2100,2100]))||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,625]) && (var(1))) || var(1)
+triggerall = statetype != A
+triggerall = power >= 1000 || (var(57)>0 && var(52)=1)|| (var(57)>0 && var(52)=2)
+;trigger1 = AILevel <= 0;
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(59)&(2**9)) > 0;command="QCBx2"
+trigger1 = (helper(10371),var(0)&903) > 0;command="x/y/z"/command="release_x/y/z"
+; AI SHIT:
+
+; 3D Printed Gun
+[State -1, 236236p: 3D Printed Gun]
+type = ChangeState
+value = 2000
+triggerall = !ishelper
+triggerall = (ctrl) || (var(52)=2 && var(2)=1 && (stateno!=[2000,2002])) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,625]) && movecontact) || var(1)
+triggerall = cond(numhelper(22000),cond(numhelper(22000)=1,(helper(22000),stateno=999),0),1)
+triggerall = statetype != A
+triggerall = power >= 1000 || (var(57)>0 && var(52)=1) || (var(57)>0 && var(52)=2)
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(59)&(2**8)) > 0;command="QCFx2"
+trigger1 = (helper(10371),var(0)&387) > 0;command="x/y/z"/command="release_x/y/z"
+; AI SHIT:
+
+;===========================================================================
+; Sumireko's Specials
+;---------------------------------------------------------------------------
+;---------------------------------------------------------------------------
+;Guard Cancel
+[State -1, Guard Cancel]
+type = ChangeState
+value = 1900
+triggerall = !ishelper
+triggerall = power >= 1000 || (var(57)>0 && var(52)=1) || (var(57)>0 && var(52)=2)
+triggerall = statetype != A
+triggerall = stateno=[150,155]
+;trigger1 = AILevel <= 0 ;AI Off
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(59)&(2**6)) > 0;command="rQCB"
+trigger1 = (helper(10371),var(0)&903) > 0;command="x/y/z"/command="release_x/y/z"
+trigger1 = var(10) := 1
+
+;---------------------------------------------------------------------------
+;Dash Cancel
+;---------------------------------------------------------------------------
+;Crush Attack
+;---------------------------------------------------------------------------
+;Bomb
+;---------------------------------------------------------------------------
+
+; Telekinesis - Telephone Pole
+[State -1, 421p: Telekinesis - Telephone Pole]
+type = ChangeState
+value = 1000
+triggerall = !ishelper
+triggerall = statetype!=A
+triggerall = ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1000,1099]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = cond(numhelper(21000),cond(numhelper(21000)=1,(helper(21000),stateno=999),0),1)
+;trigger1 = AILevel <= 0 ;AI Off
+trigger1 = numhelper(10371)
+trigger1 = (helper(10371),var(59)&(2**3)) > 0;command="rDP"
+trigger1 = (helper(10371),var(0)&516) > 0;command="z"/command="release_z"
+trigger1 = power >= 500   ;AR: C = EX, 500 meter
+trigger1 = (var(47):=1)+(var(48):=0)||1
+trigger1 = (var(10) := 3)||1
+;trigger2 = AILevel <= 0 ;AI Off
+trigger2 = numhelper(10371)
+trigger2 = (helper(10371),var(59)&(2**3)) > 0;command="rDP"
+trigger2 = (helper(10371),var(0)&258) > 0;command="y"/command="release_y"
+trigger2 = (var(47):=0)||1
+trigger2 = (var(10) := 2)||1
+;trigger3 = AILevel <= 0 ;AI Off
+trigger3 = numhelper(10371)
+trigger3 = (helper(10371),var(59)&(2**3)) > 0;command="rDP"
+trigger3 = (helper(10371),var(0)&129) > 0;command="x"/command="release_x"
+trigger3 = (var(47):=0)||1
+trigger3 = (var(10) := 1)||1
+; AI SHIT:
+
+; Urban Psychokinesis
+[State -1, 623p: Urban Psychokinesis]
+type = ChangeState
+value = 1100
+triggerall = !ishelper
+triggerall = statetype!=A
+triggerall = ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1100,1199]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = cond(numhelper(21100),cond(numhelper(21100)=1,(helper(21100),stateno=999),0),1)
+triggerall = cond(numhelper(21101),cond(numhelper(21101)=1,(helper(21101),stateno=999),0),1)
+triggerall = cond(numhelper(21102),cond(numhelper(21102)=1,(helper(21102),stateno=999),0),1)
+triggerall = cond(numhelper(21103),cond(numhelper(21103)=1,(helper(21103),stateno=999),0),1)
+triggerall = cond(numhelper(21104),cond(numhelper(21104)=1,(helper(21104),stateno=999),0),1)
+;trigger1 = AILevel <= 0 ;AI Off
+trigger1 = numhelper(10371)
+trigger1 = (helper(10371),var(59)&(2**2)) > 0;command="DP"
+trigger1 = (helper(10371),var(0)&516) > 0;command="z"/command="release_z"
+trigger1 = power >= 500   ;AR: C = EX, 500 meter
+trigger1 = (var(47):=1)+(var(48):=0)||1
+trigger1 = (var(10) := 3)||1
+;trigger2 = AILevel <= 0 ;AI Off
+trigger2 = numhelper(10371)
+trigger2 = (helper(10371),var(59)&(2**2)) > 0;command="DP"
+trigger2 = (helper(10371),var(0)&258) > 0;command="y"/command="release_y"
+trigger2 = (var(47):=0)||1
+trigger2 = (var(10) := 2)||1
+;trigger3 = AILevel <= 0 ;AI Off
+trigger3 = numhelper(10371)
+trigger3 = (helper(10371),var(59)&(2**2)) > 0;command="DP"
+trigger3 = (helper(10371),var(0)&129) > 0;command="x"/command="release_x"
+trigger3 = (var(47):=0)||1
+trigger3 = (var(10) := 1)||1
+; AI SHIT:
+
+; Telekinesis - Steel Beam
+[State -1, 236p: Telekinesis - Steel Beam]
+type = ChangeState
+value = 1500+10*(stateno=1500)
+triggerall = !ishelper
+triggerall = statetype!=A
+triggerall = (stateno=1500 && (animelemno(0)=[5,16]) && cond(numhelper(21500),(helper(21500),stateno=21501)||((helper(21500),stateno=21502)&&(helper(21500),movecontact)),0)) || ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1500,1599]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = (stateno=1500 && (animelemno(0)=[5,16]) && cond(numhelper(21500),(helper(21500),stateno=21501)||((helper(21500),stateno=21502)&&(helper(21500),movecontact)),0)) || cond(numhelper(21500),cond(numhelper(21500)=1,(helper(21500),stateno=999),0),1)
+;trigger1 = AILevel <= 0 ;AI Off
+trigger1 = numhelper(10371)
+trigger1 = (helper(10371),var(59)&(2**0)) > 0;command="QCF"
+trigger1 = (helper(10371),var(0)&516) > 0;command="z"/command="release_z"
+trigger1 = power >= 500   ;AR: C = EX, 500 meter
+trigger1 = (var(48):=(stateno=1500 && var(47)=1))*0+(var(47):=1)||1   ;AR: the flip is not charged twice
+trigger1 = (var(10) := 3)||1
+;trigger2 = AILevel <= 0 ;AI Off
+trigger2 = numhelper(10371)
+trigger2 = (helper(10371),var(59)&(2**0)) > 0;command="QCF"
+trigger2 = (helper(10371),var(0)&258) > 0;command="y"/command="release_y"
+trigger2 = (var(47):=0)||1
+trigger2 = (var(10) := 2)||1
+;trigger3 = AILevel <= 0 ;AI Off
+trigger3 = numhelper(10371)
+trigger3 = (helper(10371),var(59)&(2**0)) > 0;command="QCF"
+trigger3 = (helper(10371),var(0)&129) > 0;command="x"/command="release_x"
+trigger3 = (var(47):=0)||1
+trigger3 = (var(10) := 1)||1
+; AI SHIT:
+
+; Chain Mail
+[State -1, j214p: Chain Mail]
+type = ChangeState
+value = 1300
+triggerall = !ishelper
+triggerall = statetype=A
+triggerall = ctrl|| cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1300,1399]),1,0)||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = cond(numhelper(21300),cond(numhelper(21300)=1,(helper(21300),stateno=999),0),1)
+;trigger1 = AILevel <= 0 ;AI Off
+trigger1 = numhelper(10371)
+trigger1 = (helper(10371),var(59)&(2**1)) > 0;command="QCB"
+trigger1 = (helper(10371),var(0)&516) > 0;command="z"/command="release_z"
+trigger1 = power >= 500   ;AR: C = EX, 500 meter
+trigger1 = (var(47):=1)+(var(48):=0)||1
+trigger1 = (var(10) := 3)||1
+;trigger2 = AILevel <= 0 ;AI Off
+trigger2 = numhelper(10371)
+trigger2 = (helper(10371),var(59)&(2**1)) > 0;command="QCB"
+trigger2 = (helper(10371),var(0)&258) > 0;command="y"/command="release_y"
+trigger2 = (var(47):=0)||1
+trigger2 = (var(10) := 2)||1
+;trigger3 = AILevel <= 0 ;AI Off
+trigger3 = numhelper(10371)
+trigger3 = (helper(10371),var(59)&(2**1)) > 0;command="QCB"
+trigger3 = (helper(10371),var(0)&129) > 0;command="x"/command="release_x"
+trigger3 = (var(47):=0)||1
+trigger3 = (var(10) := 1)||1
+; AI SHIT:
+
+; Hydrokinesis - Manhole
+[State -1, 214p: Hydrokinesis - Manhole]
+type = ChangeState
+value = 1200
+triggerall = !ishelper
+triggerall = statetype!=A
+triggerall = ctrl|| cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1200,1299]),1,0)||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = cond(numhelper(21200),cond(numhelper(21200)=1,(helper(21200),stateno=999),0),1)
+;trigger1 = AILevel <= 0 ;AI Off
+trigger1 = numhelper(10371)
+trigger1 = (helper(10371),var(59)&(2**1)) > 0;command="QCB"
+trigger1 = (helper(10371),var(0)&516) > 0;command="z"/command="release_z"
+trigger1 = power >= 500   ;AR: C = EX, 500 meter
+trigger1 = (var(47):=1)+(var(48):=0)||1
+trigger1 = (var(10) := 3)||1
+;trigger2 = AILevel <= 0 ;AI Off
+trigger2 = numhelper(10371)
+trigger2 = (helper(10371),var(59)&(2**1)) > 0;command="QCB"
+trigger2 = (helper(10371),var(0)&258) > 0;command="y"/command="release_y"
+trigger2 = (var(47):=0)||1
+trigger2 = (var(10) := 2)||1
+;trigger3 = AILevel <= 0 ;AI Off
+trigger3 = numhelper(10371)
+trigger3 = (helper(10371),var(59)&(2**1)) > 0;command="QCB"
+trigger3 = (helper(10371),var(0)&129) > 0;command="x"/command="release_x"
+trigger3 = (var(47):=0)||1
+trigger3 = (var(10) := 1)||1
+; AI SHIT:
+
+; Unique Skill - Summon Doppelganger
+[State -1, Unique Skill]
+type = ChangeState
+value = 1800
+triggerall = !ishelper
+triggerall = (Statetype != A)
+triggerall = !(helper(10371), command = "holdfwd") && !(helper(10371), command = "holdback")   ;AR: F/B + X dashes
+triggerall = fvar(15) >= 500.0 && numhelper(21800) = 0   ;AR: two charges
+triggerall = ctrl|| cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1800,1899]),1,0)||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**4)|(2**11)))>0 ;Command="a"
+; AI SHIT:
+
+
+;===========================================================================
+; Sumireko's Basics
+;---------------------------------------------------------------------------
+;Run Fwd
+[State -1, Run Fwd]
+type = ChangeState
+value = 100+10*(statetype = A)
+triggerall = !ishelper||ishelper(21800)
+triggerall = cond(statetype!=A,1,cond(vel y < 0,pos y <= -35,1))
+triggerall = stateno != [117,118]
+triggerall = ctrl
+triggerall = var(8) <= 0
+;triggerall = AILevel <= 0
+;triggerall = stateno != [100,101]
+trigger1 = numHelper(10371)
+trigger1 = (((helper(10371),var(59)&(2**30))>0));command="FF"
+trigger1 = (var(8):=var(8)+1)||1
+trigger2 = ishelper(21800)
+trigger2 = root,numhelper(90000005)
+trigger2 = (ifElse(P2dist x<0&&StateType!=A,Facing=-1,Facing=1)&&root,NumExplod(90001016))||(ifElse(P2dist x<0&&StateType!=A,Facing=1,Facing=-1)&&root,NumExplod(90001064));command="FF"
+trigger2 = (var(8):=var(8)+1)||1
+;AR: holdfwd + X dashes like the other Touhous
+trigger3 = !ishelper && numHelper(10371)
+trigger3 = (helper(10371),var(0)&((2**4)|(2**11)))>0 && (helper(10371), command = "holdfwd")
+trigger3 = (var(8):=var(8)+1)||1
+
+;---------------------------------------------------------------------------
+;Run Back
+[State -1, Run Back]
+type = ChangeState
+value = 105+10*(statetype = A)
+triggerall = !ishelper||ishelper(21800)
+triggerall = cond(statetype!=A,1,cond(vel y < 0,pos y <= -35,1))
+triggerall = ctrl
+triggerall = stateno != [117,118]
+triggerall = var(8) <= 0
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = ((helper(10371),var(59)&-2147483648)=-2147483648);command="BB"
+trigger1 = (var(8) := var(8)+1)||1
+trigger2 = ishelper(21800)
+trigger2 = root,numhelper(90000005)
+trigger2 = (ifElse(P2dist x<0&&StateType!=A,Facing=-1,Facing=1)&&root,NumExplod(90001064))||(ifElse(P2dist x<0&&StateType!=A,Facing=1,Facing=-1)&&root,NumExplod(90001016));command="BB"
+trigger2 = (var(8) := var(8)+1)||1
+;; AI SHIT GOES HERE:
+;trigger2 = AILevel > 0 && numenemy && roundstate = 2
+;trigger2 = (enemynear,stateno=[200,699]) || (enemynear,hitdefattr = SCA,AT)|| (enemynear,vel x > 0 && enemynear,movetype = I)
+;trigger2 = (p2bodydist x >= 0) && (p2bodydist x <= 90)
+;trigger2 = (random) < 110*(AILevel**2/64.0)
+;trigger2 = (var(8):=var(8)+1)||1
+;; AI SHIT GOES HERE:
+;trigger3 = AILevel > 0 && numenemy && roundstate = 2
+;trigger3 = (enemynear,statetype = L) || (enemynear,stateno = 5150)
+;trigger3 = p2bodydist x = [0,160]
+;trigger3 = (random) < 100*(AILevel**2/64.0)
+;trigger3 = (var(8):=var(8)+1)||1
+;AR: holdback + X dashes like the other Touhous
+trigger3 = !ishelper && numHelper(10371)
+trigger3 = (helper(10371),var(0)&((2**4)|(2**11)))>0 && (helper(10371), command = "holdback")
+trigger3 = (var(8):=var(8)+1)||1
+
+;---------------------------------------------------------------------------
+;Taunt
+[State -1, Taunt]
+type = ChangeState
+value = 195
+triggerall = !ishelper
+triggerall = numHelper(10371)
+triggerall = (helper(10371),var(0)&((2**3)|(2**10)))>0 ;Command="start"
+;trigger1 = AILevel <= 0
+triggerall = statetype != A
+triggerall = ctrl && (stateno != 100) && (stateno != 195)
+trigger1 = cond((helper(10371), command = "holddown")&&cond(numenemy,(enemy,name="Training"),0),(var(10):=2),(var(10):=1))
+
+;---------------------------------------------------------------------------
+;Air Grab Attempt
+[State -1, Air Grab Attempt]
+type = ChangeState
+value = 810
+triggerall = !ishelper
+triggerall = statetype = A
+triggerall = ctrl||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [600,610]) && (movecontact||var(1)))
+;trigger1 = AILevel <= 0
+triggerall = p2bodydist X <= 15
+triggerall = (p2statetype = A);
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&4128)>0 ;AR: Y = grab
+trigger1 = helper(10371), command != "holddown"
+; AI SHIT
+
+;---------------------------------------------------------------------------
+;Grab Attempt
+[State -1, Grab Attempt]
+type = ChangeState
+value = 800
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = ctrl || (stateno=100&&animelemtime(3)>1)|| stateno = 106||stateno=52 || stateno = 101 || (movecontact && (stateno = 200 || stateno = 400 || stateno = 210 || stateno = 410)) ;Type-I Chaining
+;trigger1 = AILevel <= 0
+triggerall = p2bodydist X <= 15
+triggerall = (p2statetype != A);
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&4128)>0 ;AR: Y = grab
+trigger1 = helper(10371), command != "holddown"
+; AI SHIT
+
+;---------------------------------------------------------------------------
+;Stand Heavy Attack
+[State -1, Stand Heavy Attack]
+type = ChangeState
+value = 225
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = ctrl || (stateno=100&&animelemtime(3)>1)|| stateno = 106||stateno=52 || stateno = 101 || (movecontact && (stateno = 200||stateno = 210||stateno = 220||stateno = 400||stateno = 410||stateno = 420))
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**2)|(2**9)))>0 ;Command="z"
+trigger1 = command = "holdfwd"
+trigger1 = helper(10371), command != "holddown"
+; AI SHIT:
+
+;---------------------------------------------------------------------------
+;Stand Strong Attack
+[State -1, Stand Strong Attack]
+type = ChangeState
+value = 220
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = ctrl || (stateno=100&&animelemtime(3)>1)|| stateno = 106||stateno=52 || stateno = 101 || (movecontact && (stateno = 200 || stateno = 400 || stateno = 210 || stateno = 410)) ;Type-I Chaining
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**2)|(2**9)))>0 ;Command="z"
+trigger1 = helper(10371), command != "holddown"
+; AI SHIT
+
+;---------------------------------------------------------------------------
+;Stand Medium Attack
+[State -1, Stand Medium Attack]
+type = ChangeState
+value = 215
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = ctrl || (stateno=100&&animelemtime(3)>1)|| stateno = 106||stateno=52 || stateno = 101 || (movecontact && (stateno = 200||stateno = 210||stateno = 220||stateno = 400||stateno = 410||stateno = 420))
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**1)|(2**8)))>0 ;Command="y"
+trigger1 = command = "holdfwd"
+trigger1 = helper(10371), command != "holddown"
+; AI SHIT:
+
+;---------------------------------------------------------------------------
+;Stand Medium Attack
+[State -1, Stand Medium Attack]
+type = ChangeState
+value = 210
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = ctrl || (stateno=100&&animelemtime(3)>1)|| stateno = 106||stateno=52 || stateno = 101 || (movecontact && (stateno = 200 || stateno = 400))
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**1)|(2**8)))>0 ;Command="y"
+trigger1 = helper(10371), command != "holddown"
+; AI SHIT:
+
+;---------------------------------------------------------------------------
+;Stand Light Attack(+)
+[State -1, Stand Light Attack]
+type = ChangeState
+value = 200
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = ctrl || (stateno=100&&animelemtime(3)>1)|| stateno = 106||stateno=52 || stateno = 101 ||(stateno=200 && movecontact)
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**0)|(2**7)))>0 ;Command="x"
+trigger1 = helper(10371), command != "holddown"
+; AI SHIT
+
+;---------------------------------------------------------------------------
+;Crouching Strong Attack
+[State -1, Crouching Strong]
+type = ChangeState
+value = 420
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = ctrl || (stateno=100&&animelemtime(3)>1)|| stateno = 106||stateno=52 || stateno = 101 || (movecontact && (stateno = 200 || stateno = 400 || stateno = 210 || stateno = 410)) ;Type-I Chaining
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**2)|(2**9)))>0 ;Command="z"
+trigger1 = helper(10371),command = "holddown"
+; AI SHIT:
+
+;---------------------------------------------------------------------------
+;Crouching Medium Attack
+[State -1, Crouching Medium]
+type = ChangeState
+value = 410
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = ctrl || (stateno=100&&animelemtime(3)>1)|| stateno = 106||stateno=52 || stateno = 101 || (movecontact && (stateno = 200 || stateno = 400))
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**1)|(2**8)))>0 ;Command="y"
+trigger1 = helper(10371), command = "holddown"
+; AI SHIT:
+
+;---------------------------------------------------------------------------
+;Crouching Light Attack
+[State -1, Crouching Light]
+type = ChangeState
+value = 400
+triggerall = !ishelper
+triggerall = statetype != A
+triggerall = ctrl || (stateno=100&&animelemtime(3)>1)|| stateno = 106||stateno=52 || stateno = 101 || (movecontact && stateno = 400)
+;trigger1 = AILevel <= 0
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**0)|(2**7)))>0 ;Command="x"
+trigger1 = helper(10371), command = "holddown"
+; AI SHIT:
+
+;---------------------------------------------------------------------------
+;Jump Strong Attack
+[State -1, Jump Strong]
+type = ChangeState
+value = 625
+triggerall = !ishelper
+triggerall = statetype = A
+triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1) || ((stateno=600||stateno=610||stateno=620) && movecontact)
+;trigger1 = AILevel <= 0 ;AI Off
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**2)|(2**9)))>0 ;Command="z"
+trigger1 = helper(10371), command = "holddown"
+; AI SHIT:
+
+;---------------------------------------------------------------------------
+;Jump Strong Attack
+[State -1, Jump Strong]
+type = ChangeState
+value = 620
+triggerall = !ishelper
+triggerall = statetype = A
+triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1) || ((stateno = 600) && movecontact) || (stateno = 610 && movecontact) ;Type-I Chaining
+;trigger1 = AILevel <= 0 ;AI Off
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**2)|(2**9)))>0 ;Command="z"
+; AI SHIT:
+
+;---------------------------------------------------------------------------
+;Jump Medium Attack
+[State -1, Jump Medium]
+type = ChangeState
+value = 610
+triggerall = !ishelper
+triggerall = statetype = A
+triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1) || (stateno = 600 && movecontact)
+;trigger1 = AILevel <= 0 ;AI Off
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**1)|(2**8)))>0 ;Command="y"
+trigger1 = command="holdfwd"
+trigger1 = (var(10) := 2)||1
+;trigger1 = AILevel <= 0 ;AI Off
+trigger2 = numHelper(10371)
+trigger2 = (helper(10371),var(0)&((2**1)|(2**8)))>0 ;Command="y"
+trigger2 = (var(10) := 1)||1
+; AI SHIT:
+
+;---------------------------------------------------------------------------
+;Jump Light Attack
+[State -1, Jump Light]
+type = ChangeState
+value = 600
+triggerall = !ishelper
+triggerall = statetype = A
+triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)
+;trigger1 = AILevel <= 0 ;AI Off
+trigger1 = numHelper(10371)
+trigger1 = (helper(10371),var(0)&((2**0)|(2**7)))>0 ;Command="x"
+; AI SHIT:
+
+;Sumireko DASH TIMES
+;stateno=100&&animelemtime(3)>1
+;stateno=105&&animelemtime(3)>1
+;stateno=110&&animelemtime(3)>1
+;stateno=115&&animelemtime(3)>1

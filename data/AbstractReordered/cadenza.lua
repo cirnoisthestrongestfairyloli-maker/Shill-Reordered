@@ -77,6 +77,15 @@ AR.data = {
 	['index_ar'] = {n = 61, plate_w = 284, bio_w = 2157, q = 3, vphd = true},
 	['sumireko_ar'] = {n = 62, plate_w = 238, bio_w = 1753, q = 3, vphd = true},
 	['sanae_ar'] = {n = 63, plate_w = 238, bio_w = 1841, q = 3, vphd = true},
+	['remilia_ar'] = {n = 64, plate_w = 316, bio_w = 1727, q = 3, vphd = true},
+	['ragna_ar'] = {n = 65, plate_w = 268, bio_w = 1344, q = 3, vphd = true},
+	['hazama_ar'] = {n = 66, plate_w = 103, bio_w = 1251, q = 3, vphd = true},
+	['bullet_ar'] = {n = 67, plate_w = 192, bio_w = 1264, q = 3, vphd = true},
+	['izayoi_ar'] = {n = 68, plate_w = 192, bio_w = 1358, q = 3, vphd = true},
+	['diavolo_ar'] = {n = 70, plate_w = 238, bio_w = 1217, q = 3, vphd = true},
+	['rohan_ar'] = {n = 71, plate_w = 192, bio_w = 1324, q = 3, vphd = true},
+	['mario_ar'] = {n = 72, plate_w = 146, bio_w = 1302, q = 3, vphd = true},
+	['osaka_ar'] = {n = 73, plate_w = 276, bio_w = 1464, q = 3, vphd = true},
 }
 AR.random = {n = 99, plate_w = 185, bio_w = 758}
 AR.timeW = 169
@@ -560,7 +569,7 @@ end
 
 -- characters whose SFF keeps effect palettes in group 1 (Broly: 1,13+ are transformation/flash palettes):
 -- with Config.PaletteMax = 100 the select screen offered all of them, so only keep the real colours
-AR.palLimit = {['broly_ar'] = 12, ['giorno_ar'] = 13, ['aoko_ar'] = 14, ['shiki_ar'] = 14, ['mitsuru_ar'] = 13}   -- palette overhaul: v2 sffs still hold old extra palettes above the new last slot
+AR.palLimit = {['broly_ar'] = 12, ['giorno_ar'] = 13, ['aoko_ar'] = 14, ['shiki_ar'] = 14, ['mitsuru_ar'] = 13, ['rohan_ar'] = 10}   -- palette overhaul: v2 sffs still hold old extra palettes above the new last slot
 
 -- boss rush reward colour (external/mods/ar_bossrush.lua): it is each character's highest colour slot, and it
 -- stays off the colour menu until that character has cleared boss rush
@@ -1476,11 +1485,11 @@ hook.add('start.postMatch', 'abstractReorderedPostMatch', function()
 end)
 
 -- pause menu Command List: the character's art on the left, beside their movelist
-AR.movelistChars = {['sanae_ar'] = true, ['sumireko_ar'] = true, ['akuma_ar'] = true, ['piccolo_ar'] = true, ['saber_ar'] = true, ['reimu_ar'] = true, ['haruhi_ar'] = true, ['ichigo_ar'] = true, ['homura_ar'] = true, ['broly_ar'] = true, ['kuroko_ar'] = true,
+AR.movelistChars = {['remilia_ar'] = true, ['sanae_ar'] = true, ['sumireko_ar'] = true, ['akuma_ar'] = true, ['piccolo_ar'] = true, ['saber_ar'] = true, ['reimu_ar'] = true, ['haruhi_ar'] = true, ['ichigo_ar'] = true, ['homura_ar'] = true, ['broly_ar'] = true, ['kuroko_ar'] = true,
 	['meisaku_ar'] = true, ['stocking_ar'] = true, ['sailor_mercury_ar'] = true, ['cureblack_ar'] = true, ['aoko_ar'] = true,
 	['jotaro_ar'] = true, ['ippo_ar'] = true, ['kamijo_ar'] = true, ['gokublack_ar'] = true, ['vegeta_ar'] = true,
 	['madoka_ar'] = true, ['sayaka_ar'] = true, ['sol_ar'] = true, ['kumagawa_ar'] = true, ['shiki_ar'] = true, ['taiga_ar'] = true, ['panty_ar'] = true,
-	['saitama_ar'] = true, ['dio_ar'] = true, ['ryuko_ar'] = true, ['satsuki_ar'] = true, ['sailor_moon_ar'] = true, ['lilith_ar'] = true, ['mitsuru_ar'] = true, ['giorno_ar'] = true, ['weiss_ar'] = true, ['shana_ar'] = true, ['rentaro_ar'] = true, ['batman_ar'] = true, ['yang_ar'] = true, ['johnny_ar'] = true, ['alucard_ar'] = true, ['youmu_ar'] = true, ['iori_ar'] = true, ['rose_ar'] = true, ['kuroyukihime_ar'] = true, ['mokou_ar'] = true, ['yuuka_ar'] = true, ['eri_ar'] = true, ['avdol_ar'] = true, ['gohan_ar'] = true, ['goku_ar'] = true, ['index_ar'] = true}
+	['saitama_ar'] = true, ['dio_ar'] = true, ['ryuko_ar'] = true, ['satsuki_ar'] = true, ['sailor_moon_ar'] = true, ['lilith_ar'] = true, ['mitsuru_ar'] = true, ['giorno_ar'] = true, ['weiss_ar'] = true, ['shana_ar'] = true, ['rentaro_ar'] = true, ['batman_ar'] = true, ['yang_ar'] = true, ['johnny_ar'] = true, ['alucard_ar'] = true, ['youmu_ar'] = true, ['iori_ar'] = true, ['rose_ar'] = true, ['kuroyukihime_ar'] = true, ['mokou_ar'] = true, ['yuuka_ar'] = true, ['eri_ar'] = true, ['avdol_ar'] = true, ['gohan_ar'] = true, ['goku_ar'] = true, ['index_ar'] = true, ['ragna_ar'] = true, ['hazama_ar'] = true, ['bullet_ar'] = true, ['izayoi_ar'] = true, ['celica_ar'] = true, ['diavolo_ar'] = true, ['rohan_ar'] = true, ['mario_ar'] = true, ['osaka_ar'] = true}
 AR.movelistArtX = 1040
 AR.movelistArtY = 712
 AR.movelistArtScale = 1.0

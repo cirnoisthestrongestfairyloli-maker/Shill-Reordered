@@ -1,0 +1,35 @@
+;Abstract Reordered: Izayoi. X = her Drive (Gain Arts toggle, her own states 500/501/510/511/520/521).
+;Her stocks (var 49, 0-8) are shown on the lifebar tab; her own meter was 1000, it is 5000 now (costs and gains scaled x5).
+[Statedef -2]
+
+[State -2, AR lifebar label]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 32
+ignorehitpause = 1
+
+[State -2, AR lifebar meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = var(49) * 1000 / 8
+ignorehitpause = 1
+
+[State -2, AR power gain x5]
+type = PowerAdd
+triggerall = !IsHelper
+triggerall = RoundState = 2 && Time > 1 && map(_pw_last) > 0
+trigger1 = power > map(_pw_last) && power - map(_pw_last) < 400
+value = (power - map(_pw_last)) * 4
+ignorehitpause = 1
+
+[State -2, AR power last]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_pw_last"
+value = power
+ignorehitpause = 1

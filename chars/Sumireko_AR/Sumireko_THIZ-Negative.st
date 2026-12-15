@@ -518,6 +518,7 @@ ignorehitpause = 1
 
 [State -2, Invalid Combo Helper]
 type = helper
+triggerall = 0   ;AR: no invalid combo sprite
 trigger1 = numexplod(27944)=0
 trigger1 = numenemy
 trigger1 = P2StateType = A && P2MoveType = H

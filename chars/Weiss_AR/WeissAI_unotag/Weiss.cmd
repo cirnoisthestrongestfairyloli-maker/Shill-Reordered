@@ -569,52 +569,6 @@ ignorehitpause = 0
 
 ;  ;]
 
-;Abstract Reordered: burst cooldown fvar(30) (A+B+C while being hit, 75 s); a combo that took 15% of life shortens it
-[State -1, AR burst round reset]
-type = VarSet
-triggerall = !ishelper
-trigger1 = RoundState < 2
-fvar(30) = 0
-
-[State -1, AR burst recharge]
-type = VarAdd
-triggerall = !ishelper
-trigger1 = RoundState = 2
-trigger1 = fvar(30) > 0
-fvar(30) = -1
-ignorehitpause = 1
-
-[State -1, AR burst comeback]
-type = VarAdd
-triggerall = !ishelper
-triggerall = fvar(30) > 0
-trigger1 = movetype = H
-trigger1 = Life < fvar(33)
-trigger1 = fvar(31) - Life > LifeMax * 0.15
-fvar(30) = -30
-ignorehitpause = 1
-
-[State -1, AR burst comeback clamp]
-type = VarSet
-triggerall = !ishelper
-trigger1 = fvar(30) < 0
-fvar(30) = 0
-ignorehitpause = 1
-
-[State -1, AR burst combo start]
-type = VarSet
-triggerall = !ishelper
-trigger1 = movetype != H
-fvar(31) = Life
-ignorehitpause = 1
-
-[State -1, AR burst last life]
-type = VarSet
-triggerall = !ishelper
-trigger1 = 1
-fvar(33) = Life
-ignorehitpause = 1
-
 ;Abstract Reordered: lifebar Burst lamp (external/mods/ar_lifebar.lua)
 [State -1, AR lifebar ar_bhas]
 type = MapSet

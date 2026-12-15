@@ -386,10 +386,10 @@ channel = 9
 persistent = 1
 [State 740, Power]
 type = poweradd
-triggerall = anim = 730 && power < powermax
+triggerall = anim = 730 && power < powermax && time%4 = 0   ;AR: charge slowed (every 4th tick, gentler ramp)
 trigger1 = command = "holdb" && command = "holdc"   ;Abstract Reordered: B + C (Y is grab)
 trigger2 = AIlevel
-value = (2*ifelse(AIlevel,roundno,1)) + ifelse(time < 60, 0, (time -60) / 10)
+value = (2*ifelse(AIlevel,roundno,1)) + ifelse(time < 60, 0, (time -60) / 30)
 
 [State 740, Snd]
 type = playsnd

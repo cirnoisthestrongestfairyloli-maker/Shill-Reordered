@@ -1,0 +1,582 @@
+#===============================================================================
+# Abstract Reordered: per-character values for the shared parry / burst states (ar_common_states.cns)
+# and the shared burst cooldown logic (reset each round, recharge, comeback).
+# A character is listed by its def name. Maps set here:
+#   _ar_cs  1 = this character uses the shared burst cooldown logic (0 = its own file still counts the cooldown)
+#   _ar_pfr/_pfg/_pfb, _ar_pfs1.._pfs3  parry flash colour (PalFX add / sinadd)
+#   _ar_er/_eg/_eb  screen flash on a successful parry, _ar_pg  meter gained by a successful parry
+#   _ar_pl  1 = parry whiffed in the air lands to state 52, _ar_fx  1 = extra effect explod on burst
+#   _ar_sk  burst sound code, _ar_vk  burst voice code (0 = none); the codes list is in ar_common_states.cns
+#   _ar_bv  burst cooldown variable: unset = fvar(30), N = var(N), 1000+N = fvar(N), 2000 = map ar_bcd, 2001 = map ar_cd
+# Cooldown: 4500 ticks after a burst (set by state 7750 / 7751), counts down in a match, 0 = ready.
+# Comeback: once a combo took more than 15 percent of max life, every further hit takes 30 ticks off.
+# A new character: add a row here (copy a similar one). A character that keeps its own 7740-7751 states is simply not listed.
+#===============================================================================
+[StateDef -4]
+
+ignorehitpause if !isHelper {
+	if name = "Ragna" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 220; map(_ar_pfg) := 40; map(_ar_pfb) := 50;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 4; map(_ar_vk) := 0;
+		map(_ar_bv) := 44;
+	}
+	if name = "Hazama" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 150; map(_ar_pfg) := 90; map(_ar_pfb) := 220;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 4; map(_ar_vk) := 0;
+		map(_ar_bv) := 44;
+	}
+	if name = "Bullet" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 255; map(_ar_pfg) := 170; map(_ar_pfb) := 40;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 4; map(_ar_vk) := 0;
+		map(_ar_bv) := 44;
+	}
+	if name = "Izayoi" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 90; map(_ar_pfg) := 170; map(_ar_pfb) := 255;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 4; map(_ar_vk) := 0;
+	}
+	if name = "Diavolo" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 220; map(_ar_pfg) := 30; map(_ar_pfb) := 80;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 4; map(_ar_vk) := 0;
+		map(_ar_bv) := 52;
+	}
+	if name = "Rohan Kishibe" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 60; map(_ar_pfg) := 200; map(_ar_pfb) := 170;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 4; map(_ar_vk) := 0;
+		map(_ar_bv) := 1028;
+	}
+	if name = "Mario" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 230; map(_ar_pfg) := 40; map(_ar_pfb) := 40;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 4; map(_ar_vk) := 0;
+		map(_ar_bv) := 24;
+	}
+	if name = "Osaka" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 240; map(_ar_pfg) := 190; map(_ar_pfb) := 70;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 4; map(_ar_vk) := 0;
+		map(_ar_bv) := 44;
+	}
+	if name = "Akira Kazama" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 255; map(_ar_pfg) := 140; map(_ar_pfb) := 40;
+		map(_ar_pfs1) := 40; map(_ar_pfs2) := 70; map(_ar_pfs3) := 90;
+		map(_ar_er) := 255; map(_ar_eg) := 220; map(_ar_eb) := 170; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 0;
+		map(_ar_pl) := 1; map(_ar_bv) := 24;
+	}
+	if name = "Alex" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 255; map(_ar_pfg) := 150; map(_ar_pfb) := 40;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 19;
+		map(_ar_bv) := 24;
+	}
+	if name = "Alucard" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 200; map(_ar_pfg) := 30; map(_ar_pfb) := 50;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 8;
+		map(_ar_bv) := 24;
+	}
+	if name = "Angel" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 60; map(_ar_pfg) := 200; map(_ar_pfb) := 150;
+		map(_ar_pfs1) := 30; map(_ar_pfs2) := 60; map(_ar_pfs3) := 40;
+		map(_ar_er) := 220; map(_ar_eg) := 255; map(_ar_eb) := 235; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 0;
+		map(_ar_pl) := 1; map(_ar_bv) := 24;
+	}
+	if name = "Avdul" {
+		map(_ar_pfr) := 255; map(_ar_pfg) := 140; map(_ar_pfb) := 40;
+		map(_ar_pfs1) := 40; map(_ar_pfs2) := 60; map(_ar_pfs3) := 40;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 1;
+		map(_ar_bv) := 35;
+	}
+	if name = "Batman" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 120; map(_ar_pfg) := 60; map(_ar_pfb) := 170;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 1; map(_ar_vk) := 25;
+		map(_ar_bv) := 26;
+	}
+	if name = "Black Z2" {
+		map(_ar_pfr) := 60; map(_ar_pfg) := 120; map(_ar_pfb) := 200;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 13;
+	}
+	if name = "Giorno Giovanna" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 240; map(_ar_pfg) := 200; map(_ar_pfb) := 60;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 3;
+		map(_ar_bv) := 52;
+	}
+	if name = "Gohan Z2" {
+		map(_ar_pfr) := 190; map(_ar_pfg) := 150; map(_ar_pfb) := 255;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 40; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 16;
+		map(_ar_bv) := 2000;
+	}
+	if name = "Goku Z2" {
+		map(_ar_pfr) := 255; map(_ar_pfg) := 170; map(_ar_pfb) := 60;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 40; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 15;
+		map(_ar_bv) := 2000;
+	}
+	if name = "Iori Yagami" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 170; map(_ar_pfg) := 60; map(_ar_pfb) := 235;
+		map(_ar_pfs1) := 60; map(_ar_pfs2) := 10; map(_ar_pfs3) := 90;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 4;
+		map(_ar_bv) := 51;
+	}
+	if name = "johnny" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 255; map(_ar_pfg) := 205; map(_ar_pfb) := 60;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 12;
+	}
+	if name = "Jotaro Kujo" {
+		map(_ar_pfr) := 120; map(_ar_pfg) := 60; map(_ar_pfb) := 170;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 25;
+		map(_ar_bv) := 17;
+	}
+	if name = "kaname madoka" {
+		map(_ar_pfr) := 60; map(_ar_pfg) := 120; map(_ar_pfb) := 200;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 27;
+	}
+	if name = "Kumagawa Misogi" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 140; map(_ar_pfg) := 60; map(_ar_pfb) := 200;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 5;
+		map(_ar_bv) := 44;
+	}
+	if name = "kuroko_s" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 40; map(_ar_pfg) := 90; map(_ar_pfb) := 190;
+		map(_ar_pfs1) := 20; map(_ar_pfs2) := 40; map(_ar_pfs3) := 64;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 30;
+		map(_ar_bv) := 41;
+	}
+	if name = "Kuroyukihime_K" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 230; map(_ar_pfg) := 60; map(_ar_pfb) := 150;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 6;
+		map(_ar_fx) := 1;
+	}
+	if name = "Makunouchi Ippo" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 170; map(_ar_pfg) := 40; map(_ar_pfb) := 40;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 2;
+		map(_ar_bv) := 44;
+	}
+	if name = "miki sayaka" {
+		map(_ar_pfr) := 60; map(_ar_pfg) := 120; map(_ar_pfb) := 200;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 26;
+		map(_ar_bv) := 32;
+	}
+	if name = "Mokou_RP" {
+		map(_ar_rbp) := 1;
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 255; map(_ar_pfg) := 130; map(_ar_pfb) := 40;
+		map(_ar_pfs1) := 40; map(_ar_pfs2) := 60; map(_ar_pfs3) := 40;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 1;
+		map(_ar_bv) := 35;
+	}
+	if name = "Panty Anarchy" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 210; map(_ar_pfg) := 60; map(_ar_pfb) := 50;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 18;
+		map(_ar_bv) := 40;
+	}
+	if name = "Piccolo Z2" {
+		map(_ar_pfr) := 150; map(_ar_pfg) := 230; map(_ar_pfb) := 120;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 40; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 10;
+		map(_ar_bv) := 2000;
+	}
+	if name = "Reimu_RP" {
+		map(_ar_rbp) := 1;
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 255; map(_ar_pfg) := 90; map(_ar_pfb) := 110;
+		map(_ar_pfs1) := 40; map(_ar_pfs2) := 60; map(_ar_pfs3) := 40;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 1;
+		map(_ar_bv) := 35;
+	}
+	if name = "Remilia_RP" {
+		map(_ar_rbp) := 2;
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 210; map(_ar_pfg) := 30; map(_ar_pfb) := 60;
+		map(_ar_pfs1) := 40; map(_ar_pfs2) := 60; map(_ar_pfs3) := 40;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 7;
+		map(_ar_bv) := 47;
+	}
+	if name = "Rentaro_K" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 90; map(_ar_pfg) := 110; map(_ar_pfb) := 230;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 20;
+	}
+	if name = "Ryuko Matoi" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 255; map(_ar_pfg) := 140; map(_ar_pfb) := 30;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 2; map(_ar_vk) := 23;
+	}
+	if name = "Sailor Mercury" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 40; map(_ar_pfg) := 140; map(_ar_pfb) := 200;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 9;
+		map(_ar_bv) := 44;
+	}
+	if name = "Sailor Moon" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 255; map(_ar_pfg) := 90; map(_ar_pfb) := 150;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 28;
+		map(_ar_bv) := 44;
+	}
+	if name = "Sanae_RP" {
+		map(_ar_rbp) := 2;
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 70; map(_ar_pfg) := 210; map(_ar_pfb) := 170;
+		map(_ar_pfs1) := 40; map(_ar_pfs2) := 60; map(_ar_pfs3) := 40;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 7;
+		map(_ar_bv) := 35;
+	}
+	if name = "Satsuki Kiryuin" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 60; map(_ar_pfg) := 110; map(_ar_pfb) := 230;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 2; map(_ar_vk) := 23;
+	}
+	if name = "Shana_K" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 255; map(_ar_pfg) := 100; map(_ar_pfb) := 30;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 6;
+	}
+	if name = "Shin Akuma" {
+		map(_ar_pfr) := 210; map(_ar_pfg) := 80; map(_ar_pfb) := 190;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 40; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 4;
+		map(_ar_bv) := 2000;
+	}
+	if name = "sol" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 60; map(_ar_pfg) := 120; map(_ar_pfb) := 200;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 200;
+		map(_ar_sk) := 3; map(_ar_vk) := 22;
+		map(_ar_bv) := 42;
+	}
+	if name = "SSJ Vegeta Z2" {
+		map(_ar_pfr) := 60; map(_ar_pfg) := 120; map(_ar_pfb) := 200;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 24;
+	}
+	if name = "Stocking Anarchy" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 190; map(_ar_pfg) := 60; map(_ar_pfb) := 130;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 17;
+		map(_ar_bv) := 40;
+	}
+	if name = "Sumireko_THIZ" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 150; map(_ar_pfg) := 90; map(_ar_pfb) := 220;
+		map(_ar_pfs1) := 40; map(_ar_pfs2) := 60; map(_ar_pfs3) := 40;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 7;
+		map(_ar_bv) := 49;
+	}
+	if name = "Taiga_K" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 255; map(_ar_pfg) := 140; map(_ar_pfb) := 30;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 21;
+	}
+	if name = "Terry Bogard" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 235; map(_ar_pfg) := 60; map(_ar_pfb) := 50;
+		map(_ar_pfs1) := 70; map(_ar_pfs2) := 20; map(_ar_pfs3) := 15;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 4;
+		map(_ar_bv) := 24;
+	}
+	if name = "Weiss Schnee" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 150; map(_ar_pfg) := 200; map(_ar_pfb) := 255;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 11;
+	}
+	if name = "Yang Xiao Long" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 255; map(_ar_pfg) := 200; map(_ar_pfb) := 60;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 40; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 235; map(_ar_eb) := 150; map(_ar_pg) := 40;
+		map(_ar_sk) := 4; map(_ar_vk) := 14;
+	}
+	if name = "Youmu_RP" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 60; map(_ar_pfg) := 200; map(_ar_pfb) := 120;
+		map(_ar_pfs1) := 40; map(_ar_pfs2) := 60; map(_ar_pfs3) := 40;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 7;
+		map(_ar_bv) := 35;
+	}
+	if name = "Yuuka_RP" {
+		map(_ar_rbp) := 1;
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 110; map(_ar_pfg) := 220; map(_ar_pfb) := 80;
+		map(_ar_pfs1) := 40; map(_ar_pfs2) := 60; map(_ar_pfs3) := 40;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 7;
+		map(_ar_bv) := 35;
+	}
+	if name = "ZSAoko" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 40; map(_ar_pfg) := 90; map(_ar_pfb) := 200;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 29;
+		map(_ar_bv) := 45;
+	}
+	if name = "ZSShiki" {
+		map(_ar_cs) := 1;
+		map(_ar_pfr) := 30; map(_ar_pfg) := 150; map(_ar_pfb) := 210;
+		map(_ar_pfs1) := 64; map(_ar_pfs2) := 32; map(_ar_pfs3) := 5;
+		map(_ar_er) := 255; map(_ar_eg) := 230; map(_ar_eb) := 200; map(_ar_pg) := 40;
+		map(_ar_sk) := 3; map(_ar_vk) := 29;
+		map(_ar_bv) := 45;
+	}
+
+	if map(_ar_rbp) > 0 {
+		if stateNo = 200 {
+			map(ar_rb200) := 1;
+		}
+		if stateNo = 205 {
+			map(ar_rb205) := 1;
+		}
+		if stateNo = 210 {
+			map(ar_rb210) := 1;
+		}
+		if stateNo = 215 {
+			map(ar_rb215) := 1;
+		}
+		if stateNo = 216 {
+			map(ar_rb216) := 1;
+		}
+		if stateNo = 220 {
+			map(ar_rb220) := 1;
+		}
+		if stateNo = 225 {
+			map(ar_rb225) := 1;
+		}
+		if stateNo = 230 {
+			map(ar_rb230) := 1;
+		}
+		if stateNo = 400 {
+			map(ar_rb400) := 1;
+		}
+		if stateNo = 410 {
+			map(ar_rb410) := 1;
+		}
+		if stateNo = 420 {
+			map(ar_rb420) := 1;
+		}
+		if stateNo = 425 {
+			map(ar_rb425) := 1;
+		}
+		if stateNo = 600 {
+			map(ar_rb600) := 1;
+		}
+		if stateNo = 610 {
+			map(ar_rb610) := 1;
+		}
+		if stateNo = 615 {
+			map(ar_rb615) := 1;
+		}
+		if stateNo = 620 {
+			map(ar_rb620) := 1;
+		}
+		if stateNo = 625 {
+			map(ar_rb625) := 1;
+		}
+		if map(_ar_rbp) = 1 && (ctrl || moveType != A) {
+			map(ar_rb200) := 0;
+			map(ar_rb205) := 0;
+			map(ar_rb210) := 0;
+			map(ar_rb215) := 0;
+			map(ar_rb216) := 0;
+			map(ar_rb220) := 0;
+			map(ar_rb225) := 0;
+			map(ar_rb230) := 0;
+			map(ar_rb400) := 0;
+			map(ar_rb410) := 0;
+			map(ar_rb420) := 0;
+			map(ar_rb425) := 0;
+			map(ar_rb600) := 0;
+			map(ar_rb610) := 0;
+			map(ar_rb615) := 0;
+			map(ar_rb620) := 0;
+			map(ar_rb625) := 0;
+		}
+		if map(_ar_rbp) = 2 && (ctrl || (moveType != A && !(moveContact && stateNo = [200, 699]))) {
+			map(ar_rb200) := 0;
+			map(ar_rb205) := 0;
+			map(ar_rb210) := 0;
+			map(ar_rb215) := 0;
+			map(ar_rb216) := 0;
+			map(ar_rb220) := 0;
+			map(ar_rb225) := 0;
+			map(ar_rb230) := 0;
+			map(ar_rb400) := 0;
+			map(ar_rb410) := 0;
+			map(ar_rb420) := 0;
+			map(ar_rb425) := 0;
+			map(ar_rb600) := 0;
+			map(ar_rb610) := 0;
+			map(ar_rb615) := 0;
+			map(ar_rb620) := 0;
+			map(ar_rb625) := 0;
+		}
+	}
+
+	if map(_ar_cs) = 1 {
+		if map(_ar_bv) = 24 {
+			map(_ar_bt) := var(24);
+		} else if map(_ar_bv) = 26 {
+			map(_ar_bt) := var(26);
+		} else if map(_ar_bv) = 35 {
+			map(_ar_bt) := var(35);
+		} else if map(_ar_bv) = 40 {
+			map(_ar_bt) := var(40);
+		} else if map(_ar_bv) = 41 {
+			map(_ar_bt) := var(41);
+		} else if map(_ar_bv) = 42 {
+			map(_ar_bt) := var(42);
+		} else if map(_ar_bv) = 44 {
+			map(_ar_bt) := var(44);
+		} else if map(_ar_bv) = 45 {
+			map(_ar_bt) := var(45);
+		} else if map(_ar_bv) = 47 {
+			map(_ar_bt) := var(47);
+		} else if map(_ar_bv) = 49 {
+			map(_ar_bt) := var(49);
+		} else if map(_ar_bv) = 51 {
+			map(_ar_bt) := var(51);
+		} else if map(_ar_bv) = 52 {
+			map(_ar_bt) := var(52);
+		} else {
+			map(_ar_bt) := fvar(30);
+		}
+		if roundState < 2 {
+			map(_ar_bt) := 0;
+		}
+		if roundState = 2 && map(_ar_bt) > 0 {
+			map(_ar_bt) := map(_ar_bt) - 1;
+		}
+		if map(_ar_bt) > 0 && moveType = H && life < map(_ar_bl1) && map(_ar_bl0) - life > lifeMax * 0.15 {
+			map(_ar_bt) := map(_ar_bt) - 30;
+		}
+		if map(_ar_bt) < 0 {
+			map(_ar_bt) := 0;
+		}
+		if map(_ar_bv) = 24 {
+			var(24) := floor(map(_ar_bt));
+		} else if map(_ar_bv) = 26 {
+			var(26) := floor(map(_ar_bt));
+		} else if map(_ar_bv) = 35 {
+			var(35) := floor(map(_ar_bt));
+		} else if map(_ar_bv) = 40 {
+			var(40) := floor(map(_ar_bt));
+		} else if map(_ar_bv) = 41 {
+			var(41) := floor(map(_ar_bt));
+		} else if map(_ar_bv) = 42 {
+			var(42) := floor(map(_ar_bt));
+		} else if map(_ar_bv) = 44 {
+			var(44) := floor(map(_ar_bt));
+		} else if map(_ar_bv) = 45 {
+			var(45) := floor(map(_ar_bt));
+		} else if map(_ar_bv) = 47 {
+			var(47) := floor(map(_ar_bt));
+		} else if map(_ar_bv) = 49 {
+			var(49) := floor(map(_ar_bt));
+		} else if map(_ar_bv) = 51 {
+			var(51) := floor(map(_ar_bt));
+		} else if map(_ar_bv) = 52 {
+			var(52) := floor(map(_ar_bt));
+		} else {
+			fvar(30) := map(_ar_bt);
+		}
+		if moveType != H {
+			map(_ar_bl0) := life;
+		}
+		map(_ar_bl1) := life;
+	}
+}

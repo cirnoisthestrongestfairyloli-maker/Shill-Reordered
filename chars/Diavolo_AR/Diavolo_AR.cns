@@ -1,0 +1,136 @@
+;Abstract Reordered: Diavolo, X = TIME ERASE. var(52) burst cooldown, var(56) Time Erase recharge (240 ticks)
+[Statedef -2]
+
+[State -2, AR Diavolo round reset]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(52) = 0
+ignorehitpause = 1
+
+[State -2, AR Diavolo round reset 2]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(56) = 0
+ignorehitpause = 1
+
+[State -2, AR Diavolo recharge]
+type = VarAdd
+triggerall = !IsHelper
+trigger1 = var(56) > 0 && RoundState = 2
+var(56) = -1
+ignorehitpause = 1
+
+[State -2, AR lifebar label]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 34
+ignorehitpause = 1
+
+[State -2, AR lifebar meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = cond(var(56) > 0, (240 - var(56)) * 1000 / 240, 1000)
+ignorehitpause = 1
+
+;--- TIME ERASE: pose, everyone else frozen for 80 ticks (Diavolo may move and is untouchable), 1 bar
+[Statedef 7790]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+anim = 195
+velset = 0, 0
+
+[State 7790, cost]
+type = PowerAdd
+trigger1 = Time = 0
+value = -1000
+ignorehitpause = 1
+
+[State 7790, recharge]
+type = VarSet
+trigger1 = Time = 0
+var(56) = 240
+ignorehitpause = 1
+
+[State 7790, freeze the rest]
+type = Pause
+trigger1 = Time = 2
+time = 80
+movetime = 80
+ignorehitpause = 1
+
+[State 7790, untouchable]
+type = NotHitBy
+trigger1 = Time = 0
+value = SCA
+time = 94
+ignorehitpause = 1
+
+[State 7790, inverted world]
+type = BGPalFX
+trigger1 = Time = [2, 80]
+time = 1
+invertall = 1
+color = 0
+ignorehitpause = 1
+
+[State 7790, free again]
+type = ChangeState
+trigger1 = Time >= 14
+value = 0
+ctrl = 1
+
+[Statedef 7791]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 195
+velset = 0, 0
+
+[State 7791, cost]
+type = PowerAdd
+trigger1 = Time = 0
+value = -1000
+ignorehitpause = 1
+
+[State 7791, recharge]
+type = VarSet
+trigger1 = Time = 0
+var(56) = 240
+ignorehitpause = 1
+
+[State 7791, freeze the rest]
+type = Pause
+trigger1 = Time = 2
+time = 80
+movetime = 80
+ignorehitpause = 1
+
+[State 7791, untouchable]
+type = NotHitBy
+trigger1 = Time = 0
+value = SCA
+time = 94
+ignorehitpause = 1
+
+[State 7791, inverted world]
+type = BGPalFX
+trigger1 = Time = [2, 80]
+time = 1
+invertall = 1
+color = 0
+ignorehitpause = 1
+
+[State 7791, free again]
+type = ChangeState
+trigger1 = Time >= 14
+value = 51
+ctrl = 1

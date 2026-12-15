@@ -1,0 +1,7267 @@
+;--------------------- Variable List ----------------------
+; Var(1)  - Voice, X Pos
+; Var(2)  - Grab Position, Y Pos
+; Var(3)  - Super Jump
+; Var(4)  - Jump
+; Var(5)  - Air Dash, SFX Volume
+; Var(6)  - Instant Block
+; Var(6)  - Instant Block efect
+; Var(8)  - Dead Voice,Burst
+; Var(9)  - Counter hit
+; Var(11) - Guard Prime disminucion por burst
+; var(15) - Drive lejos
+; Var(20) - Rapid
+; Var(21) - Jasetsu(MAX)
+; Var(24) - Player pos
+; Var(25) - Barrier
+; Var(26) - Barrier Hit
+; Var(27) - Barrier Gauge
+; Var(28) - Barrier out
+; Var(29) - Barrier IN
+; Var(30) - Break Burst (Nose reinicia alterminar el round)
+; Var(31) - Break Burst X
+; Var(40) - Astral Head
+; Var(41) - Astral Head condicion
+; Var(45) - Air jump
+; Var(50) - Enemy Lie Down
+; Var(55) - Seleccion de grove
+; Var(56) - forma Unlimited
+
+
+;--------------------- Float Variable List ----------------------
+; fVar(2) - Damage Counter
+; fVar(3) - Attack Count (For Wall Push Back)
+; fVar(4) - Counter Hit
+; fVar(10) - GuardPrime
+; fvar(15) - Drive slots
+; fVar(20) - Multiplicador de daño valor del personaje
+; fVar(21) - Multiplicador de daño valor de combo
+; fVar(25) - Multiplicador de power valor del personaje
+; fVar(26) - Multiplicador de power P2
+; fVar(27) - Barrier Gauge disminucion
+; fVar(30) - Power Multiplier
+; fVar(31) - Power Multiplier Char constant
+; fVar(37) - fall damage
+
+
+;Slap(S)
+[Statedef 200]
+type = S
+movetype = A
+physics = S
+anim = 200
+ctrl = 0
+sprpriority = 2
+
+[State VelM, 1]
+type = VelMul
+trigger1 = time = 0
+x = 0.53
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = time = 10
+statetype = S       ;S,A,C,L
+movetype = I        ;I,A,H
+physics = S         ;A,C,S,N
+;ignorehitpause =
+;persistent =
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .8
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .8
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.82
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.84
+ignorehitpause = 1
+;persistent =
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+name = "hit"
+ID = 6073
+stateno = 6073
+pos = -5, -80
+postype = p2
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99
+pausemovetime = 99
+size.xscale = .1
+size.yscale = .1
+persistent = 0
+ignorehitpause = 1
+
+[State 200, 2]
+type = Explod
+trigger1 = movehit
+anim = 8006
+id = 8006
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .1,.1
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8100
+id = 8100
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+persistent = 0
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;VOZ--------------------------------------------------------------------------------------------
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 3
+value = S200,0
+
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S200,1
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S200,2
+channel = 0
+
+;Counter--------------------------------------------------------------------------------------------
+
+[State 200]
+type = playsnd
+triggerall = var(55)!= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+[State 200]
+type = playsnd
+triggerall = var(55)= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;Hitdef-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;CSX--------------------------------------------------------------------------------------------
+[State Hit,CSX]
+type = HitDef
+triggerall = var(55) =2
+trigger1 = animelem = 4
+damage = ceil(25*fvar(20)*fvar(21)*fvar(22)),0
+attr = S,NA
+hitflag = MAF
+guardflag = MA
+Animtype = Hard
+air.Animtype = Light
+ground.type = high
+air.type = light
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s200,3
+guardsound = s5004,1
+pauseTime = 5,100
+guard.pauseTime = 5,5
+guard.slideTime = 10+var(16)
+ground.hitTime = 100+(var(16))
+ground.velocity = -15,0
+guard.hitTime = 9
+guard.slidetime = 9
+guard.velocity = -5
+air.velocity = -2,-3
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 24+(var(17))
+yaccel = .55
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -3
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+chainID = -1
+
+;CS--------------------------------------------------------------------------------------------
+[State Hit,CS]
+type = HitDef
+triggerall = var(55) !=2
+trigger1 = animelem = 4
+damage = ceil(25*fvar(20)*fvar(21)*fvar(22)),0
+attr = S,NA
+hitflag = MAF
+guardflag = MA
+Animtype = Light
+air.Animtype = Light
+ground.type = light
+air.type = light
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s200,3
+guardsound = s5004,1
+pauseTime = 5,5
+guard.pauseTime = 5,5
+guard.slideTime = 10+var(16)
+ground.hitTime = 10+(var(16))
+ground.velocity = -5,0
+guard.hitTime = 7
+guard.slidetime = 7
+guard.velocity = -5
+air.velocity = -2,-3
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 24+(var(17))
+yaccel = .55
+ground.cornerpush.veloff = -4 -fvar(3)
+air.cornerpush.veloff = -3 -fvar(3)
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+chainID = -1
+
+;counter hit----------------------------------------------------------------------
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 4
+trigger1 = var(9)=1
+damage = ceil(30*fvar(21)),1
+attr = S,NA
+hitflag = MAF
+guardflag = MA
+Animtype = medium
+air.Animtype = Light
+ground.type = hard
+air.type = light
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s200,3
+guardsound = s5004,1
+pauseTime = 5,5
+guard.pauseTime = 5,5
+guard.slideTime = 10+var(16)
+ground.hitTime = 10+(var(16))
+ground.velocity = -5,0
+guard.hitTime = 19
+guard.slidetime = 19
+guard.velocity = -2
+air.velocity = -1,-3
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 24+(var(17))
+yaccel = .55
+ground.cornerpush.veloff = -4 -fvar(3)
+air.cornerpush.veloff = -3 -fvar(3)
+getpower =  ceil(42.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State 1000, 8]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;Codaso(S)
+[Statedef 205]
+type = S
+movetype = A
+physics = S
+anim = 205
+ctrl = 0
+sprpriority = 2
+
+[State VelM, 1]
+type = VelMul
+trigger1 = time = 0
+x = 0.53
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = time = 33
+statetype = S       ;S,A,C,L
+movetype = I        ;I,A,H
+physics = S         ;A,C,S,N
+;ignorehitpause =
+;persistent =
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .75
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .7
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.8
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.92
+ignorehitpause = 1
+;persistent =
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+name = "hit"
+ID = 6073
+stateno = 6073
+pos = -5, -80
+postype = p2
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99
+pausemovetime = 99
+size.xscale = .2
+size.yscale = .2
+persistent = 0
+ignorehitpause = 1
+
+[State 200, 2]
+type = Explod
+trigger1 = movehit
+anim = 8006
+id = 8006
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .2,.2
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8102
+id = 8102
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;VOZ-------------------------------------------------------------------------------
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+value = S205,0
+
+;COUNTER-------------------------------------------------------------------------------
+[State 200]
+type = playsnd
+triggerall = var(55)!= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+
+[State 200]
+type = playsnd
+triggerall = var(55)= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;CS--------------------------------------------------------------------------------------
+
+[State Hit, CS]
+type = HitDef
+trigger1 = animelem = 8
+damage = ceil(60*fvar(20)*fvar(21)*fvar(22)),10
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = high
+air.Animtype = high
+ground.type = light
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s201,2
+guardsound = s5004,2
+pauseTime = 20,20
+guard.pauseTime = 10,5
+ground.slideTime = 20+var(16)
+ground.hitTime = 20+var(16)
+guard.hitTime = 16
+guard.slideTime = 16
+ground.velocity = -8,0
+air.velocity = 0,6
+airguard.velocity = -3,1.5
+air.fall = 1
+fall = 0
+fall.recover = 0
+yaccel = .55
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -3
+getpower =  ceil(44.8),ceil(44.8*.5)
+givepower =  ceil(44.8*.5556),ceil(44.8*.2778)
+p2facing = 1
+chainID = -1
+
+;counter hit----------------------------------------------------------------------------
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 8
+trigger1 = var(9)= 1
+damage = ceil(70*fvar(21)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = high
+air.Animtype = high
+ground.type = light
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s201,2
+guardsound = s5004,2
+pauseTime = 20,20
+guard.pauseTime = 10,5
+ground.slideTime = 30+var(16)
+ground.hitTime = 30+var(16)
+guard.hitTime = 16
+guard.slideTime = 16
+ground.velocity = -4,0
+air.velocity = 0,6
+airguard.velocity = -3,1.5
+air.fall = 1
+fall = 0
+fall.recover = 0
+yaccel = .55
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -3
+getpower =  ceil(54.8),ceil(44.8*.5)
+givepower =  ceil(44.8*.5556),ceil(44.8*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State 1000, 8]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;Patada(S)
+[Statedef 210]
+type = S
+movetype = A
+physics = S
+anim = 210
+ctrl = 0
+sprpriority = 2
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = time = 13
+statetype = S       ;S,A,C,L
+movetype = I        ;I,A,H
+physics = S         ;A,C,S,N
+;ignorehitpause =
+;persistent =
+
+[State VelM, 1]
+type = VelMul
+trigger1 = time = 0
+x = 0.53
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.9
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;Sparks-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+name = "hit"
+ID = 6073
+stateno = 6073
+pos = -5, -80
+postype = p2
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99
+pausemovetime = 99
+size.xscale = .2
+size.yscale = .2
+persistent = 0
+ignorehitpause = 1
+
+[State 200, 2]
+type = Explod
+trigger1 = movehit
+anim = 8006
+id = 8006
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .2,.2
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8102
+id = 8102
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;VOZ-----------------------------------------------------------------------------------
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S210,1
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S210,2
+channel = 0
+
+;counter-----------------------------------------------------------------------------------
+[State 200]
+type = playsnd
+triggerall = var(55)!= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+
+[State 200]
+type = playsnd
+triggerall = var(55)= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;CS-----------------------------------------------------------------------------------------
+[State 0, HitDef]
+type = HitDef
+triggerall = var(55) !=2
+trigger1 =  animelemtime(4)= 0
+attr = S,NA        ;SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT
+hitflag = MAF        ;HLAFD+-
+guardflag = HL         ;HLA
+animtype = Medium
+air.animtype = medium
+ground.type = light
+priority = 3,Hit
+damage = ceil(40*fvar(20)*fvar(21)*fvar(22)),0
+sparkno = S-1
+guard.sparkno = S-1
+hitsound = S201,2
+guardsound = S5004,2
+pauseTime = 8,8
+guard.pauseTime = 12,12
+guard.slideTime = 12+var(16)
+ground.hitTime = 12+var(16)
+ground.velocity = -8,0
+guard.hitTime = 10
+guard.slidetime = 10
+guard.velocity = -7
+air.velocity = -2,-4
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 23+(var(17))
+yaccel = .55
+getpower =  ceil(42.7),ceil(42.7*.5)
+givepower =  ceil(42.7*.5556),ceil(42.7*.2778)
+
+;CSX--------------------------------------------------------------------------------
+
+[State 0, HitDef]
+type = HitDef
+triggerall = var(55) =2
+trigger1 =  animelemtime(4)= 0
+attr = S,NA        ;SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT
+hitflag = MAF        ;HLAFD+-
+guardflag = HL         ;HLA
+animtype = Medium      ;light,medium,hard,back,up,diagup
+air.animtype = medium
+ground.type = light
+priority = 4,Hit
+damage = ceil(55*fvar(20)*fvar(21)*fvar(22)),0
+sparkno = S-1
+guard.sparkno = S-1
+hitsound = S201,2
+guardsound = S5004,2
+pauseTime = 8,8
+guard.pauseTime = 12,12
+guard.slideTime = 12+var(16)
+ground.hitTime = 12+var(16)
+ground.velocity = -8,0
+guard.hitTime = 10
+guard.slidetime = 10
+guard.velocity = -7
+air.velocity = -2,-4
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 23+(var(17))
+yaccel = .55
+getpower =  ceil(42.7),ceil(42.7*.5)
+givepower =  ceil(42.7*.5556),ceil(42.7*.2778)
+
+;counter hit----------------------------------------------------------------------
+
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 4
+trigger1 = var(9)=1
+damage = ceil(60*fvar(21)),1
+attr = S,NA
+hitflag = MAF
+guardflag = MA
+Animtype = hard
+air.Animtype = Light
+ground.type = light
+air.type = light
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s201,2
+guardsound = s5004,1
+pauseTime = 12,12
+guard.pauseTime = 12,12
+guard.slideTime = 28+var(16)
+ground.hitTime = 28+var(16)
+ground.velocity = -7,0
+guard.hitTime = 10
+guard.slidetime = 10
+guard.velocity = -7
+air.velocity = -2,-4
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 27+(var(17))
+yaccel = .55
+getpower =  ceil(42.7),ceil(42.7*.5)
+givepower =  ceil(42.7*.5556),ceil(42.7*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State 1000, 8]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;Patada baja(S)
+[Statedef 215]
+type = S
+movetype = A
+physics = S
+anim = 215
+ctrl = 0
+sprpriority = 2
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = time = 33
+statetype = S       ;S,A,C,L
+movetype = I        ;I,A,H
+physics = S         ;A,C,S,N
+
+[State VelM, 1]
+type = VelMul
+trigger1 = time = 0
+x = 0.53
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .8
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.8
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+name = "hit"
+ID = 6073
+stateno = 6073
+pos = -5, -80
+postype = p2
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99
+pausemovetime = 99
+size.xscale = .2
+size.yscale = .2
+persistent = 0
+ignorehitpause = 1
+
+[State 200, 2]
+type = Explod
+trigger1 = movehit
+anim = 8006
+id = 8006
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .2,.2
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8102
+id = 8102
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;voz---------------------------------------------------------------------------------
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 22
+value = S215,1
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 3
+value = S215,0
+
+;counter----------------------------------------------------------------------------------
+[State 200]
+type = playsnd
+triggerall = var(55)!= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+
+[State 200]
+type = playsnd
+triggerall = var(55)= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 8
+damage = ceil(60*fvar(20)*fvar(21)*fvar(22)),10
+attr = S,NA
+hitflag = MAFD
+guardflag = LA
+Animtype = hard
+air.Animtype = hard
+ground.type = Low
+air.type = Low
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s201,2
+guardsound = s5004,2
+pauseTime = 12,12
+guard.pauseTime = 12,12
+guard.slideTime = 12+var(16)
+ground.hitTime = 12+(var(16))
+ground.velocity = -8,0
+guard.hitTime = 15
+guard.slidetime = 15
+guard.velocity = -6
+air.velocity = -3,-8
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 42+(var(17))
+yaccel = .55
+getpower =  ceil(44.8),ceil(44.8*.5)
+givepower =  ceil(44.8*.5556),ceil(44.8*.2778)
+p2facing = 1
+
+;counter------------------------------------------------------------------------------------
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 8
+trigger1 = var(9) = 1
+damage = ceil(65*fvar(21)),10
+attr = S,NA
+hitflag = MAFD
+guardflag = LA
+Animtype = hard
+air.Animtype = hard
+ground.type = Low
+air.type = Low
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s201,2
+guardsound = s5004,2
+pauseTime = 12,12
+guard.pauseTime = 12,12
+guard.slideTime = 22+var(16)
+ground.hitTime = 22+(var(16))
+ground.velocity = -8,0
+guard.hitTime = 15
+guard.slidetime = 15
+guard.velocity = -6
+air.velocity = -3,-8
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 42+(var(17))
+yaccel = .55
+getpower =  ceil(54.8),ceil(44.8*.5)
+givepower =  ceil(44.8*.5556),ceil(44.8*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State 1000, 8]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;Slash(S)
+[Statedef 220]
+type = S
+movetype = A
+physics = S
+anim = 220
+ctrl = 0
+sprpriority = 2
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = time = 17
+movetype = I        ;I,A,H
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = 1
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = 1
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;VOZ-----------------------------------------------------------------
+
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S220,5
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S220,6
+channel = 0
+
+;FX-----------------------------------------------------------------
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(8) = 0
+trigger2 = animelemtime(10) = 0
+value = S220,3
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(13) = 0
+value = S220,4
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 9
+value = S220,0
+
+;COUNTER-----------------------------------------------------------------
+
+[State 200]
+type = playsnd
+triggerall = var(55)!= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+[State 200]
+type = playsnd
+triggerall = var(55)= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;Sparks-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;HIT-----------------------------------------------------------------
+
+[State 0, Helper]
+type = Helper
+triggerall = animelem = 7
+trigger1 = movehit
+helpertype = normal ;player
+ID = 6070
+stateno = 6070
+pos = -5, -55
+Postype = p2
+facing = -1
+sprpriority = 9    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99999999
+pausemovetime = 999999999
+size.xscale = .5
+size.yscale = .5
+;size.ground.back =
+;size.ground.front =
+;size.air.back =
+;size.air.front =
+;size.height =
+;size.proj.doscale =
+;size.head.pos = ,
+;size.mid.pos = ,
+;size.shadowoffset =
+ignorehitpause =  1
+persistent = 0
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+ID = 6070
+stateno = 6070
+pos = -5, -55
+Postype = p2
+facing = -1
+sprpriority = 9    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99999999
+pausemovetime = 999999999
+size.xscale = .5
+size.yscale = .5
+;size.ground.back =
+;size.ground.front =
+;size.air.back =
+;size.air.front =
+;size.height =
+;size.proj.doscale =
+;size.head.pos = ,
+;size.mid.pos = ,
+;size.shadowoffset =
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8101
+id = 8101
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+;efecto cuchillos-----------------------------------------------------------------
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(5) = 0
+anim = 7001
+ID = 7001
+pos = 20,-10
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(5) = 0
+anim = 7002
+ID = 7001
+pos = 20,-10
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(6) = 0
+id = 7001
+;ignorehitpause =
+;persistent =
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(6) = 0
+anim = 7003
+ID = 7002
+pos = 20,-10
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(6) = 0
+anim = 7004
+ID = 7002
+pos = 20,-10
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(7) = 0
+id = 7002
+;ignorehitpause =
+;persistent =
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(2) = 0
+anim = 7000
+ID = 7000
+pos = -15,-45
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(2) = 0
+anim = 7000
+ID = 7000
+pos = 12,-45
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(3) = 0
+id = 7000
+;ignorehitpause =
+;persistent =
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;estilo CS---------------------------------------------------------------------------
+[State Hit, 1]
+type = HitDef
+trigger1 = var(55) !=2
+trigger1 = animelem = 7
+damage = ceil(28*fvar(20)*fvar(21)*fvar(22)),0
+attr = S,NA
+hitflag = MAFDL
+guardflag = MA
+Animtype = High
+air.Animtype = High
+ground.type = Low
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,12
+guard.pauseTime = 12,12
+guard.slideTime = 15+var(16)
+ground.hitTime = 15+(var(16))
+ground.velocity = -8,0
+guard.hitTime = 11
+guard.slidetime = 11
+guard.velocity = -8
+air.velocity = -2,-10
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 50+(var(17))
+yaccel = .55
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -4
+down.cornerpush.veloff = -4
+guard.cornerpush.veloff = -4
+airguard.cornerpush.veloff = -4
+
+[State Hit, 1]
+type = HitDef
+trigger1 = var(55) !=2
+trigger1 = animelem = 6
+damage = ceil(28*fvar(20)*fvar(21)*fvar(22)),0
+attr = S,NA
+hitflag = MAFDL
+guardflag = MA
+Animtype = high
+air.Animtype = High
+ground.type = low
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,12
+guard.pauseTime = 12,12
+guard.slideTime = 15+var(16)
+ground.hitTime = 15+(var(16))
+ground.velocity = -8,0
+guard.hitTime = 11
+guard.slidetime = 11
+guard.velocity = -8
+air.velocity = -2,-10
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 50+(var(17))
+yaccel = .55
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -4
+down.cornerpush.veloff = -4
+guard.cornerpush.veloff = -4
+airguard.cornerpush.veloff = -4
+
+;Estilo CSII---------------------------------------------------------------------------
+[State Hit, 1]
+type = HitDef
+trigger1 = var(55) = 2  || var(56) >= 1
+trigger1 = animelem = 7
+damage = ceil(30*fvar(20)*fvar(21)*fvar(22)),0
+attr = S,NA
+hitflag = MAFDL
+guardflag = MA
+Animtype = High
+air.Animtype = High
+ground.type = low
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,12
+guard.pauseTime = 12,12
+guard.slideTime = 15+var(16)
+ground.hitTime = 15+(var(16))
+ground.velocity = -8,0
+guard.hitTime = 11
+guard.slidetime = 11
+guard.velocity = -8
+air.velocity = -2,-10
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 50+(var(17))
+yaccel = .55
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -4
+down.cornerpush.veloff = -4
+guard.cornerpush.veloff = -4
+airguard.cornerpush.veloff = -4
+
+[State Hit, 1]
+type = HitDef
+trigger1 = var(55) = 2  || var(56) >= 1
+trigger1 = animelem = 6
+damage = ceil(30*fvar(20)*fvar(21)*fvar(22)),0
+attr = S,NA
+hitflag = MAFDL
+guardflag = MA
+Animtype = high
+air.Animtype = High
+ground.type = Low
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,12
+guard.pauseTime = 12,12
+guard.slideTime = 15+var(16)
+ground.hitTime = 15+(var(16))
+ground.velocity = -8,0
+guard.hitTime = 11
+guard.slidetime = 11
+guard.velocity = -8
+air.velocity = -2,-10
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 50+(var(17))
+yaccel = .55
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -4
+down.cornerpush.veloff = -4
+guard.cornerpush.veloff = -4
+airguard.cornerpush.veloff = -4
+
+;counter hit------------------------------------------------------------------------------------
+[State Hit, 1]
+type = HitDef
+trigger1 = var(9)= 1
+trigger1 = animelem = 7
+damage = ceil(38*fvar(21)),0
+attr = S,NA
+hitflag = MAF
+guardflag = MA
+Animtype = high
+air.Animtype = High
+ground.type = Low
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,12
+guard.pauseTime = 12,12
+guard.slideTime = 25+var(16)
+ground.hitTime = 25+(var(16))
+ground.velocity = -8,0
+guard.hitTime = 11
+guard.slidetime = 11
+guard.velocity = -8
+air.velocity = -2,-10
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 50+(var(17))
+yaccel = .55
+getpower =  ceil(42.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -4
+down.cornerpush.veloff = -4
+guard.cornerpush.veloff = -4
+airguard.cornerpush.veloff = -4
+
+[State Hit, 1]
+type = HitDef
+trigger1 = var(9)= 1
+trigger1 = animelem = 6
+damage = ceil(38*fvar(21)),0
+attr = S,NA
+hitflag = MAF
+guardflag = MA
+Animtype = High
+air.Animtype = High
+ground.type = Low
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,12
+guard.pauseTime = 12,12
+guard.slideTime = 15+var(16)
+ground.hitTime = 15+(var(16))
+ground.velocity = -8,0
+guard.hitTime = 11
+guard.slidetime = 11
+guard.velocity = -8
+air.velocity = -2,-10
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 50+(var(17))
+yaccel = .55
+getpower =  ceil(42.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -4
+down.cornerpush.veloff = -4
+guard.cornerpush.veloff = -4
+airguard.cornerpush.veloff = -4
+
+[State 1000, 8]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;Arroja cuchillos (S)
+[Statedef 225]
+type = S
+movetype = A
+physics = S
+anim = 225
+ctrl = 0
+sprpriority = 2
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = time = 0
+value = SCA,NA,SA,HA,NP,SP,HP
+time = 18
+;ignorehitpause =
+;persistent =
+
+;FISICA-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = animelemtime(12) = 0
+statetype = S      ;S,A,C,L
+movetype = A        ;I,A,H
+physics = S       ;A,C,S,N
+;ignorehitpause =
+;persistent =
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = animelemtime(7) = 0
+x = -8
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = animelemtime(12) = 0
+x = 0
+y = 0
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S220,5
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S220,6
+channel = 0
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = animelemtime(8) = 0
+statetype = A       ;S,A,C,L
+movetype = A        ;I,A,H
+physics = N        ;A,C,S,N
+;ignorehitpause =
+;persistent =
+
+;HELPERS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+triggerall = numhelper(226)
+trigger1 = helper(226),movehit
+helpertype = normal ;player
+ID = 6070
+stateno = 6070
+pos = -5, -55
+Postype = p2
+facing = -1
+sprpriority = 9    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99999999
+pausemovetime = 999999999
+size.xscale = .5
+size.yscale = .5
+;size.ground.back =
+;size.ground.front =
+;size.air.back =
+;size.air.front =
+;size.height =
+;size.proj.doscale =
+;size.head.pos = ,
+;size.mid.pos = ,
+;size.shadowoffset =
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 2]
+type = Explod
+triggerall = numhelper(226)
+trigger1 = helper(226),moveguarded
+anim = 8101
+id = 8101
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+[State 0, Helper]
+type = Helper
+trigger1 = animelemtime(8) = 1
+helpertype = normal ;player
+name = "cuchillos"
+ID = 226
+stateno = 226
+pos = 10,-145
+postype = p1    ;p2,front,back,left,right
+facing = 1
+xscale = .313
+yscale = .313
+keyctrl = 0
+ownpal = 0
+sprpriority = 10
+
+[State 0, Helper]
+type = Helper
+trigger1 = animelemtime(8) = 2
+helpertype = normal ;player
+name = "cuchillos"
+ID = 227
+stateno = 226
+pos = 20,-165
+postype = p1    ;p2,front,back,left,right
+facing = 1
+xscale = .313
+yscale = .313
+keyctrl = 0
+ownpal = 0
+sprpriority = 10
+
+[State 0, Helper]
+type = Helper
+trigger1 = animelemtime(8) = 0
+helpertype = normal ;player
+name = "cuchillos"
+ID = 228
+stateno = 226
+pos = 0,-185
+postype = p1    ;p2,front,back,left,right
+facing = 1
+xscale = .313
+yscale = .313
+keyctrl = 0
+ownpal = 0
+sprpriority = 10
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;efecto brillo-------------------------------------------------------------------
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(5) = 0
+anim = 7000
+ID = 7000
+pos = -30,-75
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(5) = 0
+anim = 7000
+ID = 7000
+pos = -25,-75
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(6) = 0
+id = 7000
+;ignorehitpause =
+;persistent =
+
+[State 1000, 8]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;HELPER(cuchillos)
+[Statedef 226]
+type = S
+movetype = A
+physics = S
+anim = 226
+ctrl = 0
+sprpriority = 6
+
+[State 0, AssertSpecial]
+type = AssertSpecial
+trigger1 =  1
+flag = noshadow
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type =parentVarSet
+triggerall = time = 0
+triggerall = ishelper(226)
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = parentVarSet
+triggerall = time = 0 && root,var(55) = 2
+triggerall = ishelper(226)
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+
+[State 0, VarSet]
+type = parentVarSet
+triggerall = time = 0 && root,var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger1 = ishelper(226)
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;persistent =
+
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = parentVarSet
+triggerall = time = 0
+triggerall = ishelper(226)
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = parentVarSet
+triggerall = movehit
+triggerall = ishelper(226)
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = root,var(55) != 2
+fv = 21    ;fv = 10
+value = 1
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = parentVarSet
+triggerall = movehit
+triggerall = ishelper(226)
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = root,var(55) = 2
+fv = 21    ;fv = 10
+value = 1
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = parentVarSet
+triggerall = time = 0
+triggerall = ishelper(226)
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = parentVarSet
+triggerall = ishelper(226)
+trigger1 = time = 0
+trigger1 = enemy,gethitvar(hitcount) >= 1 && root,var(55) != 2
+trigger2 = movehit && root,var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && root,fvar(22) = 1
+fv = 22    ;fv = 10
+value =  root,fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = parentVarSet
+triggerall = ishelper(226)
+trigger1 = time = 0
+trigger1 = enemy,gethitvar(hitcount) >= 1 && root,var(55) = 2
+trigger2 = movehit && root,var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && root,fvar(22) = 1
+fv = 22    ;fv = 10
+value =  root,fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+value = S220,0
+volume = 0
+channel = 1
+
+;FISICA-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 20
+y = 18
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = pos y >= 10
+x = 0
+y = 0
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = pos y >= 10
+y = 10
+
+[State 0, ChangeState]
+type = Changeanim
+trigger1 = pos y >= 10
+value = 227
+persistent = 0
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+
+[State 0,CSX]
+type = HitDef
+trigger1 = time > 0
+trigger1 = root,var(55)  = 2 || root,var(56)  >=1
+attr = A,NP        ;SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT
+hitflag = MAFLD        ;HLAFD+-
+guardflag = ML         ;HLA         ;B,E,F
+animtype = hard         ;light,medium,hard,back,up,diagup
+air.animtype = hard
+fall.animtype = Back
+priority = 4,Hit
+damage =  ceil (50*root,fvar(20)*root,fvar(21)*root,fvar(22)),7
+pausetime = 0,12
+guard.pausetime = 0,12
+sparkno = S-1
+guard.sparkno = S-1
+hitsound = S220,1
+guardsound = S5004,5
+ground.type = low     ;Low,Trip,None
+air.type = High
+ground.slidetime = 26
+guard.slidetime = 26
+ground.hittime = 26+(root,var(16))
+guard.hitTime = 18
+yaccel = 0.5
+ground.velocity = -3,0
+guard.velocity = -3
+air.velocity = 0,1
+airguard.velocity = -1,0
+fall = 0
+air.fall = 1
+down.bounce = 1
+chainID = -1
+kill = 1
+fall.recovertime = 32+(root,var(17))
+getpower =  ceil(51),ceil(51*.5)
+givepower =  ceil(51*.5556),ceil(51*.2778)
+
+;CS----------------------------------------------------------------------------------------
+[State 0,CS]
+type = HitDef
+trigger1 = time > 0
+trigger1 = root,var(55)  != 2 && root,var(56)  = 0
+attr = A,NP        ;SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT
+hitflag = MAFLD        ;HLAFD+-
+guardflag = ML         ;HLA         ;B,E,F
+animtype = hard         ;light,medium,hard,back,up,diagup
+air.animtype = hard
+fall.animtype = Back
+priority = 4,Hit
+damage =  ceil (30*root,fvar(20)*root,fvar(21)*root,fvar(22)),7
+pausetime = 0,12
+guard.pausetime = 0,0
+sparkno = S-1
+guard.sparkno = S-1
+hitsound = S220,1
+guardsound = S5004,5
+ground.type = low     ;Low,Trip,None
+air.type = High
+ground.slidetime = 26
+guard.slidetime = 26
+ground.hittime = 26+(root,var(16))
+guard.hitTime = 21
+yaccel = 0.5
+ground.velocity = -3,0
+guard.velocity = -3
+air.velocity = -4,-8
+airguard.velocity = -1,0
+fall = 0
+air.fall = 1
+fall.yvelocity = -4.5
+fall.recover = 1
+fall.recovertime = 27-(root,var(17))
+fall.damage = 0
+down.bounce = 1
+chainID = -1
+hitonce = 1
+kill = 1
+guard.kill = 1
+fall.kill = 1
+numhits = 1
+getpower =  ceil(51),ceil(51*.5)
+givepower =  ceil(51*.5556),ceil(51*.2778)
+
+;counter hit----------------------------------------------------------------------------
+[State 0,CA]
+type = HitDef
+trigger1 = enemy,statetype  = A
+trigger1 = root,var(9)=1
+trigger1 = time > 0
+attr = A,NP        ;SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT
+hitflag = MAFLD        ;HLAFD+-
+guardflag = ML         ;HLA         ;B,E,F
+animtype = hard         ;light,medium,hard,back,up,diagup
+air.animtype = hard
+fall.animtype = Back
+priority = 4,Hit
+damage =  ceil (50*(root,fvar(21))),7
+pausetime = 0 ,16
+guard.pausetime = 0,0
+sparkno = S-1
+guard.sparkno = S-1
+sparkxy = 0,0
+hitsound = S220,1
+guardsound = S5004,5
+ground.type = low     ;Low,Trip,None
+air.type = High
+ground.slidetime = 2
+guard.slidetime = 1
+ground.hittime = 0
+air.hittime = 20
+;guard.ctrltime = 0
+;guard.dist = 320
+yaccel = 0.5
+ground.velocity = -.3,0
+guard.velocity = -.5
+air.velocity = -.5,3
+airguard.velocity = -.25,.5
+sprpriority = 1
+p1getp2facing = 0
+p2facing = 1
+;p1stateno =
+;p2stateno =
+fall = 1
+air.fall = 1
+;fall.xvelocity = 0
+fall.yvelocity = -4.5
+fall.recover = 1
+fall.recovertime = 120
+fall.damage = 0
+;down.velocity = 0,0
+;down.hittime = 0
+down.bounce = 1
+chainID = -1
+hitonce = 1
+kill = 1
+guard.kill = 1
+fall.kill = 1
+numhits = 1
+getpower =  ceil(51),ceil(51*.5)
+givepower =  ceil(51*.5556),ceil(51*.2778)
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State 0,CST]
+type = HitDef
+trigger1 = enemy,statetype != A
+trigger1 = root,var(9)=1
+trigger1 = time > 0
+attr = A,NP        ;SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT
+hitflag = MAFLD        ;HLAFD+-
+guardflag = ML         ;HLA         ;B,E,F
+animtype = hard         ;light,medium,hard,back,up,diagup
+air.animtype = hard
+fall.animtype = Back
+priority = 4,Hit
+damage =  ceil (50*(root,fvar(21))),7
+pausetime = 0 ,0
+guard.pausetime = 0,0
+sparkno = S-1
+guard.sparkno = S-1
+hitsound = S220,1
+guardsound = S5004,5
+ground.type = low     ;Low,Trip,None
+air.type = High
+ground.slidetime = 2
+guard.slidetime = 1
+ground.hittime = 68+(root,fvar(16))
+air.hittime = 20
+getpower =  ceil(51),ceil(51*.5)
+givepower =  ceil(51*.5556),ceil(51*.2778)
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+p2stateno = 4005
+
+;counter hit----------------------------------------------------------------------------
+[State 0, HitDef]
+type = HitDef
+trigger1 = p2stateno = 4005
+trigger1 = time > 0
+attr = A,NP        ;SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT
+hitflag = MAFLD        ;HLAFD+-
+guardflag = ML         ;HLA         ;B,E,F
+animtype = hard         ;light,medium,hard,back,up,diagup
+air.animtype = hard
+fall.animtype = Back
+priority = 4,Hit
+damage =  ceil (12*(root,fvar(21))),7
+pausetime = 0 ,0
+guard.pausetime = 0,0
+sparkno = S-1
+guard.sparkno = S-1
+hitsound = S220,1
+guardsound = S5004,5
+ground.type = low     ;Low,Trip,None
+air.type = High
+ground.slidetime = 2
+guard.slidetime = 1
+ground.hittime = 68+(root,fvar(16))
+air.hittime = 20
+getpower =  ceil(51),ceil(51*.5)
+givepower =  ceil(51*.5556),ceil(51*.2778)
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+p2stateno = 4005
+
+[State 0, VarSet]
+type = VarSet
+trigger1 = root,var(9)= 1
+v = 10    ;fv = 10
+value = 1
+;ignorehitpause =
+;persistent =
+
+[State 200]
+type = playsnd
+triggerall = root,var(55)!= 2
+trigger1 = var(10)=1 && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+
+[State 200]
+type = playsnd
+triggerall = root,var(55)= 2
+trigger1 = var(10)=1 && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;counter--------------------------------------------------------------------------
+[State 0, Explod]
+type = Explod
+trigger1 = var(10)= 1
+trigger1 = movehit
+trigger1 = root,teamside = 1
+anim = 6082
+ID = 6082
+pos = 50,190
+postype = left  ;p2,front,back,left,right
+bindtime = -1
+pausemovetime = 20
+scale = .3,.3
+sprpriority = 10
+ownpal = 0
+removeongethit = 0
+ignorehitpause = 1
+persistent = 0
+supermove = 20
+pausemove = 20
+
+[State 0, Explod]
+type = Explod
+trigger1 = var(10)= 1
+trigger1 = movehit
+trigger1 = root,teamside = 2
+anim = 6083
+ID = 6083
+pos = -50,90
+postype = right  ;p2,front,back,left,right
+bindtime = -1
+pausemovetime = 20
+scale = .3,.3
+sprpriority = 10
+ownpal = 0
+removeongethit = 0
+ignorehitpause = 1
+persistent = 0
+supermove = 20
+pausemove = 20
+
+[State 0, DestroySelf]
+type = DestroySelf
+trigger1 = anim = 227
+trigger1 = animtime = 0
+trigger2 = movecontact || moveguarded
+
+;Slap(C)
+[Statedef 400]
+type = C
+movetype = A
+physics = C
+anim = 400
+ctrl = 0
+sprpriority = 2
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = time = 10
+statetype = C      ;S,A,C,L
+movetype = I        ;I,A,H
+physics = C       ;A,C,S,N
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .8
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .8
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.82
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.84
+ignorehitpause = 1
+;persistent =
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;counter---------------------------------------------------------------------------------
+[State 200]
+type = playsnd
+triggerall = var(55)!= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+
+[State 200]
+type = playsnd
+triggerall = var(55)= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;VOZ-------------------------------------------------------------------------------------------
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S200,1
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S200,2
+channel = 0
+
+;FX---------------------------------------------------------------------------------
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 3
+value = S200,0
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+name = "hit"
+ID = 6073
+stateno = 6073
+pos = -5, -80
+postype = p2
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99
+pausemovetime = 99
+size.xscale = .1
+size.yscale = .1
+persistent = 0
+ignorehitpause = 1
+
+[State 200, 2]
+type = Explod
+trigger1 = movehit
+anim = 8006
+id = 8006
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .1,.1
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8100
+id = 8100
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State Hit, 1]
+type = HitDef
+triggerall = var(55)!=2
+trigger1 = animelem = 4
+damage = ceil(15*fvar(20)*fvar(21)*fvar(22)),0
+attr = C,NA
+hitflag = MAF
+guardflag = MA
+Animtype = Light
+air.Animtype = Light
+ground.type = Low
+air.type = Low
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s200,3
+guardsound = s5004,1
+pauseTime = 5,5
+guard.pauseTime = 5,5
+guard.slideTime = 10+var(16)
+ground.hitTime = 10+(var(16))
+ground.velocity = -5,0
+guard.hitTime = 8
+guard.slidetime = 8
+guard.velocity = -5
+air.velocity = -1,-3
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 24+(var(17))
+yaccel = .55
+ground.cornerpush.veloff = -5 -fvar(3)
+air.cornerpush.veloff = -5 -fvar(3)
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+
+[State Hit, 1]
+type = HitDef
+triggerall = var(55)=2
+trigger1 = animelem = 4
+damage = ceil(30*fvar(20)*fvar(21)*fvar(22)),0
+attr = C,NA
+hitflag = MAF
+guardflag = MA
+Animtype = Light
+air.Animtype = Light
+ground.type = Low
+air.type = Low
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s200,3
+guardsound = s5004,1
+pauseTime = 5,5
+guard.pauseTime = 5,5
+guard.slideTime = 10+var(16)
+ground.hitTime = 10+(var(16))
+ground.velocity = -5,0
+guard.hitTime = 10
+guard.slidetime = 10
+guard.velocity = -2
+air.velocity = -1,-3
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 24+(var(17))
+yaccel = .55
+ground.cornerpush.veloff = -5 -fvar(3)
+air.cornerpush.veloff = -5 -fvar(3)
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+
+;counterhit-----------------------------------------------------------------------------
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 4
+trigger1 = Var(9) = 1
+damage = ceil(35*fvar(21)),0
+attr = C,NA
+hitflag = MAF
+guardflag = MA
+Animtype = Medium
+air.Animtype = medium
+ground.type = Low
+air.type = Low
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s200,3
+guardsound = s5004,1
+pauseTime = 5,5
+guard.pauseTime = 5,5
+guard.slideTime = 10+var(16)
+ground.hitTime = 10+(var(16))
+ground.velocity = -5,0
+guard.hitTime = 8
+guard.slidetime = 8
+guard.velocity = -2
+air.velocity = -1,-3
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 24+(var(17))
+yaccel = .55
+getpower =  ceil(52.4),ceil(52.4*.5)
+givepower =  ceil(52.4*.5556),ceil(52.4*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State 1000, 8]
+type = ChangeState
+trigger1 = animtime = 0
+value = 11
+ctrl = 1
+
+;Patada(C)
+[Statedef 410]
+type = C
+movetype = A
+physics = C
+anim = 410
+ctrl = 0
+sprpriority = 2
+
+[State VelM, 1]
+type = VelMul
+trigger1 = 1
+x = 0.53
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .7
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .8
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.8
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.86
+ignorehitpause = 1
+;persistent =
+
+;Sparks-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+name = "hit"
+ID = 6073
+stateno = 6073
+pos = -5, -80
+postype = p2
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99
+pausemovetime = 99
+size.xscale = .2
+size.yscale = .2
+persistent = 0
+ignorehitpause = 1
+
+[State 200, 2]
+type = Explod
+trigger1 = movehit
+anim = 8006
+id = 8006
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .2,.2
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8102
+id = 8102
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;COUNTER----------------------------------------------------------------------------
+[State 200]
+type = playsnd
+triggerall = var(55)!= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+[State 200]
+type = playsnd
+triggerall = var(55)= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;VOZ----------------------------------------------------------------------------
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S210,1
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S210,2
+channel = 0
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;CS------------------------------------------------------------------------------------------
+[State Hit, 1]
+type = HitDef
+triggerall = var(55)!=2
+trigger1 = animelem = 4
+damage = ceil(45*fvar(20)*fvar(21)*fvar(22)),0
+attr = C,NA
+hitflag = MAFD
+guardflag = LA
+Animtype = Medium
+air.Animtype = Medium
+ground.type = Low
+air.type = Low
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound = S201,2
+guardsound = S5004,2
+pauseTime = 8,8
+guard.pauseTime = 8,8
+guard.slideTime = 12+var(16)
+ground.hitTime = 12+var(16)
+ground.velocity = -8,0
+guard.hitTime = 9
+guard.slidetime = 9
+guard.velocity = -8
+air.velocity = -2,-5
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 23+(var(17))
+yaccel = .55
+getpower =  ceil(38.6),ceil(38.6*.5)
+givepower =  ceil(38.6*.5556),ceil(38.6*.2778)
+p2facing = 1
+
+[State Hit, 1]
+type = HitDef
+triggerall = var(55)=2
+trigger1 = animelem = 4
+damage = ceil(50*fvar(20)*fvar(21)*fvar(22)),0
+attr = C,NA
+hitflag = MAFD
+guardflag = LA
+Animtype = Medium
+air.Animtype = Medium
+ground.type = Low
+air.type = Low
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound = S201,2
+guardsound = S5004,2
+pauseTime = 8,8
+guard.pauseTime = 8,8
+guard.slideTime = 12+var(16)
+ground.hitTime = 12+var(16)
+ground.velocity = -8,0
+guard.hitTime = 12
+guard.slidetime = 12
+guard.velocity = -8
+air.velocity = -2,-5
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 23+(var(17))
+yaccel = .55
+ground.cornerpush.veloff = -9
+air.cornerpush.veloff = -7
+getpower =  ceil(38.6),ceil(38.6*.5)
+givepower =  ceil(38.6*.5556),ceil(38.6*.2778)
+p2facing = 1
+
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 4
+trigger1 = var(9)= 1
+damage = ceil(52*fvar(21)),0
+attr = C,NA
+hitflag = MAFD
+guardflag = L
+Animtype = Medium
+air.Animtype = Medium
+ground.type = Low
+air.type = Low
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound = S201,2
+guardsound = S5004,2
+pauseTime = 8,8
+guard.pauseTime = 8,8
+guard.slideTime = 12+var(16)
+ground.hitTime = 12+var(16)
+ground.velocity = -8,0
+guard.hitTime = 10
+guard.slidetime = 10
+guard.velocity = -8
+air.velocity = -2,-5
+airguard.velocity = -2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 23+(var(17))
+yaccel = .55
+getpower =  ceil(38.6),ceil(38.6*.5)
+givepower =  ceil(38.6*.5556),ceil(38.6*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State 1000, 8]
+type = ChangeState
+trigger1 = animtime = 0
+value = 11
+ctrl = 1
+
+;Slash(C)
+[Statedef 420]
+type = C
+movetype = A
+physics = C
+anim = 420
+ctrl = 0
+sprpriority = 2
+
+[State VelM, 1]
+type = VelMul
+trigger1 = 1
+x = 0.53
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = time = 28
+statetype = C      ;S,A,C,L
+movetype = I        ;I,A,H
+physics = C       ;A,C,S,N
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = time = [8,12]
+value = SCA,NA,SA,HA,NP,SP,HP
+time = 12
+;ignorehitpause =
+;persistent =
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+ID = 6070
+stateno = 6070
+pos = -5, -55
+Postype = p2
+facing = -1
+sprpriority = 9    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99999999
+pausemovetime = 999999999
+size.xscale = .5
+size.yscale = .5
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8101
+id = 8101
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+;efecto cuchillos-----------------------------------------------------------------
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(5) = 0
+anim = 7005
+ID = 7005
+pos = 45,-5
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(6) = 0
+id = 7005
+;ignorehitpause =
+;persistent =
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(6) = 0
+anim = 7006
+ID = 7006
+pos = 45,-30
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(7) = 0
+id = 7006
+;ignorehitpause =
+;persistent =
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(1) = 0
+anim = 7000
+ID = 7000
+pos = -25,-55
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(2) = 0
+id = 7000
+;ignorehitpause =
+;persistent =
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;Counter--------------------------------------------------------------------------------------------
+
+[State 200]
+type = playsnd
+triggerall = var(55)!= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+[State 200]
+type = playsnd
+triggerall = var(55)= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;VOZ---------------------------------------------------------------------------------------
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S220,5
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S220,6
+channel = 0
+
+;FX------------------------------------------------------------------------------------------
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(4) = 0
+value = S220,0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(7) = 0
+trigger2 = animelemtime(9) = 0
+value = S220,3
+channel = 1
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(12) = 0
+value = S220,4
+
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;CS-------------------------------------------------------------------------------------
+
+[State Hit, 1]
+type = HitDef
+trigger1 = var(55) != 2
+trigger1 = animelem = 5
+damage = ceil(50*fvar(20)*fvar(21)*fvar(22)),2
+attr = S,NA
+hitflag = MAFDL
+guardflag = ML
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,12
+guard.pauseTime = 12,12
+ground.slideTime = 24+(var(16))
+ground.hitTime = 24+(var(16))
+guard.hitTime = 14
+guard.slideTime = 14
+ground.velocity = -8,0
+air.velocity = -3,-11
+airguard.velocity = -3,-1
+air.fall = 1
+fall = 0
+fall.recoverTime = 50+(var(17))
+yaccel = .55
+getpower =  ceil(47.3),ceil(47.3*.5)
+givepower =  ceil(47.3*.5556),ceil(47.3*.2778)
+p2facing = 1
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -4
+down.cornerpush.veloff = -4
+guard.cornerpush.veloff = -4
+airguard.cornerpush.veloff = -4
+
+;CSX-------------------------------------------------------------------------------------
+
+[State Hit, 1]
+type = HitDef
+trigger1 = var(55) = 2 || var(56) >= 1
+trigger1 = animelem = 5
+damage = ceil(66*fvar(20)*fvar(21)*fvar(22)),2
+attr = S,NA
+hitflag = MALFD
+guardflag = ML
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,12
+guard.pauseTime = 12,12
+ground.slideTime = 24+(var(16))
+ground.hitTime = 24+(var(16))
+guard.hitTime = 14
+guard.slideTime = 14
+ground.velocity = -8,0
+air.velocity = -4,-11
+airguard.velocity = -3,-1
+air.fall = 1
+fall = 0
+fall.recoverTime = 50+(var(17))
+yaccel = .55
+getpower =  ceil(47.3),ceil(47.3*.5)
+givepower =  ceil(47.3*.5556),ceil(47.3*.2778)
+p2facing = 1
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -4
+down.cornerpush.veloff = -4
+guard.cornerpush.veloff = -4
+airguard.cornerpush.veloff = -4
+
+;Counter-------------------------------------------------------------------------------------
+
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 5
+trigger1 = var(9)= 1
+damage = ceil(74*fvar(21)),0
+attr = S,NA
+hitflag = MAFD
+guardflag = ML
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 10,10
+guard.pauseTime = 3,3
+ground.slideTime = 20
+guard.slideTime = 16
+ground.hitTime = 20
+guard.hitTime = 16
+air.hitTime = 20
+ground.velocity = -8,0
+air.velocity = -4,-11
+airguard.velocity = -5,7
+air.fall = 1
+fall = 1
+fall.recoverTime = 70
+yaccel = .55
+ground.cornerpush.veloff = -9
+air.cornerpush.veloff = -9
+getpower =  ceil(47.3),ceil(47.3*.5)
+givepower =  ceil(47.3*.5556),ceil(47.3*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+ground.cornerpush.veloff = -4
+air.cornerpush.veloff = -4
+down.cornerpush.veloff = -4
+guard.cornerpush.veloff = -4
+airguard.cornerpush.veloff = -4
+
+[State 1000, 8]
+type = ChangeState
+trigger1 = animtime = 0
+value = 11
+ctrl = 1
+
+;Trip(C)
+[Statedef 425]
+type = C
+movetype = A
+physics = C
+anim = 425
+ctrl = 0
+sprpriority = 2
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .85
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .8
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.92
+ignorehitpause = 1
+;persistent =
+
+;Sparks-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+ID = 6070
+stateno = 6070
+pos = -5, -55
+Postype = p2
+facing = -1
+sprpriority = 9    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99999999
+pausemovetime = 999999999
+size.xscale = .5
+size.yscale = .5
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8101
+id = 8101
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+;efecto cuchillos-----------------------------------------------------------------
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(4) = 0
+anim = 7007
+ID = 7007
+pos = 45,-5
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(5) = 0
+id = 7007
+;ignorehitpause =
+;persistent =
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(5) = 0
+anim = 7008
+ID = 7008
+pos = 50,0
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(7) = 0
+id = 7008
+;ignorehitpause =
+;persistent = }
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;counter------------------------------------------------------------------------
+
+[State 200]
+type = playsnd
+triggerall = var(55)!= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+[State 200]
+type = playsnd
+triggerall = var(55)= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;FX------------------------------------------------------------------------
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(4) = 0
+value = S220,0
+
+;VOZ------------------------------------------------------------------------
+
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S220,5
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S220,6
+channel = 0
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;CS---------------------------------------------------------------------------------------
+[State Hit, 1]
+type = HitDef
+triggerall = var(55)!= 2
+trigger1 = animelem = 5
+damage = ceil(60*fvar(20)*fvar(21)*fvar(22)),0
+attr = C,NA
+hitflag = MAFLD
+guardflag = L
+Animtype = Back
+air.Animtype = High
+ground.type = Trip
+air.type = trip
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,21
+guard.pauseTime = 12,12
+ground.slideTime = 21+(var(16))
+ground.hitTime = 21+(var(16))
+guard.hitTime = 15
+guard.slideTime = 15
+ground.velocity = -2,-5
+air.velocity = -2,-5
+airguard.velocity = -4,-1.5
+air.fall = 1
+fall = 1
+fall.recoverTime = 999
+yaccel = .5
+getpower =  ceil(48.9),ceil(48.9*.5)
+givepower =  ceil(48.9*.5556),ceil(48.9*.2778)
+p2facing = 1
+
+;CSC---------------------------------------------------------------------------------------
+[State Hit, 1]
+type = HitDef
+triggerall = var(55)!= 2
+trigger1 = animelem = 5
+trigger1 = var(9) = 1
+damage = ceil(70*fvar(20)*fvar(21)*fvar(22)),0
+attr = C,NA
+hitflag = MAFD
+guardflag = L
+Animtype = Back
+air.Animtype = High
+ground.type = Trip
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,28
+guard.pauseTime = 12,12
+ground.slideTime = 21+(var(16))
+ground.hitTime = 21+(var(16))
+guard.hitTime = 15
+guard.slideTime = 15
+ground.velocity = -2,-5
+air.velocity = -2,-5
+airguard.velocity = -4,-1.5
+air.fall = 1
+fall = 1
+fall.recoverTime = 999
+yaccel = .5
+ground.cornerpush.veloff = -7 -fvar(3)
+air.cornerpush.veloff = -7 -fvar(3)
+getpower =  ceil(48.9),ceil(48.9*.5)
+givepower =  ceil(48.9*.5556),ceil(48.9*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+;CSX---------------------------------------------------------------------------------------
+[State Hit,CSX]
+type = HitDef
+triggerall = var(55)= 2
+trigger1 = animelem = 5
+damage = ceil(70*fvar(20)*fvar(21)*fvar(22)),0
+attr = C,NA
+hitflag = MAFLD
+guardflag = L
+Animtype = Back
+air.Animtype = High
+ground.type = Trip
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,21
+guard.pauseTime = 12,12
+ground.slideTime = 21+(var(16))
+ground.hitTime = 21+(var(16))
+guard.hitTime = 15
+guard.slideTime = 15
+ground.velocity = -1,-5
+air.velocity = -1,-5
+airguard.velocity = -4,-1.5
+air.fall = 1
+fall = 1
+fall.recoverTime = 999
+yaccel = .5
+getpower =  ceil(48.9),ceil(48.9*.5)
+givepower =  ceil(48.9*.5556),ceil(48.9*.2778)
+p2facing = 1
+
+;CSXC---------------------------------------------------------------------------------------
+
+[State Hit,CSXC]
+type = HitDef
+triggerall = var(55)= 2
+trigger1 = animelem = 5
+trigger1 = var(9) = 1
+damage = ceil(78*fvar(21)),0
+attr = C,NA
+hitflag = MAFD
+guardflag = L
+Animtype = Back
+air.Animtype = High
+ground.type = Trip
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,28
+guard.pauseTime = 12,12
+ground.slideTime = 21+(var(16))
+ground.hitTime = 21+(var(16))
+guard.hitTime = 15
+guard.slideTime = 15
+ground.velocity = -1,-5
+air.velocity = -1,-5
+airguard.velocity = -4,-1.5
+air.fall = 1
+fall = 1
+fall.recoverTime = 999
+yaccel = .5
+getpower =  ceil(48.9),ceil(48.9*.5)
+givepower =  ceil(48.9*.5556),ceil(48.9*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State 1000, 8]
+type = ChangeState
+trigger1 = animtime = 0
+value = 11
+ctrl = 1
+
+;Slap(A)-------------------------------------------------------------------------------
+[Statedef 600]
+type    = A
+movetype = A
+physics = A
+anim = 600
+sprpriority = 2
+ctrl = 0
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) >= 1
+var(5) = 1
+ignorehitpause = 0
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) <= -1
+var(5) = -1
+ignorehitpause = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+x = 9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = time >= 0
+trigger1 = var(5) >= 18
+trigger1 = vel x > 0
+x = 4.9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+x = -7
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = vel x < 0
+x = -4.1
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+y = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+y = 0
+
+[State 0, VelMul]
+type = VelMul
+trigger1 = prevstateno = 233
+trigger2 = prevstateno = 253
+trigger3 = prevstateno = 433
+trigger4 = prevstateno = 633
+trigger5 = prevstateno = 643
+trigger6 = prevstateno = 653
+trigger7 = prevstateno = 663
+trigger8 = prevstateno = 673
+x = .9
+y = .9
+
+[State 0, VelMul]
+type = VelMul
+trigger1 = prevstateno = 243
+x = .98
+y = 1
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = time = 15
+statetype = A       ;S,A,C,L
+movetype = I        ;I,A,H
+physics = A       ;A,C,S,N
+;ignorehitpause =
+;persistent =
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .8
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.82
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.84
+ignorehitpause = 1
+;persistent =
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+name = "hit"
+ID = 6073
+stateno = 6073
+pos = -5, -80
+postype = p2
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99
+pausemovetime = 99
+size.xscale = .1
+size.yscale = .1
+persistent = 0
+ignorehitpause = 1
+
+[State 200, 2]
+type = Explod
+trigger1 = movehit
+anim = 8006
+id = 8006
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .1,.1
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8100
+id = 8100
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;COUNTER----------------------------------------------------------------------------
+
+[State 200]
+type = playsnd
+triggerall = var(55)!= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+[State 200]
+type = playsnd
+triggerall = var(55)= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;FX----------------------------------------------------------------------------
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 3
+value = S200,0
+
+;VOZ----------------------------------------------------------------------------
+
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S200,1
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S200,2
+channel = 0
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State Hit,CS]
+type = HitDef
+triggerall = var(55)!=2
+trigger1 = animelem = 4
+damage = ceil(18*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = Medium
+air.Animtype = Light
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s200,3
+guardsound = s5004,1
+pauseTime = 5,5
+guard.pauseTime = 5,5
+ground.slideTime = 9+var(16)
+ground.hitTime = 9+var(16)
+guard.hitTime = 9
+guard.slideTime = 9
+ground.velocity = -5,0
+air.velocity = -2.5,-6.3
+airguard.velocity = -3,0
+air.fall = 1
+fall = 0
+fall.recoverTime = 25+(var(17))
+yaccel = .55
+getpower =  ceil(34.2),ceil(34.2*.5)
+givepower =  ceil(34.2*.5556),ceil(34.2*.2778)
+p2facing = 1
+
+[State Hit,CSX]
+type = HitDef
+triggerall = var(55)=2
+trigger1 = animelem = 4
+damage = ceil(30*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = Medium
+air.Animtype = Light
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s200,3
+guardsound = s5004,1
+pauseTime = 5,5
+guard.pauseTime = 5,5
+ground.slideTime = 9+var(16)
+ground.hitTime = 9+var(16)
+guard.hitTime = 9
+guard.slideTime = 9
+ground.velocity = -5,0
+air.velocity = -2.5,-6.3
+airguard.velocity = -3,0
+air.fall = 1
+fall = 0
+fall.recoverTime = 25+(var(17))
+yaccel = .55
+getpower =  ceil(34.2),ceil(34.2*.5)
+givepower =  ceil(34.2*.5556),ceil(34.2*.2778)
+p2facing = 1
+
+;counter hit
+[State Hit, 1]
+type = HitDef
+trigger1 = var(9) = 1
+trigger1 = animelem = 4
+damage = ceil(36*fvar(21)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = Medium
+air.Animtype = medium
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s200,3
+guardsound = s5004,1
+pauseTime = 5,5
+guard.pauseTime = 5,5
+ground.slideTime = 15+var(16)
+ground.hitTime = 15+var(16)
+guard.hitTime = 9
+guard.slideTime = 9
+ground.velocity = -5,0
+air.velocity = -2.5,-6.3
+airguard.velocity = -3,0
+air.fall = 1
+fall = 0
+fall.recoverTime = 25+(var(17))
+yaccel = .55
+getpower =  ceil(34.2),ceil(34.2*.5)
+givepower =  ceil(34.2*.5556),ceil(34.2*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = animtime = 0
+value = 51
+ctrl = 1
+
+;Patada(A)-------------------------------------------------------------------------------
+[Statedef 610]
+type    = A
+movetype = A
+physics = A
+anim = 610
+sprpriority = 2
+ctrl = 0
+
+[State 0, VelMul]
+type = VelMul
+trigger1 = prevstateno = 233
+trigger2 = prevstateno = 253
+trigger3 = prevstateno = 433
+trigger4 = prevstateno = 633
+trigger5 = prevstateno = 643
+trigger6 = prevstateno = 653
+trigger7 = prevstateno = 663
+trigger8 = prevstateno = 673
+x = .9
+y = .9
+
+[State 0, VelMul]
+type = VelMul
+trigger1 = prevstateno = 243
+x = .98
+y = 1
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) >= 1
+var(5) = 1
+ignorehitpause = 0
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) <= -1
+var(5) = -1
+ignorehitpause = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+x = 9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = time >= 0
+trigger1 = var(5) >= 18
+trigger1 = vel x > 0
+x = 4.9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+x = -7
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = vel x < 0
+x = -4.1
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+y = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+y = 0
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.86
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.86
+ignorehitpause = 1
+;persistent =
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+name = "hit"
+ID = 6073
+stateno = 6073
+pos = -5, -80
+postype = p2
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99
+pausemovetime = 99
+size.xscale = .2
+size.yscale = .2
+persistent = 0
+ignorehitpause = 1
+
+[State 200, 2]
+type = Explod
+trigger1 = movehit
+anim = 8006
+id = 8006
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .2,.2
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8102
+id = 8102
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;VOZ------------------------------------------------------------------------------
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S210,1
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S210,2
+channel = 0
+
+;COUNTER----------------------------------------------------------------------------
+
+[State 200]
+type = playsnd
+triggerall = var(55)!= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5261,0
+ignorehitpause = 1
+persistent = 0
+
+[State 200]
+type = playsnd
+triggerall = var(55)= 2
+trigger1 = var(9) && movehit
+trigger1 = p2movetype = H || numtarget
+value = 5262,0
+ignorehitpause = 1
+persistent = 0
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 4
+damage = ceil(45*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound = S201,2
+guardsound = S5004,2
+pauseTime = 7,7
+guard.pauseTime = 7,7
+ground.slideTime = 18+(var(16))
+ground.hitTime = 18+(var(16))
+guard.slideTime = 15
+guard.hitTime = 15
+ground.velocity = -1,0
+air.velocity = -2.5,-3
+airguard.velocity = -3,-1.7
+air.fall = 1
+fall = 0
+fall.recoverTime = 30+(var(17))
+yaccel = .55
+getpower =  ceil(38.6),ceil(38.6*.5)
+givepower =  ceil(38.6*.5556),ceil(38.6*.2778)
+p2facing = 1
+
+[State Hit, 1]
+type = HitDef
+trigger1 = var(9) = 1
+trigger1 = animelem = 4
+damage = ceil(54*fvar(21)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound = S201,2
+guardsound = S5004,2
+pauseTime = 7,7
+guard.pauseTime = 7,7
+ground.slideTime = 18+(var(16))
+ground.hitTime = 18+(var(16))
+guard.slideTime = 15
+guard.hitTime = 15
+ground.velocity = -1,0
+air.velocity = -2.5,-3
+airguard.velocity = -3,-1.7
+air.fall = 1
+fall = 0
+fall.recoverTime = 30+(var(17))
+yaccel = .55
+getpower =  ceil(38.6),ceil(38.6*.5)
+givepower =  ceil(38.6*.5556),ceil(38.6*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = animtime = 0
+value = 51
+ctrl = 1
+
+;SLASH COMBO 1
+[Statedef 620]
+type    = A
+movetype = A
+physics = A
+anim = 620
+sprpriority = 2
+ctrl = 0
+
+[State 0, VelMul]
+type = VelMul
+trigger1 = prevstateno = 233
+trigger2 = prevstateno = 253
+trigger3 = prevstateno = 433
+trigger4 = prevstateno = 633
+trigger5 = prevstateno = 643
+trigger6 = prevstateno = 653
+trigger7 = prevstateno = 663
+trigger8 = prevstateno = 673
+x = .9
+y = .9
+
+[State 0, VelMul]
+type = VelMul
+trigger1 = prevstateno = 243
+x = .98
+y = 1
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) >= 1
+var(5) = 1
+ignorehitpause = 0
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) <= -1
+var(5) = -1
+ignorehitpause = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+x = 9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = time >= 0
+trigger1 = var(5) >= 18
+trigger1 = vel x > 0
+x = 4.9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+x = -7
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = vel x < 0
+x = -4.1
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+y = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+y = 0
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.88
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+ID = 6070
+stateno = 6070
+pos = -5, -55
+Postype = p2
+facing = -1
+sprpriority = 9    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99999999
+pausemovetime = 999999999
+size.xscale = .5
+size.yscale = .5
+;size.ground.back =
+;size.ground.front =
+;size.air.back =
+;size.air.front =
+;size.height =
+;size.proj.doscale =
+;size.head.pos = ,
+;size.mid.pos = ,
+;size.shadowoffset =
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8101
+id = 8101
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+;efecto cuchillos-----------------------------------------------------------------
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(6) = 0
+anim = 7009
+ID = 7009
+pos = 50,-110
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(7) = 0
+id = 7009
+;ignorehitpause =
+;persistent =
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(7) = 0
+anim = 7010
+ID = 7010
+pos = 50,-110
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(8) = 0
+id = 7010
+;ignorehitpause =
+;persistent =
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;FX---------------------------------------------------------------------------------
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(9) = 0
+value = S220,3
+channel = 1
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(11) = 0
+value = S220,4
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 9
+value = S220,0
+
+;voz---------------------------------------------------------------------------------
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S220,5
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S220,6
+channel = 0
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;CS----------------------------------------------------------------------------------
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 6
+trigger1 = var(55) != 2 || var(56) = 0
+damage = ceil(60*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 5,5
+guard.pauseTime = 5,5
+ground.hitTime = 19+var(16)
+ground.slideTime = 19+var(16)
+guard.hitTime = 16
+guard.slideTime = 16
+air.fall = 1
+ground.velocity = -3,0
+air.velocity =  -2,-4
+fall = 0
+fall.recoverTime = 36+(var(17))
+yaccel = .55
+getpower =  ceil(44.8),ceil(44.8*.5)
+givepower =  ceil(44.8*.5556),ceil(44.8*.2778)
+p2facing = 1
+
+[State Hit, 1]
+type = HitDef
+triggerall = animelem = 6
+trigger1 = var(9) = 1 && var(55) != 2
+trigger1 = var(55) != 2 || var(56) = 0
+damage = ceil(60*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 6,6
+guard.pauseTime = 6,6
+ground.hitTime = 19+var(16)
+ground.slideTime = 20+var(16)
+guard.hitTime = 16
+guard.slideTime = 16
+air.fall = 1
+ground.velocity = -3,0
+air.velocity =  -2,-4
+fall = 0
+fall.recoverTime = 36+(var(17))
+yaccel = .55
+getpower =  ceil(44.8),ceil(44.8*.5)
+givepower =  ceil(44.8*.5556),ceil(44.8*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+;CSX-----------------------------------------------------------------------------------
+
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 6  && var(55) = 2
+damage = ceil(60*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 5,5
+guard.pauseTime = 5,5
+ground.hitTime = 19+var(16)
+ground.slideTime = 19+var(16)
+guard.hitTime = 16
+guard.slideTime = 16
+air.fall = 1
+ground.velocity = -3,0
+air.velocity =  -2,-5
+fall = 0
+fall.recoverTime = 36+(var(17))
+yaccel = .55
+getpower =  ceil(44.8),ceil(44.8*.5)
+givepower =  ceil(44.8*.5556),ceil(44.8*.2778)
+p2facing = 1
+
+[State Hit, 1]
+type = HitDef
+trigger1 = var(9) = 1 && var(55) = 2
+trigger1 = animelem = 6
+damage = ceil(60*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 5,5
+guard.pauseTime = 5,5
+ground.hitTime = 19+var(16)
+ground.slideTime = 19+var(16)
+guard.hitTime = 16
+guard.slideTime = 16
+air.fall = 1
+ground.velocity = -3,0
+air.velocity =  -2,-5
+fall = 0
+fall.recoverTime = 36+(var(17))
+yaccel = .55
+getpower =  ceil(44.8),ceil(44.8*.5)
+givepower =  ceil(44.8*.5556),ceil(44.8*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = animtime = 0
+value = 51
+ctrl = 1
+
+;SLASH COMBO 2
+[Statedef 621]
+type    = A
+movetype = A
+physics = A
+anim = 621
+sprpriority = 2
+ctrl = 0
+
+[State 0, VelSet]
+type = Velset
+triggerall = enemy,statetype = A && enemy,movetype = H
+trigger1 = time <= 17
+y = -1.5
+
+[State 0, VelSet]
+type = Veladd
+trigger1 = time >= 17
+y = .55
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(2) = 0
+value = S220,0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(6) = 0
+value = S220,3
+channel = 1
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(8) = 0
+value = S220,4
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.88
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+ID = 6070
+stateno = 6070
+pos = -5, -55
+Postype = p2
+facing = -1
+sprpriority = 9    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99999999
+pausemovetime = 999999999
+size.xscale = .5
+size.yscale = .5
+;size.ground.back =
+;size.ground.front =
+;size.air.back =
+;size.air.front =
+;size.height =
+;size.proj.doscale =
+;size.head.pos = ,
+;size.mid.pos = ,
+;size.shadowoffset =
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8101
+id = 8101
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(3) = 0
+anim = 7011
+ID = 7011
+pos = 20,-55
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(4) = 0
+id = 7011
+;ignorehitpause =
+;persistent =
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(4) = 0
+anim = 7012
+ID = 7012
+pos = 20,-55
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(5) = 0
+id = 7012
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 3
+trigger1 = var(55) != 2 || var(56) = 0
+damage = ceil(60*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 5,5
+guard.pauseTime = 3,3
+ground.hitTime = 19-(var(16))
+guard.hitTime = 16
+air.hitTime = 5-(var(16))
+air.fall = 1
+guard.pauseTime = 15,15
+ground.slideTime = 20
+guard.slideTime = 16
+ground.hitTime = 20
+guard.hitTime = 16
+air.hitTime = 10
+ground.velocity = -3,0
+air.velocity =  -2,-4
+fall = 0
+fall.recoverTime = 36-(var(17))
+yaccel = .55
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+
+[State Hit, 1]
+type = HitDef
+triggerall = animelem = 3
+trigger1 = var(9) = 1 && var(55) != 2
+trigger1 = var(55) != 2 || var(56) = 0
+damage = ceil(60*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 6,6
+guard.pauseTime = 3,3
+ground.hitTime = 19
+guard.hitTime = 16
+air.hitTime = 5
+air.fall = 1
+guard.pauseTime = 15,15
+ground.slideTime = 20
+guard.slideTime = 16
+ground.hitTime = 20-(var(16))
+guard.hitTime = 16
+air.hitTime = 10
+ground.velocity = -3,0
+air.velocity =  -2,-4
+fall = 0
+fall.recoverTime = 36-(var(17))
+yaccel = .55
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 3  && var(55) = 2
+damage = ceil(60*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 5,5
+guard.pauseTime = 3,3
+ground.hitTime = 19
+guard.hitTime = 16
+air.hitTime = 5
+air.fall = 1
+guard.pauseTime = 15,15
+ground.slideTime = 20
+guard.slideTime = 16
+ground.hitTime = 20-(var(16))
+guard.hitTime = 16
+air.hitTime = 10
+ground.velocity = -3,0
+air.velocity =  -2,-6
+fall = 0
+fall.recoverTime = 36-(var(16))
+yaccel = .55
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+
+[State Hit, 1]
+type = HitDef
+trigger1 = var(9) = 1 && var(55) = 2
+trigger1 = animelem = 3
+damage = ceil(60*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 6,6
+guard.pauseTime = 3,3
+ground.hitTime = 19
+guard.hitTime = 16
+air.hitTime = 5
+air.fall = 1
+guard.pauseTime = 15,15
+ground.slideTime = 20
+guard.slideTime = 16
+ground.hitTime = 20
+guard.hitTime = 16
+air.hitTime = 10
+ground.velocity = -3,0
+air.velocity =  -2,-6
+fall = 0
+fall.recoverTime = 36*ifelse(fvar(4) = 1,3,1)
+yaccel = .55
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = animtime = 0
+value = 51
+ctrl = 1
+
+;SLASH COMBO 3
+[Statedef 622]
+type    = A
+movetype = A
+physics = A
+anim = 622
+sprpriority = 2
+ctrl = 0
+
+[State 0, VelSet]
+type = Velset
+triggerall = enemy,statetype = A && enemy,movetype = H
+trigger1 = time <= 17
+y = 1.5
+
+[State 0, VelSet]
+type = Veladd
+trigger1 = time >= 18
+y = .55
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) >= 1
+var(5) = 1
+ignorehitpause = 0
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) <= -1
+var(5) = -1
+ignorehitpause = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+x = 9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = time >= 0
+trigger1 = var(5) >= 18
+trigger1 = vel x > 0
+x = 4.9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+x = -7
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = vel x < 0
+x = -4.1
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+y = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+y = 0
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.88
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+ID = 6070
+stateno = 6070
+pos = -5, -55
+Postype = p2
+facing = -1
+sprpriority = 9    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99999999
+pausemovetime = 999999999
+size.xscale = .5
+size.yscale = .5
+;size.ground.back =
+;size.ground.front =
+;size.air.back =
+;size.air.front =
+;size.height =
+;size.proj.doscale =
+;size.head.pos = ,
+;size.mid.pos = ,
+;size.shadowoffset =
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8101
+id = 8101
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(4) = 0
+anim = 7013
+ID = 7013
+pos = 55,-60
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(5) = 0
+id = 7013
+;ignorehitpause =
+;persistent =
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(5) = 0
+anim = 7014
+ID = 7014
+pos = 55,-60
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(6) = 0
+id = 7014
+;ignorehitpause =
+;persistent =
+
+;cSND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;FX------------------------------------------------------------------------------
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(3) = 0
+value = S220,0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(7) = 0
+value = S220,3
+channel = 1
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(9) = 0
+value = S220,4
+
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 4
+damage = ceil(30*fvar(21)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 5,5
+guard.pauseTime = 6,6
+ground.hitTime = 19+var(16)
+ground.slideTime = 19+var(16)
+guard.hitTime = 16
+guard.slideTime = 16
+air.fall = 1
+ground.velocity = -3,0
+air.velocity =  -2,-3
+fall = 0
+fall.recoverTime = 36+(var(17))
+yaccel = .55
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = animtime = 0
+value = 51
+ctrl = 1
+
+;SLASH COMBO 4
+[Statedef 623]
+type    = A
+movetype = A
+physics = A
+anim = 623
+sprpriority = 2
+ctrl = 0
+
+[State 0, VelSet]
+type = Velset
+triggerall = enemy,statetype = A && enemy,movetype = H
+trigger1 = time <= 17
+y = 1.5
+
+[State 0, VelSet]
+type = Veladd
+trigger1 = time >= 17
+y = .55
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) >= 1
+var(5) = 1
+ignorehitpause = 0
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) <= -1
+var(5) = -1
+ignorehitpause = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+x = 9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = time >= 0
+trigger1 = var(5) >= 18
+trigger1 = vel x > 0
+x = 4.9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+x = -7
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = vel x < 0
+x = -4.1
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+y = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+y = 0
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.88
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;Sparks-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+ID = 6070
+stateno = 6070
+pos = -5, -55
+Postype = p2
+facing = -1
+sprpriority = 9    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99999999
+pausemovetime = 999999999
+size.xscale = .5
+size.yscale = .5
+;size.ground.back =
+;size.ground.front =
+;size.air.back =
+;size.air.front =
+;size.height =
+;size.proj.doscale =
+;size.head.pos = ,
+;size.mid.pos = ,
+;size.shadowoffset =
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8101
+id = 8101
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(6) = 0
+anim = 7015
+ID = 7015
+pos = 15,-10
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(7) = 0
+id = 7015
+;ignorehitpause =
+;persistent =
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;FX---------------------------------------------------------------------------------
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(5) = 0
+value = S220,0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(9) = 0
+value = S220,3
+channel = 1
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(11) = 0
+value = S220,4
+
+;voz----------------------------------------------------------------------------------------
+
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S220,5
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S220,6
+channel = 0
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 6
+damage = ceil(30*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 5,5
+guard.pauseTime = 6,6
+ground.hitTime = 19+var(16)
+ground.slideTime = 19+var(16)
+guard.hitTime = 16
+guard.slideTime = 16
+air.fall = 1
+ground.velocity = -3,0
+air.velocity =  -2,-3
+fall = 0
+fall.recoverTime = 36+(var(17))
+yaccel = .55
+getpower =  ceil(32.4),ceil(32.4*.5)
+givepower =  ceil(32.4*.5556),ceil(32.4*.2778)
+p2facing = 1
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = animtime = 0
+value = 51
+ctrl = 1
+
+;SLASH COMBO 5
+[Statedef 624]
+type    = A
+movetype = A
+physics = A
+anim = 624
+sprpriority = 2
+ctrl = 0
+
+[State 0, VelSet]
+type = Velset
+triggerall = enemy,statetype = A && enemy,movetype = H
+trigger1 = time <= 17
+y = 1
+;ignorehitpause =
+;persistent =
+
+[State 0, VelSet]
+type = Veladd
+trigger1 = time >= 17
+y = .55
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) >= 1
+var(5) = 1
+ignorehitpause = 0
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) <= -1
+var(5) = -1
+ignorehitpause = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+x = 9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = time >= 0
+trigger1 = var(5) >= 18
+trigger1 = vel x > 0
+x = 4.9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+x = -7
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = vel x < 0
+x = -4.1
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+y = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+y = 0
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.88
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.89
+ignorehitpause = 1
+;persistent =
+
+;SPARKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(4) = 0
+anim = 7016
+ID = 7016
+pos = 5,-30
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(5) = 0
+id = 7016
+;ignorehitpause =
+;persistent =
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(5) = 0
+anim = 7017
+ID = 7017
+pos = 5,-30
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(6) = 0
+id = 7017
+;ignorehitpause =
+;persistent =
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+ID = 6070
+stateno = 6070
+pos = -5, -55
+Postype = p2
+facing = -1
+sprpriority = 9    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99999999
+pausemovetime = 999999999
+size.xscale = .5
+size.yscale = .5
+;size.ground.back =
+;size.ground.front =
+;size.air.back =
+;size.air.front =
+;size.height =
+;size.proj.doscale =
+;size.head.pos = ,
+;size.mid.pos = ,
+;size.shadowoffset =
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8101
+id = 8101
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+;SND-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(3) = 0
+value = S220,0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(10) = 0
+value = S220,3
+channel = 1
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(12) = 0
+value = S220,4
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State Hit, 1]
+type = HitDef
+trigger1 = animelem = 4
+damage = ceil(77*fvar(20)*fvar(21)*fvar(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 4,4
+guard.pauseTime = 6,6
+ground.hitTime = 19+var(16)
+ground.slideTime = 19+var(16)
+guard.hitTime = 16
+guard.slideTime = 16
+air.fall = 1
+ground.velocity = -3,0
+air.velocity =  -2,-5
+fall = 0
+fall.recoverTime = 45+(var(17))
+yaccel = .4
+getpower =  ceil(48.9),ceil(48.9*.5)
+givepower =  ceil(48.9*.5556),ceil(48.9*.2778)
+p2facing = 1
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = animtime = 0
+value = 51
+ctrl = 1
+
+;Slash(A)-------------------------------------------------------------------------------
+[Statedef 625]
+type    = A
+movetype = A
+physics = A
+anim = 625
+sprpriority = 2
+ctrl = 0
+
+[State 0, VelMul]
+type = VelMul
+trigger1 = prevstateno = 233
+trigger2 = prevstateno = 253
+trigger3 = prevstateno = 433
+trigger4 = prevstateno = 633
+trigger5 = prevstateno = 643
+trigger6 = prevstateno = 653
+trigger7 = prevstateno = 663
+trigger8 = prevstateno = 673
+x = .9
+y = .9
+
+[State 0, VelMul]
+type = VelMul
+trigger1 = prevstateno = 243
+x = .98
+y = 1
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) >= 1
+var(5) = 1
+ignorehitpause = 0
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = time >= 0
+trigger1 = var(5) <= -1
+var(5) = -1
+ignorehitpause = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+x = 9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = time >= 0
+trigger1 = var(5) >= 18
+trigger1 = vel x > 0
+x = 4.9
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+x = -7
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = vel x < 0
+x = -4.1
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) >= 1
+trigger1 = time >= 0
+trigger1 = var(5) <= 18
+trigger1 = vel x > 0
+y = 0
+
+[State VelS, 1]
+type = VelSet
+trigger1 = var(5) <= -1
+trigger1 = time >= 0
+trigger1 = var(5) >= -10
+trigger1 = vel x < 0
+y = 0
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+;personaje-----------------------------------------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(20) = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .7
+ignorehitpause = 1
+;persistent =
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+fvar(20) = .8
+ignorehitpause = 1
+;persistent =
+;P1-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(21) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) != 2
+fv = 21    ;fv = 10
+value = .8
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+triggerall = movehit
+trigger1 = enemy,gethitvar(hitcount) = 1
+trigger1 = var(55) = 2
+fv = 21    ;fv = 10
+value = .9
+ignorehitpause = 1
+;persistent =
+
+;P2-----------------------------------------------------------------------------
+
+[State 0, VarSet]
+type = VarSet
+triggerall = time = 0
+trigger1 = enemy,gethitvar(hitcount) = 0
+fvar(22) = 1
+ignorehitpause = 1
+;persistent =
+
+;CS---------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) != 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)!= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.8
+ignorehitpause = 1
+;persistent =
+
+;CSX--------------------------------------------
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0 && var(55) = 2
+trigger1 = enemy,gethitvar(hitcount) >= 1
+trigger2 = movehit && var(52)= 2
+trigger2 = enemy,gethitvar(hitcount) = 1 && fvar(22) = 1
+fv = 22    ;fv = 10
+value =  fvar(22)*.92
+ignorehitpause = 1
+;persistent =
+
+;SPRAKS-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State 0, Helper]
+type = Helper
+trigger1 = movehit
+helpertype = normal ;player
+ID = 6070
+stateno = 6070
+pos = -5, -55
+Postype = p2
+facing = -1
+sprpriority = 9    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 99999999
+pausemovetime = 999999999
+size.xscale = .5
+size.yscale = .5
+;size.ground.back =
+;size.ground.front =
+;size.air.back =
+;size.air.front =
+;size.height =
+;size.proj.doscale =
+;size.head.pos = ,
+;size.mid.pos = ,
+;size.shadowoffset =
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 2]
+type = Explod
+trigger1 = moveguarded
+anim = 8101
+id = 8101
+pos = -5, -80
+Postype = p2
+facing = -1
+sprpriority = 9
+random = 5, 15
+ownpal = 0
+ontop = 1
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+bindtime = 1
+persistent = 0
+ignorehitpause = 1
+scale = .313,.313
+
+;efecto cuchillos-----------------------------------------------------------------
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(7) = 0
+anim = 7018
+ID = 7018
+pos = 5,-18
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(8) = 0
+id = 7018
+;ignorehitpause =
+;persistent =
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelemtime(8) = 0
+anim = 7019
+ID = 7019
+pos = 5,-18
+postype = p1  ;p2,front,back,left,right
+bindtime = - 1
+scale = .3,.3
+sprpriority = 20
+ontop = 0
+ownpal = 0
+removeongethit = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animelemtime(9) = 0
+id = 7006
+;ignorehitpause =
+;persistent =
+
+;combo porration-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelemtime(6) = 2
+value = S220,0
+
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 1
+range = 0,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 0
+value = S220,5
+channel = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+trigger1 = var(1) = 1
+value = S220,6
+channel = 0
+
+;HITDEF-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------
+;_________________________________________________________________________________________
+
+[State Hit, 1]
+type = HitDef
+triggerall = var(55) !=2
+trigger1 = animelem = 7
+damage = ceil(50*fvar(20)*fvar(21)*fvaR(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,12
+guard.pauseTime = 12,12
+ground.slideTime = 24+var(16)
+ground.hitTime = 24+(var(16))
+guard.slideTime = 12
+guard.hitTime = 12
+ground.velocity = -5.5,0
+air.velocity = -3,-5.5
+airguard.velocity = -3.2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 29+(var(17))
+yaccel = .55
+getpower =  ceil(45.6),ceil(45.6*.5)
+givepower =  ceil(45.6*.5556),ceil(45.6*.2778)
+p2facing = 1
+
+[State Hit, 1]
+type = HitDef
+triggerall = var(55) = 2
+trigger1 = animelem = 7
+damage = ceil(62*fvar(20)*fvar(21)*fvaR(22)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,12
+guard.pauseTime = 12,12
+ground.slideTime = 24+var(16)
+ground.hitTime = 24+(var(16))
+guard.slideTime = 12
+guard.hitTime = 12
+ground.velocity = -5.5,0
+air.velocity = -3,-5.5
+airguard.velocity = -3.2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 29+(var(17))
+yaccel = .55
+ground.cornerpush.veloff = -9 -fvar(3)
+air.cornerpush.veloff = -9 -fvar(3)
+getpower =  ceil(45.6),ceil(45.6*.5)
+givepower =  ceil(45.6*.5556),ceil(45.6*.2778)
+p2facing = 1
+
+
+[State Hit, 1]
+type = HitDef
+trigger1 = var(9) = 1
+trigger1 = animelem = 7
+damage = ceil(70*fvar(21)),0
+attr = A,NA
+hitflag = MAF
+guardflag = HA
+Animtype = High
+air.Animtype = High
+ground.type = High
+air.type = High
+priority = 4,Hit
+sparkno = S-1
+guard.sparkno = S-1
+hitsound   = s220,1
+guardsound = s5004,5
+pauseTime = 12,12
+guard.pauseTime = 12,12
+ground.slideTime = 24+var(16)
+ground.hitTime = 24+(var(16))
+guard.slideTime = 12
+guard.hitTime = 12
+ground.velocity = -5.5,0
+air.velocity = -3,-5.5
+airguard.velocity = -3.2,-1.5
+air.fall = 1
+fall = 0
+fall.recoverTime = 29+(var(17))
+yaccel = .55
+getpower =  ceil(45.6),ceil(45.6*.5)
+givepower =  ceil(45.6*.5556),ceil(45.6*.2778)
+p2facing = 1
+palfx.Time = 20
+palfx.mul = 220,200,200
+palfx.add = 220,30,20
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = animtime = 0
+value = 51
+ctrl = 1
+
+
+
+
+
+
+
+
+

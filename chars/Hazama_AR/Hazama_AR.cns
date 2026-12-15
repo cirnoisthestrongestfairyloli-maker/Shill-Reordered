@@ -1,0 +1,123 @@
+;Abstract Reordered: SERPENT (X = Drive).  var(44) burst cooldown, var(47) last MoveHit, var(48) gauge 0-1000, var(49) install ticks left (600)
+[Statedef -2]
+
+[State -2, AR SERPENT round reset]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(44) = 0
+ignorehitpause = 1
+
+[State -2, AR SERPENT round reset 2]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(47) = 0
+ignorehitpause = 1
+
+[State -2, AR SERPENT round reset 3]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(48) = 0
+ignorehitpause = 1
+
+[State -2, AR SERPENT round reset 4]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(49) = 0
+ignorehitpause = 1
+
+[State -2, AR SERPENT feed drive]
+type = VarAdd
+triggerall = !IsHelper
+triggerall = var(49) <= 0 && var(47) = 0 && MoveHit = 1
+trigger1 = StateNo = [230, 259] || StateNo = [430, 439] || StateNo = [630, 679]
+var(48) = 250
+ignorehitpause = 1
+
+[State -2, AR SERPENT feed]
+type = VarAdd
+triggerall = !IsHelper
+triggerall = var(49) <= 0 && var(47) = 0 && MoveHit = 1
+triggerall = !(StateNo = [230, 259] || StateNo = [430, 439] || StateNo = [630, 679])
+trigger1 = 1
+var(48) = 40
+ignorehitpause = 1
+
+[State -2, AR SERPENT start]
+type = VarSet
+triggerall = !IsHelper
+triggerall = var(49) <= 0 && var(48) >= 1000
+trigger1 = (StateNo = [230, 259] || StateNo = [430, 439] || StateNo = [630, 679]) && Time = 1
+var(49) = 600
+ignorehitpause = 1
+
+[State -2, AR SERPENT start 2]
+type = VarSet
+triggerall = !IsHelper
+triggerall = var(49) = 600
+trigger1 = 1
+var(48) = 0
+ignorehitpause = 1
+
+[State -2, AR SERPENT start flash]
+type = PalFX
+triggerall = !IsHelper
+trigger1 = var(49) = 600
+time = 20
+add = 90, 0, 120
+ignorehitpause = 1
+
+[State -2, AR SERPENT power]
+type = AttackMulSet
+triggerall = !IsHelper
+trigger1 = var(49) > 0
+value = 1.2
+ignorehitpause = 1
+
+[State -2, AR SERPENT glow]
+type = PalFX
+triggerall = !IsHelper
+trigger1 = var(49) > 0 && Time % 12 = 0
+time = 6
+add = 40, 0, 60
+ignorehitpause = 1
+
+[State -2, AR SERPENT tick]
+type = VarAdd
+triggerall = !IsHelper
+trigger1 = var(49) > 0 && RoundState = 2
+var(49) = -1
+ignorehitpause = 1
+
+[State -2, AR SERPENT clamp]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = var(48) > 1000
+var(48) = 1000
+ignorehitpause = 1
+
+[State -2, AR SERPENT edge]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = 1
+var(47) = MoveHit
+ignorehitpause = 1
+
+[State -2, AR lifebar label]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 30
+ignorehitpause = 1
+
+[State -2, AR lifebar meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = cond(var(49) > 0, var(49) * 1000 / 600, var(48))
+ignorehitpause = 1

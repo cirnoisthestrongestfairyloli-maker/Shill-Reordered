@@ -1,0 +1,1762 @@
+;--------------------- Variable List ----------------------
+; Var(1)  - Voice, X Pos
+; Var(2)  - Grab Position, Y Pos
+; Var(3)  - Super Jump
+; Var(4)  - Jump
+; Var(5)  - Air Dash, SFX Volume
+; Var(6)  - Instant Block
+; Var(6)  - Instant Block efect
+; Var(8)  - Dead Voice,Burst
+; Var(9)  - Counter hit
+; Var(11) - Guard Prime disminucion por burst
+; var(15) - Drive lejos
+; Var(20) - Rapid
+; Var(21) - Jasetsu(MAX)
+; Var(24) - Player pos
+; Var(25) - Barrier
+; Var(26) - Barrier Hit
+; Var(27) - Barrier Gauge
+; Var(28) - Barrier out
+; Var(29) - Barrier IN
+; Var(30) - Break Burst (Nose reinicia alterminar el round)
+; Var(31) - Break Burst X
+; Var(40) - Astral Head
+; Var(41) - Astral Head condicion
+; Var(45) - Air jump
+; Var(50) - Enemy Lie Down
+; Var(55) - Seleccion de grove
+; Var(56) - forma Unlimited
+
+
+;--------------------- Float Variable List ----------------------
+; fVar(2) - Damage Counter
+; fVar(3) - Attack Count (For Wall Push Back)
+; fVar(4) - Counter Hit
+; fVar(10) - GuardPrime
+; fvar(15) - Drive slots
+; fVar(20) - Multiplicador de daño valor del personaje
+; fVar(21) - Multiplicador de daño valor de combo
+; fVar(27) - Barrier Gauge disminucion
+; fVar(30) - Power Multiplier
+; fVar(31) - Power Multiplier Char constant
+; fVar(37) - fall damage
+
+;FALL
+[Statedef 4000]
+type    = U
+movetype= H
+physics = N
+anim = 5030
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 5050
+persistent = 0
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = -GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4001
+ctrl = 0
+
+;Trancicion a Wall bounce o Floor Slide
+[Statedef 4001]
+type    = U
+movetype= H
+physics = N
+
+[State ChangeS, 1]
+type = velset
+triggerall = prevstateno = 4004
+trigger1 = pos y >= -10
+y = 0
+
+[State 4000, 2]
+type = veladd
+trigger1 = 1
+y = .55
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = vel y > 0
+value = 5060
+;elem = 1
+;ignorehitpause =
+persistent =  0
+
+[State 4000, 2]
+type = changestate
+triggerall = prevstateno !=4002
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 4003
+
+[State SelfS, 1]
+type = SelfState
+triggerall = prevstateno =4002
+trigger1 = Vel Y >= 0
+trigger1 = Pos Y > 0
+value = 5100
+ctrl = 0
+
+[State SelfS, 1]
+type = SelfState
+triggerall = prevstateno =4002
+triggerall = ((authorname = "Devilpp")||(authorname = "muteki"))
+trigger1 = Pos Y >= -5
+trigger1 = Vel Y >= 0
+trigger1 = ((command = "hold_a")|| (command="hold_b")||(command="hold_c")|| (command="hold_x")||(command="hold_y")||(command="hold_z"))
+value = 5201
+ctrl = 0
+
+[State ChangeS, 1]
+type = turn
+triggerall = prevstateno = 4004
+trigger1 = time > 1
+trigger1 = frontEdgeBodyDist <= 8
+value = 5401
+ctrl = 0
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = time > 1
+trigger1 = BackEdgeBodyDist <= 6
+trigger2 = time > 1
+trigger2 = frontEdgeBodyDist <= 6
+value = 5401
+ctrl = 0
+
+;FALL a Wall bounce con recover
+[Statedef 4002]
+type    = A
+movetype= H
+physics = N
+anim = 5030
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 5050
+persistent = 0
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = -GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4001
+ctrl = 0
+
+;Floor Slide
+[Statedef 4003]
+type    = A
+movetype= H
+physics = S
+
+[State 1000, 3]
+type = EnvShake
+trigger1 = time = 0
+time = 12
+
+[State 5030, 2]
+type = PosSet
+trigger1 = time = 0
+y = 0
+
+[State 5030, 2]
+type = velset
+trigger1 = time = 0
+y = 0
+
+[State 5020, 2] ;Anim for HIT_BACK
+type = ChangeAnim
+trigger1 = Time = 0
+value = 5100
+
+[State 5020, 4] ;Freeze anim
+type = ChangeAnim
+trigger1 = Time > 0
+value = anim
+
+[State 5030, 2]
+type = VelSet
+trigger1 = time = 0
+x = -24
+
+[State 5020, 5]
+type = SelfState
+trigger1 = vel X >= 0
+trigger1 = !alive
+value = 5110
+
+[State 5020, 5]
+type = SelfState
+trigger1 = vel X >= 0
+value = 5120
+
+;FALL 2 (jakou)
+[Statedef 4004]
+type    = U
+movetype= H
+physics = N
+anim = 5030
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 5050
+persistent = 0
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = -GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4001
+ctrl = 0
+
+;stun
+[Statedef 4005]
+type    = S
+movetype= H
+physics = S
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = time = 0
+y = 0
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = gethitvar(xvel)*-facing
+y = 0
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1
+trigger1 = SelfAnimExist(5425) != 0
+value = 5425
+persistent = 0
+
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 =  anim = 5425
+trigger1 = time = 0
+value = S5420,0
+channel = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1
+trigger1 = SelfAnimExist(5425)= 0
+value = 5005
+persistent = 0
+
+
+[State 0, ChangeState]
+type = ChangeState
+trigger1 = gethitvar(hittime) = 0
+value = 4006
+ctrl = 0
+;anim =
+;ignorehitpause =
+;persistent =
+
+;stun end
+[Statedef 4006]
+type    = S
+movetype= H
+physics = S
+
+[State 0, ChangeState]
+type = ChangeState
+triggerall = ((command = "hold_a")|| (command="hold_b")||(command="hold_c")|| (command="hold_x")||(command="hold_y")||(command="hold_z"))
+trigger1 = time = 5
+trigger2 = time = 4
+trigger3 = time = 3
+trigger4 = time = 2
+trigger5 = time = 1
+value = 4007
+ctrl = 0
+;anim =
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1
+trigger1 = SelfAnimExist(5426) != 0
+value = 5426
+persistent = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1
+trigger1 = SelfAnimExist(5426)= 0
+value = 5070
+persistent = 0
+
+[State 0, ChangeState]
+type = selfState
+trigger1 = anim = 5426
+trigger1 = animtime = 0
+value = 5110
+ctrl = 0
+
+[State 0, ChangeState]
+type = selfState
+trigger1 = anim = 5070
+value = 5070
+ctrl = 0
+
+
+;stun recover
+[Statedef 4007]
+type    = S
+movetype= H
+physics = S
+
+[State Exp, 1]
+type = Explod
+trigger1 =  anim = 5427
+Trigger1 = time = 1
+anim = 6010
+ID = 6010
+pos = 0,-50
+postype = p1
+bindtime = -1
+sprpriority = 6
+ownpal = 1
+scale = 0.5,0.5
+pausemovetime = 99999
+supermovetime = 99999
+supermove = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 5200 ,1]
+type = playsnd
+trigger1 =  anim = 5427
+trigger1 = time = 1
+value = 5200,0
+
+[State 5200, 1]
+type = palfx
+trigger1 = Time < 7
+time = 1
+add = 200,200,200
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 =  anim = 5427
+trigger1 = time = 1
+value = S5420,1
+channel = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1
+trigger1 = SelfAnimExist(5427) != 0
+value = 5427
+persistent = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1
+trigger1 = SelfAnimExist(5427)= 0
+value = 5005
+persistent = 0
+
+[State 0, ChangeState]
+type = selfState
+trigger1 = anim = 5427
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+[State 0, ChangeState]
+type = selfState
+trigger1 = anim = 5005
+trigger1 = time >= 24
+value = 0
+ctrl = 1
+
+
+;FALL twist
+[Statedef 4010]
+type    = U
+movetype= H
+physics = N
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5420)!=0
+value = 5420
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5420) = 0
+trigger1 = selfanimexist(5052) != 0
+value = 5052
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5052) = 0
+trigger1 = selfanimexist(5420) = 0
+value = 5051
+persistent = 0
+
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = -GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State ChangeS, 1]
+type = ChangeState
+triggerall = anim = 5420
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4011
+ctrl = 0
+
+[State ChangeS, 1]
+type = ChangeState
+triggerall = anim != 5420
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4012
+ctrl = 0
+
+
+[Statedef 4011]
+type    = U
+movetype= H
+physics = N
+
+[State 4000, 2]
+type = veladd
+trigger1 = 1
+y = gethitvar(yaccel)
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5421)!= 0
+value = 5421
+persistent = 0
+
+[State SelfS, 1]
+type = SelfState
+trigger1 = Vel Y >= 0
+trigger1 = Pos Y > 0
+value = 4050
+ctrl = 0
+
+[State SelfS, 1]
+type = SelfState
+triggerall = alive
+triggerall = ((authorname = "Devilpp")||(authorname = "muteki"))
+trigger1 = Pos Y >= -5
+trigger1 = ((command = "hold_a")|| (command="hold_b")||(command="hold_c")|| (command="hold_x")||(command="hold_y")||(command="hold_z"))
+value = 5201
+ctrl = 0
+
+[Statedef 4012]
+type    = A
+movetype= H
+physics = N
+
+[State 4000, 2]
+type = veladd
+trigger1 = 1
+y = gethitvar(yaccel)
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5052)!= 0
+value = 5052
+persistent = 0
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5052)= 0
+value = 5051
+persistent = 0
+
+
+[State SelfS, 1]
+type = SelfState
+trigger1 = Pos Y > 0
+value = 5050
+ctrl = 0
+
+;FALL twist
+[Statedef 4010]
+type    = U
+movetype= H
+physics = N
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5420)!=0
+value = 5420
+persistent = 0
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5420) = 0
+value = 5052
+persistent = 0
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = -GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State ChangeS, 1]
+type = ChangeState
+triggerall = anim = 5420
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4011
+ctrl = 0
+
+[State ChangeS, 1]
+type = ChangeState
+triggerall = anim != 5420
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4012
+ctrl = 0
+
+;FALL air
+[Statedef 4020]
+type    = U
+movetype= H
+physics = N
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5430)!=0
+value = 5430
+persistent = 0
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5430) = 0
+value = 5060
+persistent = 0
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = -GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4021
+ctrl = 0
+
+[Statedef 4021]
+type    = U
+movetype= H
+physics = N
+
+[State 4000, 2]
+type = veladd
+trigger1 = 1
+y = .55
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5431)!= 0
+value = 5431
+persistent = 0
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5431)= 0
+value = 5060
+persistent = 0
+
+[State SelfS, 1]
+type = SelfState
+trigger1 = Vel Y >= 0
+trigger1 = Pos Y > 0
+value = 5100
+ctrl = 0
+
+;FALL bounce
+[Statedef 4030]
+type    = U
+movetype= H
+physics = N
+
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = time = 0
+y = -40
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1
+value = 5070
+;elem = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+x = GetHitVar(xvel) * facing
+
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State SelfS, 1]
+type = changeState
+trigger1 = Vel Y >= 0
+trigger1 = Pos Y > 0
+value = 4031
+ctrl = 0
+
+
+[Statedef 4031]
+type    = U
+movetype= H
+physics = N
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = selfanimexist(5071)= 1 && time = 0
+value = 5071
+;elem = 1
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = selfanimexist(5071)= 0 && time = 0
+value = 5073
+;elem = 1
+;ignorehitpause =
+;persistent =
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 4000, 2]
+type = velset
+trigger1 = animtime = 0
+trigger2 = time = 10
+x = GetHitVar(fall.Xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = animtime = 0
+trigger2 = time = 10
+y = GetHitVar(fall.yvel)
+
+[State 0, ChangeState]
+type = ChangeState
+trigger1 = animtime = 0
+trigger2 = time = 10
+value = 4036
+ctrl = 0
+;anim =
+;ignorehitpause =
+;persistent =
+
+
+[Statedef 4036]
+type    = A
+movetype= H
+physics = N
+anim = 5070
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 0, VelAdd]
+type = VelAdd
+trigger1 = 1
+y = .55
+;ignorehitpause =
+;persistent =
+
+
+[State SelfS, 1]
+type = SelfState
+triggerall = time >= 1
+trigger1 = Vel Y >= 0
+trigger1 = Pos Y > 0
+value = 5110
+ctrl = 0
+
+;FALL bounce air
+[Statedef 4032]
+type    = U
+movetype= H
+physics = N
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = time = 0
+y = -40
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1
+value = 5050
+;elem = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+x = GetHitVar(xvel) * facing
+
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State SelfS, 1]
+type = changeState
+trigger1 = Vel Y >= 0
+trigger1 = Pos Y > 0
+value = 4033
+ctrl = 0
+
+[Statedef 4033]
+type    = A
+movetype= H
+physics = N
+anim = 5100
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 4000, 2]
+type = velset
+triggerall = anim = 5100
+trigger1 = time = 8
+x = GetHitVar(fall.Xvel)
+
+[State 4000, 2]
+type = velset
+triggerall = anim = 5100
+trigger1 = time = 8
+y = GetHitVar(fall.yvel)
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State SelfS, 1]
+type = changeState
+triggerall = anim = 5100
+trigger1 = time = 8
+value = 4034
+ctrl = 0
+
+[Statedef 4034]
+type    = A
+movetype= H
+physics = N
+anim = 5050
+
+[State 0, VelAdd]
+type = VelAdd
+trigger1 = 1
+x = 0
+y =.55
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = vel y >= 0
+value = 5060
+;elem = 1
+;ignorehitpause =
+persistent =  0
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+
+[State SelfS, 1]
+type = SelfState
+trigger1 = Vel Y >= 0
+trigger1 = Pos Y > 0
+value = 5110
+ctrl = 0
+
+;fall bounce ground
+[Statedef 4035]
+type    = A
+movetype= H
+physics = N
+anim = 5100
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = 1
+value = 1
+
+[State 4000, 2]
+type = velset
+trigger1 = gethitvar(hitshaketime) = 0
+x = GetHitVar(fall.Xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = gethitvar(hitshaketime) = 0
+y = GetHitVar(fall.yvel)
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+
+[State SelfS, 1]
+type = changeState
+trigger1 = gethitvar(hitshaketime) = 0
+value = 4034
+ctrl = 0
+
+;FALl 2 wall bounce ligth
+[Statedef 4040]
+type    = U
+movetype= H
+physics = N
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5403)!=0
+value = 5403
+persistent = 0
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5403) = 0
+value = 5050
+
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = -GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4042
+ctrl = 0
+
+;FALl2wallbouncehard
+[Statedef 4041]
+type    = U
+movetype= H
+physics = N
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5403)!=0
+value = 5403
+persistent = 0
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5403) = 0
+value = 5050
+
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = -GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4042
+ctrl = 0
+
+;Fly too wall bounce
+[Statedef 4042]
+type    = U
+movetype= H
+physics = N
+
+[State 4000, 2]
+type = veladd
+triggerall = prevstateno = 4040
+trigger1 = 1
+y = .4
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5400)!=0
+value = 5400
+persistent = 0
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5400) = 0
+value = 5050
+
+
+[State ChangeS, 1]
+type = ChangeState
+triggerall = prevstateno = 4040
+trigger1 = time > 1
+trigger1 = BackEdgeBodyDist <= 6
+value = 5401
+ctrl = 0
+
+
+[State ChangeS, 1]
+type = ChangeState
+triggerall = prevstateno = 4041
+trigger1 = time > 1
+trigger1 = BackEdgeBodyDist <= 6
+value = 4043
+ctrl = 0
+
+;wall bounce hard
+[Statedef 4043]
+type    = U
+movetype= H
+physics = N
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = time = 0
+trigger1 = SelfAnimExist(5401) != 0
+value = 5401
+persistent = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1
+trigger1 = SelfAnimExist(5401)= 0
+value = 5035
+persistent = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = TIME = 0
+value = F7,0
+
+[State HitF, 1]
+type = Hitfallset
+trigger1 = time = 0
+value = 1
+
+[State Env, 1]
+type = Envshake
+trigger1 = time = 0
+time = 8
+fleg = 180
+
+[State PosF, 1]
+type = PosFreeze
+trigger1 = 1
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = time >= 10
+value = 4044
+ctrl = 0
+
+;wall bounce
+[Statedef 4044]
+type    = A
+movetype = H
+physics = N
+;velset = 0,0
+
+[State 0, HitBy]
+type = HitBy
+trigger1 = 1
+value = SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT
+;value2 = S,NA
+time = 1
+;ignorehitpause =
+;persistent =
+
+
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = -GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = GetHitVar(xvel)
+
+[State VelA, 1]
+type = veladd
+trigger1 = 1
+y = 0.55
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1
+trigger1 = SelfAnimExist(5402) != 0
+value = 5402
+persistent = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0&& anim = 5402
+value = S5400,0
+channel = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = 1
+trigger1 = SelfAnimExist(5402)= 0
+value = 5070
+persistent = 0
+
+[State SelfS, 1]
+type = SelfState
+trigger1 = Vel Y >= 0
+trigger1 = Pos Y > 0
+value = 4050
+ctrl = 0
+
+; HIT_BOUNCE (hit ground)
+[Statedef 4050]
+type    = L
+movetype= H
+physics = N
+
+[State 5081, 3] ;Don't show hit ground frame
+type = VarSet
+triggerall = Time = 0
+trigger1 = prevstateno < 5000
+trigger2 = prevstateno > 5500
+trigger3 = prevstateno = [5400,5420]
+trigger4 = prevstateno = 4004
+sysvar(0) = 0
+ignorehitpause = 1
+
+[State 5100, 1]
+type = velset
+trigger1 = Time = 0
+trigger1 = GetHitVar(fall.yvel) = 0
+trigger1 = vel x > 1
+x = 1
+
+[State 5100, 3] ;Hit ground anim (for wall bounce)
+type = ChangeAnim
+triggerall = SelfAnimExist(5071) != 0
+trigger1 = time = 0
+value = 5071
+
+[State 5100, 3] ;Hit ground anim (for wall bounce)
+type = ChangeAnim
+triggerall = SelfAnimExist(5071) = 0
+trigger1 = time = 0
+value = 5080
+
+[State 5100, EnvShake]
+type = FallEnvShake
+trigger1 = Time = 0
+
+[State 5100, Var] ;Save fall velocity
+type = VarSet
+trigger1 = Time = 0
+sysvar(1) = floor(vel y)
+
+[State 5100, 4]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+
+[State 5100, 5]
+type = velset
+trigger1 = Time = 0
+y = 0
+
+[State 5100, 6] ;Reduce speed
+type = velmul
+trigger1 = Time = 0
+x = 0.5
+
+
+
+[State 5100, 9]
+type = HitFallDamage
+trigger1 = Time = 3
+
+[State 5100, 10]
+type = PlaySnd
+trigger1 = Time = 1
+value = 2,1
+
+[State 5100, 11]
+type = PosFreeze
+trigger1 = 1
+
+[State 5100, 12]
+type = selfState
+trigger1 = time = 10
+value = 5101
+
+;FALL a Wall bounce up
+[Statedef 4060]
+type    = A
+movetype= H
+physics = N
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5051)!= 0
+trigger1 = GetHitVar(hitshaketime) != 0
+value = 5051
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5051)= 0
+trigger1 = GetHitVar(hitshaketime) != 0
+value = 5050
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = -GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4061
+ctrl = 0
+
+[Statedef 4061]
+type    = A
+movetype= H
+physics = N
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5051)!= 0
+value = 5051
+persistent = 0
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5051)= 0
+value = 5050
+persistent = 0
+
+[State 4000, 2]
+type = veladd
+trigger1 = 1
+y = .55
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = vel y >= 0
+value = 4062
+ctrl = 0
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = time > 1
+trigger1 = BackEdgeBodyDist <= 6
+value = 5401
+ctrl = 0
+
+[Statedef 4062]
+type    = A
+movetype= H
+physics = N
+
+[State 4000, 2]
+type = veladd
+trigger1 = 1
+y = .55
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5061)!= 0
+value = 5061
+persistent = 0
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = selfanimexist(5060)= 0
+value = 5060
+persistent = 0
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = time > 1
+trigger1 = BackEdgeBodyDist <= 6
+value = 5401
+ctrl = 0
+
+[State ChangeS, 1]
+type = selfState
+trigger1 = pos y >= 0
+value = 5100
+ctrl = 0
+
+;Slide down-------------------------------------------------------------------------------
+[Statedef 4070]
+type    = A
+movetype= H
+physics = N
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = selfanimexist(5440)!= 0
+value = 5440
+;elem = 1
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = selfanimexist(5440)= 0
+value = 5100
+;elem = 1
+;ignorehitpause =
+;persistent =
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = -GetHitVar(xvel)
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4071
+ctrl = 0
+
+;Slide down inicia-------------------------------------------------------------------------------
+[Statedef 4071]
+type    = A
+movetype= H
+physics = N
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = selfanimexist(5441)!= 0
+value = 5441
+;elem = 1
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = selfanimexist(5441)= 0
+value = 5100
+;elem = 1
+;ignorehitpause =
+;persistent =
+
+[State 4000, 2]
+type = veladd
+trigger1 = time >= 4
+x = .55
+
+[State 4000, 2]
+type = changestate
+trigger1 = vel x >= 0
+value = 4072
+
+;slide down finaliza----------------------------------------------------------------------
+[Statedef 4072]
+type    = A
+movetype= H
+physics = S
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = selfanimexist(5442)!= 0
+value = 5442
+;elem = 1
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = time = 0
+trigger1 = selfanimexist(5442)= 0
+value = 5100
+;elem = 1
+;ignorehitpause =
+;persistent =
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 0, VelSet]
+type = posSet
+trigger1 = time = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = anim = 5442
+trigger1 = animtime = 0
+value = 5111
+;elem = 1
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall= anim = 5100
+trigger1 = animtime = 0
+value = 5110
+;elem = 1
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeState]
+type = selfState
+triggerall = alive
+trigger1 = time = 60
+value = 5120
+ctrl = 0
+;anim =
+;ignorehitpause =
+;persistent =
+
+[State 0, ChangeState]
+type = selfState
+triggerall = !alive
+trigger1 = time = 60
+value = 5150
+ctrl = 0
+
+
+;FALL to flor slide back
+[Statedef 4075]
+type    = U
+movetype= H
+physics = N
+anim = 5030
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0
+y = 0
+;ignorehitpause =
+;persistent =
+
+
+[State 4000, 2]
+type = HitFallSet
+trigger1 = time >= 0
+value = 1
+
+[State 4000, 2] ;Change anim when done with transition
+type = ChangeAnim
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 5050
+persistent = 0
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = 1
+x = GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = facing = -1
+x = -GetHitVar(xvel)
+
+[State 4000, 2]
+type = velset
+trigger1 = GetHitVar(hitshaketime) = 0
+y = GetHitVar(yvel)
+
+[State ChangeS, 1]
+type = ChangeState
+trigger1 = GetHitVar(hitshaketime) = 0
+value = 4076
+ctrl = 0
+
+;Trancicion a Wall bounce o Floor Slide
+[Statedef 4076]
+type    = U
+movetype= H
+physics = N
+
+[State ChangeS, 1]
+type = velset
+triggerall = prevstateno = 4004
+trigger1 = pos y >= -10
+y = 0
+
+[State 4000, 2]
+type = veladd
+trigger1 = 1
+y = .55
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = GetHitVar(hitshaketime) = 0
+trigger1 = vel y > 0
+value = 5060
+;elem = 1
+;ignorehitpause =
+persistent =  0
+
+[State 4000, 2]
+type = changestate
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 4003
+

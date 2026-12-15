@@ -1,0 +1,150 @@
+;Abstract Reordered: Ragna's SOUL EATER (X = his Drive attack)
+;var(44) burst cooldown, var(46) last MoveHit, var(48) gauge 0-1000, var(49) install ticks left (720)
+[Statedef -2]
+
+[State -2, AR round reset]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(44) = 0
+ignorehitpause = 1
+
+[State -2, AR round reset 2]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(46) = 0
+ignorehitpause = 1
+
+[State -2, AR round reset 3]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(48) = 0
+ignorehitpause = 1
+
+[State -2, AR round reset 4]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(49) = 0
+ignorehitpause = 1
+
+;a hit that connects feeds the gauge (Drive hits feed more); not while the install runs
+[State -2, AR SE feed drive]
+type = VarAdd
+triggerall = !IsHelper
+triggerall = var(49) <= 0 && var(46) = 0 && MoveHit = 1
+trigger1 = StateNo = [220, 225] || StateNo = 420 || StateNo = 620
+var(48) = 160
+ignorehitpause = 1
+
+[State -2, AR SE feed]
+type = VarAdd
+triggerall = !IsHelper
+triggerall = var(49) <= 0 && var(46) = 0 && MoveHit = 1
+triggerall = !(StateNo = [220, 225] || StateNo = 420 || StateNo = 620)
+trigger1 = 1
+var(48) = 90
+ignorehitpause = 1
+
+;full gauge: the next Drive starts Soul Eater
+[State -2, AR SE start]
+type = VarSet
+triggerall = !IsHelper
+triggerall = var(49) <= 0 && var(48) >= 1000
+trigger1 = StateNo = [220, 225] && Time = 1
+trigger2 = StateNo = 420 && Time = 1
+trigger3 = StateNo = 620 && Time = 1
+var(49) = 720
+ignorehitpause = 1
+
+[State -2, AR SE start 2]
+type = VarSet
+triggerall = !IsHelper
+triggerall = var(49) = 720
+trigger1 = 1
+var(48) = 0
+ignorehitpause = 1
+
+[State -2, AR SE start flash]
+type = PalFX
+triggerall = !IsHelper
+trigger1 = var(49) = 720
+time = 20
+add = 120, 0, 0
+ignorehitpause = 1
+
+;drain: each connecting move gives life back (Drive moves more), and hits hit harder
+[State -2, AR SE heal drive]
+type = LifeAdd
+triggerall = !IsHelper
+triggerall = var(49) > 0 && var(46) = 0 && MoveHit = 1
+trigger1 = StateNo = [220, 225] || StateNo = 420 || StateNo = 620
+value = 45
+absolute = 1
+kill = 0
+ignorehitpause = 1
+
+[State -2, AR SE heal]
+type = LifeAdd
+triggerall = !IsHelper
+triggerall = var(49) > 0 && var(46) = 0 && MoveHit = 1
+triggerall = !(StateNo = [220, 225] || StateNo = 420 || StateNo = 620)
+trigger1 = 1
+value = 20
+absolute = 1
+kill = 0
+ignorehitpause = 1
+
+[State -2, AR SE power]
+type = AttackMulSet
+triggerall = !IsHelper
+trigger1 = var(49) > 0
+value = 1.15
+ignorehitpause = 1
+
+[State -2, AR SE glow]
+type = PalFX
+triggerall = !IsHelper
+trigger1 = var(49) > 0 && Time % 12 = 0
+time = 6
+add = 50, 0, 0
+ignorehitpause = 1
+
+[State -2, AR SE tick]
+type = VarAdd
+triggerall = !IsHelper
+trigger1 = var(49) > 0 && RoundState = 2
+var(49) = -1
+ignorehitpause = 1
+
+[State -2, AR SE clamp]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = var(48) > 1000
+var(48) = 1000
+ignorehitpause = 1
+
+[State -2, AR SE edge]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = 1
+var(46) = MoveHit
+ignorehitpause = 1
+
+[State -2, AR lifebar label]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 29
+ignorehitpause = 1
+
+[State -2, AR lifebar meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = cond(var(49) > 0, var(49) * 1000 / 720, var(48))
+ignorehitpause = 1

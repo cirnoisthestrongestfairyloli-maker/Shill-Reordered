@@ -1,0 +1,35 @@
+;Abstract Reordered: Bullet's HEAT gauge on the lifebar tab. Her own systems stay (heat level = helper 9999 var 28,
+;heat timer = var 29 of that helper, Overdrive charge = fvar(30) 0-10000). var(44) = burst cooldown.
+[Statedef -2]
+
+[State -2, AR round reset]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(44) = 0
+ignorehitpause = 1
+
+[State -2, AR lifebar label]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 31
+ignorehitpause = 1
+
+;Overdrive charge by default, the Heat Up time left while Heat Up runs (the later block wins)
+[State -2, AR lifebar meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = fvar(30) / 10
+ignorehitpause = 1
+
+[State -2, AR lifebar meter heat]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = helper(9999), var(28) > 0
+map = "ar_meter"
+value = helper(9999), var(29) * 1000 / 900
+ignorehitpause = 1

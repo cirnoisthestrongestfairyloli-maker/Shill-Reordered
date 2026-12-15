@@ -1169,6 +1169,7 @@ sprpriority = 1
 [State 500, LifeDrain]
 type = varset
 trigger1 = animelemtime(6)=0
+trigger1 = var(53) <= 0
 var(16) = cond(var(16)=0,2,0)
 ignorehitpause = 1
 
@@ -1679,8 +1680,8 @@ persistent = 0
 [State 625, VS]
 type = velset
 trigger1 = animelemtime(4)=0
-x = 6.5
-y = 6.5
+x = 4.5
+y = 4.5
 
 [State 240, 1]
 type = PlaySnd
@@ -1777,6 +1778,35 @@ type = angledraw
 trigger1 = vel y > 0
 trigger1 = pos y >= -(vel y)
 value = 0
+ignorehitpause = 1
+
+[State 625, Hard knockdown]
+type = TargetState
+trigger1 = vel y > 0
+trigger1 = pos y >= -(vel y)
+trigger1 = numtarget(555)
+trigger1 = target(555), MoveType = H
+trigger1 = target(555), StateType = A
+id = 555
+value = 6020
+ignorehitpause = 1
+
+[State 625, Knockdown fall]
+type = TargetVelSet
+trigger1 = vel y > 0
+trigger1 = pos y >= -(vel y)
+trigger1 = numtarget(555)
+id = 555
+x = 0
+y = 3
+ignorehitpause = 1
+
+[State 625, Pin to floor]
+type = TargetBind
+trigger1 = vel y > 0
+trigger1 = pos y >= -(vel y)
+trigger1 = numtarget(555)
+pos = 28, 0
 ignorehitpause = 1
 
 [State -2, CS]

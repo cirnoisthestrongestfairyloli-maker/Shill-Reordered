@@ -1436,6 +1436,27 @@ ctrl = 0
 sprpriority = 1
 facep2 = 1
 
+[State 4000, AR blaze flag]
+type = VarSet
+trigger1 = time = 0
+trigger1 = var(53) > 0
+var(54) = 1
+ignorehitpause = 1
+
+[State 4000, AR blaze theme stop]
+type = StopSnd
+trigger1 = time = 0
+trigger1 = var(54) = 1
+channel = 7
+ignorehitpause = 1
+
+[State 4000, AR blaze end]
+type = VarSet
+trigger1 = time = 0
+trigger1 = var(54) = 1
+var(53) = 0
+ignorehitpause = 1
+
 [State 0, RemapPal]
 type = RemapPal
 trigger1 = time=0
@@ -1607,7 +1628,7 @@ persistent = 0
 [State 4000, CS]
 type = changestate
 trigger1 = animtime = 0
-value = 0
+value = 7835*(var(54)=1)
 ctrl = 1
 
 ;---------------------------------------------------------------------------
@@ -1786,6 +1807,7 @@ movehitpersist = 1
 [State 500, LifeDrain]
 type = varset
 trigger1 = time=0
+trigger1 = var(53) <= 0   ;Eternal Blaze keeps the blue fire
 var(16) = 0
 ignorehitpause = 1
 
@@ -1941,7 +1963,7 @@ y = 0
 [State 1001, CS]
 type = changestate
 trigger1 = animtime = 0
-value = 0
+value = 7835*(var(54)=1)
 ctrl = 1
 
 ;------------------------------------------
@@ -3068,7 +3090,7 @@ attr = S,HA
 animtype = Back
 damage = ceil((42+10*(var(16)=2))*ifelse(var(42),1.25,1.0)),82+20*(var(16)=2)
 priority = 4,hit
-hitflag = MAFD
+hitflag = MAFPD
 guardflag = M
 pausetime = 8,8
 sparkno = S8020+(random%2)
@@ -3273,7 +3295,7 @@ animtype = Hard
 damage = 23+5*(root,var(16)=2),4+1*(root,var(16)=2)
 p2stateno = 6020
 priority = 7,Hit
-hitflag = MAFD
+hitflag = MAFPD
 guardflag = M
 pausetime = 0,6
 sparkxy = floor(p2dist x),floor(p2dist y)-50

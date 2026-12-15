@@ -55,6 +55,14 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 		if getHitVar(hitcount) > 8 {
 			map(_ar_scale) := map(_ar_scale) * cond(1 - 0.04 * (getHitVar(hitcount) - 8) < 0.5, 0.5, 1 - 0.04 * (getHitVar(hitcount) - 8));
 		}
+		# MOKOU Eternal Blaze install (her var 53 > 0): only 55% of the life-based and per-hit scaling applies to her combos
+		if numenemy {
+			if enemyNear, name = "Mokou_RP" {
+				if enemyNear, var(53) > 0 {
+					map(_ar_scale) := 1 - (1 - map(_ar_scale)) * 0.55;
+				}
+			}
+		}
 		# WEISS / YANG gentler scaling: only half of the life-based and per-hit scaling above applies to their combos
 		if numenemy {
 			if (enemyNear, name = "Weiss Schnee") || (enemyNear, name = "Yang Xiao Long") {
@@ -81,6 +89,17 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 				if (map(_ar_comboStartLife) - life) >= lifeMax * 0.10 {
 					map(_ar_scale) := map(_ar_scale) * 0.7;
+				}
+			}
+		}
+		# MARIO harsh scaling: from hit 3 each hit loses 10% (floor 25%), and a combo that took 10% of life is cut to 60%
+		if numenemy {
+			if enemyNear, name = "Mario" {
+				if getHitVar(hitcount) > 2 {
+					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.10 * (getHitVar(hitcount) - 2) < 0.25, 0.25, 1 - 0.10 * (getHitVar(hitcount) - 2));
+				}
+				if (map(_ar_comboStartLife) - life) >= lifeMax * 0.10 {
+					map(_ar_scale) := map(_ar_scale) * 0.6;
 				}
 			}
 		}
@@ -212,8 +231,23 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 			}
 		}
+		# SUMIREKO Level 3: half the scaling loss, and it never drops below 90%
+		if numenemy {
+			if enemyNear, name = "Sumireko_THIZ" {
+				if map(_ar_lv3) = 1 {
+					map(_ar_scale) := 1 - (1 - map(_ar_scale)) * 0.5;
+				}
+			}
+		}
 		if (map(_ar_lv3) = 1 || map(_ar_dhcHit) > 0) && map(_ar_scale) < 0.8 {
 			map(_ar_scale) := 0.8;
+		}
+		if numenemy {
+			if enemyNear, name = "Sumireko_THIZ" {
+				if map(_ar_lv3) = 1 && map(_ar_scale) < 0.9 {
+					map(_ar_scale) := 0.9;
+				}
+			}
 		}
 		map(_ar_prevLife) := life;
 	}

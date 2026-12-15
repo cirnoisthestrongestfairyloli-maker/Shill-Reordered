@@ -1,0 +1,1360 @@
+;----------------------------------------------------
+;----------------------------------------------------
+;----------------------------------------------------
+;-----------------------Option-----------------------
+;----------------------------------------------------
+;----------------------------------------------------
+;----------------------------------------------------
+
+[Statedef 9999]
+anim = 9999
+ctrl = 0
+
+[State AssertS, 1]
+type = AssertSpecial
+trigger1 = 1
+flag = invisible
+flag2 = noshadow
+
+[State BindToR]
+type = BindToRoot
+trigger1 = 1
+time = -1
+pos = 0,-20
+
+;-------------------------------------------------------------------------------
+;Sound Settings
+
+;Language
+[State VarS, 1]
+type = VarSet
+trigger1 = 1
+var(56) = 0
+;Japanese = 0, English = 1
+;Default = 0
+
+;Voice Volume
+[State VarS, 1]
+type = VarSet
+trigger1 = 1
+var(14) = 100;100
+;min 0, max 100, Default 100
+
+;Sound Effect Volume
+[State VarS, 1]
+type = VarSet
+trigger1 = 1
+var(15) = 100;100
+;min 0, max 100, Default 100
+
+;-------------------------------------------------------------------------------
+;Gameplay
+
+;Astral Heat Round Count
+[State VarS, 1]
+type = VarSet
+trigger1 = 1
+var(50) = 2
+;Enter Rounds to win to activate Astral Heat.
+;Enter the number in match.wins in the fight.def.
+
+;Astral BGM
+[State VarS, 1]
+type = VarSet
+trigger1 = 1
+var(41) = 1
+;Off = 0, On = 1
+;Default = 1
+
+;Hi-Def Display
+[State VarS, 1]
+type = VarSet
+trigger1 = 1
+;This variable applies applies to various helpers and explods of this character.
+;Currently, it only affects the camera helpers.
+
+;Check your mugen.cfg under [Config] and check these two lines.
+; GameWidth = (value)
+; GameHeight = (value)
+; 1280x720   High definition 16:9
+;  640x480   Standard definition 4:3
+;Set the variable to 0 when your GameWidth and GameHeight are 1280 and 720.
+;Set the variable to 1 when your GameWidth and GameHeight are 640 and 480.
+
+;WARNING: Setting the wrong display option with the wrong GameWidth/GameHeight
+;of your settings will result to various helpers and explods being misplaced
+;on screen.
+;The character is made only for High definition (1280x720) display
+;and Standard definition (640x480) display only.
+
+var(49) = 0
+;(720p) = 0, (480p) = 1
+;Default = 0
+
+;-------------------------------------------------------------------------------
+;Middle of Screen
+[State VarS, 1]
+type = VarSet
+trigger1 = 1
+var(48) = ceil(GameWidth / 2) - 100
+
+;-------------------------------------------------------------------------------
+;Revolver Acton Cancel Variable !!Do not remove!!
+
+;Revolver Action Canceller (Stops Infinite 200/400) Reset
+[State VarS, 1]
+type = VarSet
+triggerall = var(1) != 0
+trigger1 = root,ctrl = 1
+trigger2 = root,movetype = H
+ignorehitpause = 1
+persistent = 1
+v = 1
+value = 0
+
+;Revolver Action Canceller (Stops Infinite 200/400)
+[State VarA, 1]
+type = VarAdd
+triggerall = var(1) < 3
+trigger1 = root,time = 1
+trigger1 = root,stateno = 200
+trigger2 = root,time = 1
+trigger2 = root,stateno = 400
+var(1) = 1
+ignorehitpause = 1
+
+;6D / 2D Hit Confirm Reset
+[State VarS, 1]
+type = VarSet
+triggerall = var(2) != 0
+trigger1 = root,stateno = 0
+trigger1 = root,time > 1
+trigger2 = root,movetype = H
+ignorehitpause = 1
+persistent = 1
+v = 2
+value = 0
+
+;6D / 2D Hit Confirm
+[State VarA, 1]
+type = VarAdd
+triggerall = var(2) = 0
+trigger1 = root,stateno = 238
+trigger1 = root,movehit
+trigger2 = root,stateno = 434
+trigger2 = root,movehit
+var(2) = 1
+ignorehitpause = 1
+
+;-------------------------------------------------------------------------------
+;Stagger KO !!Do not remove!!
+[State VarS, 1]
+type = VarSet
+triggerall = root,movetype = H
+triggerall = root,stateno = [5000,5010]
+trigger1 = enemynear,HitDefAttr = S, NA, NP
+trigger2 = enemynear,HitDefAttr = C, NA, NP
+trigger3 = enemynear,HitDefAttr = A, NA, NP
+var(0) = 1
+
+;Stagger KO !!Do not remove!!
+[State VarS, 1]
+type = VarSet
+triggerall = root,movetype = H
+triggerall = root,stateno = [5000,5010]
+trigger1 = enemynear,HitDefAttr = S, SA, SP
+trigger2 = enemynear,HitDefAttr = S, HA, HP
+trigger3 = enemynear,HitDefAttr = C, SA, SP
+trigger4 = enemynear,HitDefAttr = C, HA, HP
+trigger5 = enemynear,HitDefAttr = A, SA, SP
+trigger6 = enemynear,HitDefAttr = A, HA, HP
+var(0) = 2
+
+;Stagger KO !!Do not remove!!
+[State VarS, 1]
+type = VarSet
+trigger1 = root,movetype != H
+var(0) = 0
+
+;-------------------------------------------------------------------------------
+;Heat Up Level
+[State VarS, 1]
+type = VarSet
+trigger1 = root,roundstate = 1
+trigger2 = var(29) = 900
+var(28) = 0
+
+;Heat Up Max
+[State VarS, 1]
+type = VarSet
+trigger1 = var(28) > 2
+var(28) = 2
+
+;Heat Up Level Reset
+[State VarS, 1]
+type = VarSet
+triggerall = root,fvar(31) = 0
+triggerall = var(28) > 0
+triggerall = root,movetype != H
+trigger1 = (root,prevstateno = 1010) && (root,stateno != 1010)
+trigger2 = (root,prevstateno = [1250,1265]) && (root,stateno != 1250) && (root,stateno != 1260) && (root,stateno != 1265)
+trigger3 = (root,prevstateno = 1350) && (root,stateno != 1350)
+trigger4 = (root,prevstateno = 1470) && (root,stateno != 1470)
+trigger5 = (root,prevstateno = 3160) && (root,stateno != 3160)
+var(28) = 0
+
+[State VarA, 1]
+type = VarAdd
+triggerall = var(28) < 2
+triggerall = root,movetype != H
+triggerall = root,var(28) = 1
+trigger1 = (root,prevstateno = [280,285]) && (root,stateno != 280) && (root,stateno != 285)
+trigger1 = (root,prevstateno != [1000,1010]) && (root,stateno != 1000) && (root,stateno != 1010)
+trigger1 = (root,prevstateno != [1250,1265]) && (root,stateno != 1260) && (root,stateno != 1265)
+trigger1 = (root,prevstateno != 1350) && (root,stateno != 1350)
+trigger1 = (root,prevstateno != 1470) && (root,stateno != 1470)
+trigger1 = (root,prevstateno != 3160) && (root,stateno != 3160)
+trigger2 = (root,prevstateno = [238,239]) && (root,stateno != 238) && (root,stateno != 239)
+trigger2 = (root,prevstateno != [1000,1010]) && (root,stateno != 1000) && (root,stateno != 1010)
+trigger2 = (root,prevstateno != [1250,1265]) && (root,stateno != 1260) && (root,stateno != 1265)
+trigger2 = (root,prevstateno != 1350) && (root,stateno != 1350)
+trigger2 = (root,prevstateno != 1470) && (root,stateno != 1470)
+trigger2 = (root,prevstateno != 3160) && (root,stateno != 3160)
+trigger3 = (root,prevstateno = 434) && (root,stateno != 434)
+trigger3 = (root,prevstateno != [1000,1010]) && (root,stateno != 1000) && (root,stateno != 1010)
+trigger3 = (root,prevstateno != [1250,1265]) && (root,stateno != 1260) && (root,stateno != 1265)
+trigger3 = (root,prevstateno != 1350) && (root,stateno != 1350)
+trigger3 = (root,prevstateno != 1470) && (root,stateno != 1470)
+trigger3 = (root,prevstateno != 3160) && (root,stateno != 3160)
+var(28) = 1
+
+;After Burner
+[State VarA, 1]
+type = VarAdd
+triggerall = var(28) < 2
+triggerall = root,movetype != H
+trigger1 = root,stateno = 1510
+trigger1 = root,animelem = 4
+var(28) = ifelse(root,var(30) >= 47, 2, 1)
+
+;Overdrive
+[State VarA, 1]
+type = VarAdd
+triggerall = var(28) < 2
+trigger1 = root,stateno = [2400,2415]
+trigger1 = root,animelem = 5
+var(28) = 1
+ignorehitpause = 1
+
+[State VarA, 1]
+type = VarAdd
+triggerall = root,fvar(31) = 0
+triggerall = var(28) > 0
+triggerall = root,time = 1
+triggerall = root,var(28) = -1
+trigger1 = root,movetype != H
+trigger1 = root,stateno != 238
+trigger1 = root,stateno != 239
+trigger1 = root,stateno != 250
+trigger1 = root,stateno != 260
+trigger1 = root,stateno != 434
+var(28) = -1
+
+;Heat Up Timer
+[State VarS, 1]
+type = VarSet
+trigger1 = var(28) = 0
+trigger2 = root,var(28) = 1
+trigger2 = root,movetype != H
+trigger2 = (root,prevstateno = [280,285]) && (root,stateno != 280) && (root,stateno != 285)
+trigger3 = root,var(28) = 1
+trigger3 = root,movetype != H
+trigger3 = (root,prevstateno = [238,239]) && (root,stateno != 238) && (root,stateno != 239)
+trigger4 = root,var(28) = 1
+trigger4 = root,movetype != H
+trigger4 = (root,prevstateno = 434) && (root,stateno != 434)
+trigger5 = root,stateno = 1510
+var(29) = 0
+
+[State VarA, 1]
+type = VarAdd
+triggerall = root,fvar(31) = 0
+trigger1 = stateno != 3100 && stateno != 3110 && stateno != 3120 && stateno != 3130 && stateno != 3140 && stateno != 3150 && stateno != 3160 && stateno != 3170 && stateno != 3180
+trigger1 = var(28) > 0
+trigger1 = var(29) < 900
+var(29) = 1
+
+[State PlayS, 1]
+type = null;PlaySnd
+triggerall = root,var(28) = 1
+triggerall = root,time = 1
+trigger1 = (root,prevstateno = [280,285]) && (root,stateno != 280) && (root,stateno != 285)
+trigger1 = (root,prevstateno != [1000,1010]) && (root,stateno != 1000) && (root,stateno != 1010)
+trigger1 = (root,prevstateno != [1250,1265]) && (root,stateno != 1260) && (root,stateno != 1265)
+trigger1 = (root,prevstateno != 1350) && (root,stateno != 1350)
+trigger1 = (root,prevstateno != 1470) && (root,stateno != 1470)
+trigger1 = (root,prevstateno != 3160) && (root,stateno != 3160)
+trigger2 = (root,prevstateno = [238,239]) && (root,stateno != 238) && (root,stateno != 239)
+trigger2 = (root,prevstateno != [1000,1010]) && (root,stateno != 1000) && (root,stateno != 1010)
+trigger2 = (root,prevstateno != [1250,1265]) && (root,stateno != 1260) && (root,stateno != 1265)
+trigger2 = (root,prevstateno != 1350) && (root,stateno != 1350)
+trigger2 = (root,prevstateno != 1470) && (root,stateno != 1470)
+trigger2 = (root,prevstateno != 3160) && (root,stateno != 3160)
+trigger3 = (root,prevstateno = 434) && (root,stateno != 434)
+trigger3 = (root,prevstateno != [1000,1010]) && (root,stateno != 1000) && (root,stateno != 1010)
+trigger3 = (root,prevstateno != [1250,1265]) && (root,stateno != 1260) && (root,stateno != 1265)
+trigger3 = (root,prevstateno != 1350) && (root,stateno != 1350)
+trigger3 = (root,prevstateno != 1470) && (root,stateno != 1470)
+trigger3 = (root,prevstateno != 3160) && (root,stateno != 3160)
+value = 310, 7
+volumescale = var(15)
+
+[State Helper, 1]
+type = Helper
+triggerall = numhelper(7505) = 0
+trigger1 = root,time = 1
+trigger1 = (root,prevstateno = [280,285]) && (root,stateno != 280) && (root,stateno != 285)
+trigger1 = (root,prevstateno != [1000,1010]) && (root,stateno != 1000) && (root,stateno != 1010)
+trigger1 = (root,prevstateno != [1250,1265]) && (root,stateno != 1260) && (root,stateno != 1265)
+trigger1 = (root,prevstateno != 1350) && (root,stateno != 1350)
+trigger1 = (root,prevstateno != 1470) && (root,stateno != 1470)
+trigger1 = (root,prevstateno != 3160) && (root,stateno != 3160)
+trigger2 = root,time = 1
+trigger2 = ((root,prevstateno = [238,239]) && var(2) = 1) && (root,stateno != 238) && (root,stateno != 239)
+trigger2 = (root,prevstateno != [1000,1010]) && (root,stateno != 1000) && (root,stateno != 1010)
+trigger2 = (root,prevstateno != [1250,1265]) && (root,stateno != 1260) && (root,stateno != 1265)
+trigger2 = (root,prevstateno != 1350) && (root,stateno != 1350)
+trigger2 = (root,prevstateno != 1470) && (root,stateno != 1470)
+trigger2 = (root,prevstateno != 3160) && (root,stateno != 3160)
+trigger3 = root,time = 1
+trigger3 = (root,prevstateno = 434 && var(2) = 1) && (root,stateno != 434)
+trigger3 = (root,prevstateno != [1000,1010]) && (root,stateno != 1000) && (root,stateno != 1010)
+trigger3 = (root,prevstateno != [1250,1265]) && (root,stateno != 1260) && (root,stateno != 1265)
+trigger3 = (root,prevstateno != 1350) && (root,stateno != 1350)
+trigger3 = (root,prevstateno != 1470) && (root,stateno != 1470)
+trigger3 = (root,prevstateno != 3160) && (root,stateno != 3160)
+trigger4 = root,stateno = 1510
+trigger4 = root,animelem = 4
+name = "Power_Up"
+ID = 7505
+stateno = 7505
+pos = 0,0;-7,-194
+postype = p1
+persistent = 1
+facing = 1
+keyctrl = 0
+ownpal = 1
+size.xscale = const(size.xscale)
+size.yscale = const(size.yscale)
+
+[State VarS, 1];Red Lock Reset
+type = VarSet
+trigger1 = var(30) = 1
+trigger1 = root,stateno != [230,299]
+trigger1 = root,stateno != [430,499]
+trigger1 = root,stateno != [630,699]
+var(30) = 0
+
+[State VarS, 1];Red Lock
+type = VarSet
+trigger1 = var(30) = 0
+trigger1 = numhelper(7502) = 1
+trigger1 = helper(7502),var(0) = 1
+var(30) = 1
+
+[State VarS, 1];Red Lock Angle
+type = VarSet
+trigger1 = numhelper(7502) = 1
+var(31) = floor(helper(7502),fvar(0))
+
+;-------------------------------------------------------------------------------
+;Win Count
+[State VarA, 1]
+type = ParentVarAdd
+trigger1 = root,time = 1
+trigger1 = root,win
+var(48) = 1
+persistent = 0
+
+;-------------------------------------------------------------------------------
+;Lose Count
+[State VarA, 1]
+type = ParentVarAdd
+trigger1 = root,time = 1
+trigger1 = root,lose
+var(49) = 1
+persistent = 0
+
+;----------------------------------------------------
+;----------------------------------------------------
+;----------------------------------------------------
+;-----------------------Helper-----------------------
+;----------------------------------------------------
+;----------------------------------------------------
+;----------------------------------------------------
+
+;-------------------------------------------------------------------------------
+;Burst/Barrier HUD
+[Statedef 7250]
+type = A
+movetype = I
+physics = N
+anim = 9999
+
+[State AssertS, 1]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+ignorehitpause = 1
+
+[State BindToR]
+type = BindToRoot
+trigger1 = 1
+time = -1
+pos = 0,-30
+
+;-------------------------------------------------------------------------------
+;Burst HUG Main
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7250) = 0
+trigger1 = root,fvar(30) >= 10000
+anim = 7250
+ID = 7250
+postype = left
+pos = ifelse(facing = 1, (84+ (helper(9999),var(54))), (GameWidth - 84 + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -10
+facing = facing
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7250) = 1
+trigger1 = root,fvar(30) < 10000
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7250
+
+[State VarS, 1]
+type = VarSet
+trigger1 = var(0) != 0
+trigger1 = numexplod(7250) = 1
+trigger1 = root,fvar(30) >= 10000
+trigger1 = (root,stateno != 2400) && (root,stateno != 2410)
+var(0) = 0
+
+[State VarA, 1]
+type = VarAdd
+triggerall = numexplod(7250) = 1
+trigger1 = (root,stateno = 2400) || (root,stateno = 2410)
+trigger1 = var(0) > -90
+var(0) = -10
+
+[State ModifyE,1]
+type = ModifyExplod
+trigger1 = numexplod(7250) = 1
+trigger1 = var(0) != 0
+ID = 7250
+angle = var(0)
+trans = alpha
+ignorehitpause = 1
+persistent = 1
+
+;Burst HUD FG
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7251) = 0
+trigger1 = root,fvar(30) >= 10000
+anim = 7251
+ID = 7251
+postype = left
+pos = ifelse(facing = 1, (84+ (helper(9999),var(54))), (GameWidth - 84 + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -9
+facing = facing
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7251) = 1
+trigger1 = root,fvar(30) < 10000
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7251
+
+;Burst HUD FG 2
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7252) = 0
+trigger1 = root,fvar(30) >= 10000
+anim = 7252
+ID = 7252
+postype = left
+pos = ifelse(facing = 1, (84+ (helper(9999),var(54))), (GameWidth - 84 + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -8
+facing = facing
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State ModifyE,1]
+type = ModifyExplod
+trigger1 = numexplod(7252) = 1
+ID = 7252
+angle = time
+trans = alpha
+ignorehitpause = 1
+persistent = 1
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7252) = 1
+trigger1 = root,fvar(30) < 10000
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7252
+
+;Burst HUD FG 3
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7253) = 0
+trigger1 = root,fvar(30) >= 10000
+anim = 7253
+ID = 7253
+postype = left
+pos = ifelse(facing = 1, (84+ (helper(9999),var(54))), (GameWidth - 84 + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -9
+facing = facing
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State ModifyE, 1]
+type = ModifyExplod
+trigger1 = numexplod(7253) = 1
+ID = 7253
+angle = -time*2
+trans = addalpha
+ignorehitpause = 1
+persistent = 1
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7253) = 1
+trigger1 = root,fvar(30) < 10000
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7253
+
+;Burst HUD X
+[State Explod, 1]
+type = Explod
+triggerall = numexplod(7270) = 0
+triggerall = root,fvar(31) = 0
+trigger1 = root,var(58) = 1
+trigger2 = root,var(40) = 1
+anim = 7270
+ID = 7270
+postype = left
+pos = ifelse(facing = 1, (84+ (helper(9999),var(54))), (GameWidth - 84 + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -1
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = numexplod(7270) = 1
+trigger1 = root,var(58) = 0
+trigger1 = root,var(40) != 1
+trigger2 = root,fvar(31) > 0
+trigger3 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7270
+
+;-------------------------------------------------------------------------------
+;Burst Effects
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7255) = 0
+trigger1 = root,fvar(30) < 10000
+trigger1 = root,fvar(31) = 0
+anim = 7255
+ID = 7255
+postype = left
+pos = ifelse(facing = 1, (84+ (helper(9999),var(54))), (GameWidth - 84 + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -10
+facing = facing
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7255) = 1
+trigger1 = root,fvar(30) >= 10000
+trigger1 = root,fvar(31) >= 0
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7255
+
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7256) = 0
+trigger1 = root,fvar(30) < 10000
+trigger1 = root,fvar(31) = 0
+anim = 7256
+ID = 7256
+postype = left
+pos = ifelse(facing = 1, (84+ (helper(9999),var(54))), (GameWidth - 84 + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -8
+facing = facing
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7256) = 1
+trigger1 = root,fvar(30) >= 10000
+trigger1 = root,fvar(31) >= 0
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7256
+
+;Burst HUD Full Effect
+[State Explod, 1]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = numexplod(7258) = 0
+trigger1 = root,fvar(30) >= 10000
+trigger1 = fvar(0) = 200
+anim = 7258
+ID = 7258
+postype = left
+pos = ifelse(facing = 1, (84+ (helper(9999),var(54))), (GameWidth - 84 + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = 14
+ignorehitpause = 1
+persistent = 1
+sprpriority = -2
+facing = facing
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State VarS, 1]
+type = VarSet
+trigger1 = fvar(0) != 200
+trigger1 = root,fvar(30) < 10000
+trigger2 = time = 0
+trigger2 = root,fvar(30) >= 10000
+fvar(0) = 200
+
+[State VarA, 1]
+type = VarAdd
+triggerall = root,fvar(30) >= 10000
+trigger1 = numexplod(7258) = 1
+trigger1 = fvar(0) <= 200
+trigger1 = fvar(0) > 20
+fvar(0) = -10
+
+[State ModifyE, 1]
+type = ModifyExplod
+trigger1 = root,fvar(30) >= 10000
+trigger1 = numexplod(7258) = 1
+ID = 7258
+scale = fvar(0)*0.01,fvar(0)*0.01
+
+[State PlayS, 1]
+type = PlaySnd
+trigger1 = numexplod(7258) = 1
+trigger1 = fvar(0) = 190
+value = 305, 12
+volumescale = helper(9999),var(15)
+
+;Burst HUD Full Effect
+[State Explod, 1]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = numexplod(7259) = 0
+trigger1 = root,fvar(30) >= 10000
+trigger1 = fvar(1) = 315
+anim = 7259
+ID = 7259
+postype = left
+pos = ifelse(facing = 1, (84+ (helper(9999),var(54))), (GameWidth - 84 + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = 14
+ignorehitpause = 1
+sprpriority = -9
+facing = facing
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State ModifyE,1]
+type = ModifyExplod
+trigger1 = numexplod(7259) = 1
+ID = 7259
+angle = -time*2
+trans = alpha
+ignorehitpause = 1
+persistent = 1
+
+[State VarS, 1]
+type = VarSet
+trigger1 = fvar(1) != 315
+trigger1 = root,fvar(30) < 10000
+trigger2 = time = 0
+trigger2 = root,fvar(30) >= 10000
+fvar(1) = 315
+
+[State VarA, 1]
+type = VarAdd
+triggerall = root,fvar(30) >= 10000
+trigger1 = numexplod(7259) = 1
+trigger1 = fvar(0) <= 330
+trigger1 = fvar(0) > 10
+fvar(1) = -15
+
+[State ModifyE, 1]
+type = ModifyExplod
+trigger1 = root,fvar(30) >= 10000
+trigger1 = numexplod(7259) = 1
+ID = 7259
+scale = fvar(1)*0.01,fvar(1)*0.01
+
+;-------------------------------------------------------------------------------
+;Overdrive HUD Top
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7260) = 0
+trigger1 = root,fvar(31) > 0
+anim = 7260
+ID = 7260
+postype = left
+pos = ifelse(facing = 1, (84+ (helper(9999),var(54))), (GameWidth - 84 + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -80
+facing = facing
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+trigger1 = numexplod(7260) = 1
+trigger1 = root,fvar(31) = 0
+ignorehitpause = 1
+ID = 7260
+
+;-------------------------------------------------------------------------------
+
+[State VarS, 1];X Pos for 7261
+type = VarSet
+triggerall = time >= 0
+trigger1 = root,fvar(31) > 0
+var(1) = floor(root,fvar(31)/5.25)*facing
+
+;Overdrive HUD Bottom
+[State Explod, 1]
+type = Explod
+triggerall = time >= 0
+triggerall = numexplod(7261) <= 1
+trigger1 = root,fvar(31) > 0
+anim = 7261
+ID = 7261
+postype = left
+pos = ifelse(facing = 1, ((84+var(1))+ (helper(9999),var(54))), (GameWidth - (84-var(1)) + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = 1
+ignorehitpause = 1
+sprpriority = -90
+facing = facing
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State VarA, 1];X Pos for 7261
+type = VarAdd
+triggerall = time >= 0
+trigger1 = root,var(10) = 0
+trigger1 = var(1) > 0
+var(1) = -1
+
+;-------------------------------------------------------------------------------
+;Overdrive HUD Bar
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7262) = 0
+trigger1 = numexplod(7261) = 1
+trigger1 = root,fvar(31) > 0
+anim = 7262
+ID = 7262
+postype = left
+pos = ifelse(facing = 1, (76+ (helper(9999),var(54))), (GameWidth - 76 + (helper(9999),var(54)))), 144 + (helper(9999),var(55))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -95
+facing = facing
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+;X Scale for 7262
+[State VarS, 1]
+type = VarSet
+trigger1 = numexplod(7262) = 1
+fvar(2) = (floor(root,fvar(31)*(const(size.xscale))))
+
+[State ModifyE, 1]
+type = ModifyExplod
+triggerall = time >= 0
+trigger1 = numexplod(7262) = 1
+;trigger1 = fvar(2) > 48.4;96.8;0.088
+ID = 7262
+scale = fvar(2)/1100, 1
+ignorehitpause = 1
+persistent = 1
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+trigger1 = numexplod(7262) = 1
+trigger1 = root,fvar(31) = 0
+ignorehitpause = 1
+ID = 7262
+
+[State PlayS, 1]
+type = PlaySnd
+trigger1 = root,var(10) = 1
+trigger1 = root,fvar(31) = 0
+value = 305, 11
+volumescale = helper(9999),var(15)
+ignorehitpause = 1
+
+[State PlayS, 1]
+type = PlaySnd
+trigger1 = root,fvar(31) > 0
+trigger1 = time%46 = 0
+value = 305, 13
+volumescale = helper(9999),var(15)
+
+;-------------------------------------------------------------------------------
+;Barrier FG
+[State Explod, 1]
+type = Explod
+triggerall = root,var(36) = 0
+trigger1 = time >= 0
+trigger1 = numexplod(7300) = 0
+anim = ifelse(teamside = 1,7300,7301)
+ID = 7300
+postype = left
+pos = ceil((ifelse(teamside=1,GameWidth/3.26,GameWidth/1.445)) + (helper(9999),var(54))), ceil((GameHeight/8.5) + (helper(9999),var(55)))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -9
+facing = 1
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = numexplod(7300) = 1
+trigger1 = root,var(36) = 1
+ID = 7300
+persistent = 1
+
+;Barrier BG
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7302) = 0
+anim = ifelse(teamside = 1,7302,7303)
+ID = 7302
+postype = left
+pos = ceil((ifelse(teamside=1,GameWidth/3.26,GameWidth/1.445)) + (helper(9999),var(54))), ceil((GameHeight/8.5) + (helper(9999),var(55)))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -12
+facing = 1
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = numexplod(7302) = 1
+trigger1 = root,var(36) = 1
+ID = 7302
+persistent = 1
+
+;Barrier Blue Bar
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7304) = 0
+trigger1 = root,fvar(29) >= 10000
+anim = ifelse(teamside = 1,7304,7305)
+ID = 7304
+postype = left
+pos = ceil((ifelse(teamside=1,GameWidth/3.26,GameWidth/1.445)) + (helper(9999),var(54))), ceil((GameHeight/8.5) + (helper(9999),var(55)))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+persistent = 1
+sprpriority = -10
+facing = 1
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+trigger1 = numexplod(7304) = 1
+trigger1 = root,fvar(29) < 10000
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7304
+
+;Barrier Green Bar
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7306) = 0
+trigger1 = root,fvar(29) >= 10000
+anim = ifelse(teamside = 1,7306,7307)
+ID = 7306
+postype = left
+pos = ceil((ifelse(teamside=1,GameWidth/3.26,GameWidth/1.445)) + (helper(9999),var(54))), ceil((GameHeight/8.5) + (helper(9999),var(55)))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+persistent = 1
+sprpriority = -9
+facing = 1
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7306) = 1
+trigger1 = root,fvar(29) < 10000
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7306
+
+;Barrier Green Bar
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7315) = 0
+trigger1 = root,fvar(29) >= 10000
+anim = ifelse(teamside = 1,7315,7316)
+ID = 7315
+postype = left
+pos = ceil((ifelse(teamside=1,GameWidth/3.26,GameWidth/1.445)) + (helper(9999),var(54))), ceil((GameHeight/8.5) + (helper(9999),var(55)))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+persistent = 1
+sprpriority = -11
+facing = 1
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7315) = 1
+trigger1 = root,fvar(29) < 10000
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7315
+
+;Barrier Yellow Bar
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7308) = 0
+trigger1 = root,fvar(29) < 10000
+trigger1 = root,fvar(29) > 5000
+anim = ifelse(teamside = 1,7308,7309)
+ID = 7308
+postype = left
+pos = ceil((ifelse(teamside=1,GameWidth/3.26,GameWidth/1.445)) + (helper(9999),var(54))), ceil((GameHeight/8.5) + (helper(9999),var(55)))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+persistent = 1
+sprpriority = -10
+facing = 1
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State ModifyE, 1]
+type = ModifyExplod
+trigger1 = numexplod(7308) = 1
+ID = 7308
+scale = GameWidth/1280*root,fvar(29)/10000,GameHeight/720
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7308) = 1
+trigger1 = root,fvar(29) >= 10000
+trigger2 = root,fvar(29) < 5000
+trigger3 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7308
+
+;Barrier Red Bar
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7310) = 0
+trigger1 = root,fvar(29) <= 5000
+anim = ifelse(teamside = 1,7310,7311)
+ID = 7310
+postype = left
+pos = ceil((ifelse(teamside=1,GameWidth/3.26,GameWidth/1.445)) + (helper(9999),var(54))), ceil((GameHeight/8.5) + (helper(9999),var(55)))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+persistent = 1
+sprpriority = -10
+facing = 1
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State ModifyE, 1]
+type = ModifyExplod
+trigger1 = numexplod(7310) = 1
+ID = 7310
+scale = GameWidth/1280*root,fvar(29)/10000,GameHeight/720
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7310) = 1
+trigger1 = root,fvar(29) <= 0
+trigger2 = root,fvar(29) > 5000
+trigger3 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7310
+
+;Barrier Recover
+[State ParentVarA, 1]
+type = ParentVarAdd
+trigger1 = root,fvar(28) = 0
+trigger1 = root,fvar(29) < 10000
+trigger1 = fvar(3) = 0
+fvar(29) = 9
+persistent = 7
+
+;Barrier Recover
+[State ParentVarA, 1]
+type = ParentVarAdd
+trigger1 = root,fvar(28) = 0
+trigger1 = root,fvar(29) < 5000
+trigger1 = fvar(3) = 0
+fvar(29) = 18
+persistent = 7
+
+;Barrier Recover after 120 ticks, refer to Stateno 7150
+[State ParentVarA, 1]
+type = ParentVarAdd
+trigger1 = root,fvar(28)
+fvar(28) = -1
+
+;Danger State
+[State VarS, 1]
+type = VarSet
+trigger1 = root,fvar(29) > 0
+fvar(3) = 0
+
+[State VarA, 1]
+type = VarAdd
+trigger1 = !root,fvar(28)
+trigger1 = root,fvar(29) <= 0
+fvar(3) = 50
+persistent = 6
+
+[State ParentVarS, 1]
+type = ParentVarSet
+trigger1 = fvar(3) = 5000
+fvar(29) = 5000
+
+;-------------------------------------------------------------------------------
+;Barrier DANGER Main-Left
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7320) = 0
+trigger1 = root,fvar(29) <= 0
+anim = ifelse(teamside = 1,7320,7322)
+ID = 7320
+postype = left
+pos = ceil((ifelse(teamside=1,GameWidth/3.26,GameWidth/1.445)) + (helper(9999),var(54))), ceil((GameHeight/8.5) + (helper(9999),var(55)))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -9
+facing = 1
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7320) = 1
+trigger1 = root,fvar(29) > 0
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7320
+
+;Barrier DANGER Right
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7321) = 0
+trigger1 = root,fvar(29) <= 0
+anim = ifelse(teamside = 1,7321,7323)
+ID = 7321
+postype = left
+pos = ceil((ifelse(teamside=1,GameWidth/3.26,GameWidth/1.445)) + (helper(9999),var(54))), ceil((GameHeight/8.5) + (helper(9999),var(55)))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+sprpriority = -9
+facing = 1
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7321) = 1
+trigger1 = root,fvar(29) > 0
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7321
+
+;Barrier Red Danger Bar
+[State Explod, 1]
+type = Explod
+trigger1 = time >= 0
+trigger1 = numexplod(7312) = 0
+trigger1 = root,fvar(29) <= 0
+anim = ifelse(teamside = 1,7312,7313)
+ID = 7312
+postype = left
+pos = ceil((ifelse(teamside=1,GameWidth/3.26,GameWidth/1.445)) + (helper(9999),var(54))), ceil((GameHeight/8.5) + (helper(9999),var(55)))
+bindtime = -1
+removetime = -1
+ignorehitpause = 1
+persistent = 42
+sprpriority = -10
+facing = 1
+supermoveTime = 9999
+pausemoveTime = 9999
+ownpal = 1
+scale = const(size.xscale),const(size.yscale)
+
+[State ModifyE, 1]
+type = ModifyExplod
+trigger1 = numexplod(7312) = 1
+ID = 7312
+scale = GameWidth/1280*fvar(3)/10000,GameHeight/720
+
+[State RemoveE, 1]
+type = RemoveExplod
+triggerall = time >= 0
+triggerall = numexplod(7312) = 1
+trigger1 = root,fvar(29) > 0
+trigger2 = root,var(36) = 1
+ignorehitpause = 1
+ID = 7312
+
+;-------------------------------------------------------------------------------
+;Distortion Finish Effect
+[Statedef 7630]
+type = A
+physics = N
+anim = 9999
+sprpriority = -9999
+
+[State PlayS, 1]
+type = PlaySnd
+trigger1 = time = 0
+value = 305, 2
+volumescale = helper(9999),var(15)
+
+[State PlayS, 1]
+type = PlaySnd
+trigger1 = time = 10
+value = 6000, 10
+volumescale = helper(9999),var(14)
+
+[State DestroyS, 1]
+type = null;DestroySelf
+trigger1 = time >= 120
+ignorehitpause = 1
+
+;-------------------------------------------------------------------------------
+;Overdrive Finish Effect
+[Statedef 7640]
+type = A
+physics = N
+anim = 9999
+sprpriority = -9999
+
+[State PlayS, 1]
+type = PlaySnd
+trigger1 = time = 0
+value = 305, 2
+volumescale = helper(9999),var(15)
+
+[State PlayS, 1]
+type = PlaySnd
+trigger1 = time = 10
+value = 6000, 12
+volumescale = helper(9999),var(14)
+
+[State DestroyS, 1]
+type = null;DestroySelf
+trigger1 = time >= 120
+ignorehitpause = 1
+
+;-------------------------------------------------------------------------------
+;Astral Finish Effect
+[Statedef 7650]
+type = A
+physics = N
+anim = 9999
+sprpriority = -9999
+
+[State AssertS, 1]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State AssertS, 1]
+type = AssertSpecial
+trigger1 = 1
+flag = noBG
+flag = noFG
+
+[State PlayS, 1]
+type = PlaySnd
+trigger1 = time = 0
+value = 305, 2
+volumescale = helper(9999),var(15)
+
+[State PlayS, 1]
+type = PlaySnd
+trigger1 = time = 0
+value = 305, 3
+volumescale = helper(9999),var(15)
+
+[State PlayS, 1]
+type = PlaySnd
+trigger1 = time = 10
+value = 6000, 11
+volumescale = helper(9999),var(14)
+
+[State Explod, 1];Astral Finish Text BG
+type = Explod
+trigger1 = time = 30
+anim = 7660
+ID = 7660
+pos = 0,0
+postype = left
+bindtime = -1
+removetime = -2
+ignorehitpause = 1
+sprpriority = 998
+ownpal = 1
+pausemovetime = 9999999999*99
+supermovetime = 9999999999*99
+scale = 99,99
+
+;[State DestroyS, 1]
+;type = DestroySelf
+;trigger1 = time >= 120
+;ignorehitpause = 1

@@ -1836,7 +1836,7 @@ hitsound = s1,10
 guardsound = s2,0
 ground.type = High
 ground.velocity = -0.5-8.0*(animelemno(0)=10),0.0
-air.velocity = -0.5-8.0*(animelemno(0)=10),-1.5-3.0*(animelemno(0)=10)
+air.velocity = cond(p2movetype = H || p2statetype = A, cond(p2bodydist x > 30, 1.5, cond(p2bodydist x > 10, 0.5, 0)), -0.5-8.0*(animelemno(0)=10)),-1.5-3.0*(animelemno(0)=10)
 yaccel = 0.5
 getpower = ceil(var(11)*1.6*fvar(11)*ifelse(var(42),1.25,1.0)),ceil(var(11)*0.4)
 givepower = ceil(var(11)*0.8*fvar(11)*ifelse(var(42),1.25,1.0)),ceil(var(11)*0.2)

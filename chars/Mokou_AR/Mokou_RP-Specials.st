@@ -185,6 +185,7 @@ movehitpersist = 1
 [State 500, LifeDrain]
 type = varset
 trigger1 = time=0
+trigger1 = var(53) <= 0   ;Eternal Blaze keeps the blue fire
 var(16) = 0
 ignorehitpause = 1
 

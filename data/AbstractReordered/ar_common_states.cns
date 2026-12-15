@@ -1,0 +1,1199 @@
+; Abstract Reordered: parry (Z) and burst (A+B+C) shared by every character that has no own copy.
+; Per-character values come from the maps set in ar_common_systems.zss:
+;   _ar_pfr/_pfg/_pfb/_pfs1-3 parry flash, _ar_er/_eg/_eb parry catch screen flash, _ar_pg parry meter gain,
+;   _ar_pl 1 = air whiff lands to state 52, _ar_fx 1 = extra burst effect, _ar_sk burst sound code, _ar_vk burst voice code,
+;   _ar_bv burst cooldown variable (0 = fvar(30), N = var(N), 1000+N = fvar(N), 2000 = map ar_bcd, 2001 = map ar_cd).
+
+[Statedef 7740]
+type     = U
+movetype = I
+physics  = N
+ctrl     = 0
+anim     = ifelse(StateType = C, 131, ifelse(StateType = A, 132, 130))
+sprpriority = 2
+
+[State 7740, Air physics]
+type = StateTypeSet
+trigger1 = StateType = A
+physics = A
+ignorehitpause = 1
+persistent = 1
+
+[State 7740, Catch]
+type = ReversalDef
+trigger1 = Time = 0
+reversal.attr = SCA, NA, SA, HA, NP, SP, HP, AA, AP
+pausetime = 0, 13
+numhits = 0
+sparkno = -1
+sparkxy = 0, 0
+hitsound = -1, -1
+p1stateno = 7741
+
+[State 7740, Catch window]
+type = HitOverride
+trigger1 = Time = [3, 12]
+time = 1
+attr = SCA, NA, SA, HA, NP, SP, HP, AA, AP
+stateno = 7741
+ignorehitpause = 1
+
+[State 7740, Flash]
+type = PalFX
+trigger1 = Time = 3
+time = 9
+add = map(_ar_pfr), map(_ar_pfg), map(_ar_pfb)
+sinadd = map(_ar_pfs1), map(_ar_pfs2), map(_ar_pfs3), 31
+
+[State 7740, Hold pose]
+type = ChangeAnim
+trigger1 = AnimTime = 0
+value = Anim
+elem = AnimElemNo(0)
+
+[State 7740, Stay put]
+type = VelSet
+trigger1 = StateType != A
+x = 0
+y = 0
+
+[State 7740, Ground whiff]
+;window passed without catching anything
+type = ChangeState
+trigger1 = StateType != A
+trigger1 = Time >= 13
+value = 7748
+
+[State 7740, Air whiff]
+type = ChangeState
+trigger1 = StateType = A
+trigger1 = Time >= 20
+value = 7749
+
+;---------------------------------------------------------------------------
+; Parry success
+
+
+[Statedef 7741]
+type     = U
+movetype = I
+physics  = N
+ctrl     = 0
+velset   = 0, 0
+anim     = ifelse(StateType = C, 131, ifelse(StateType = A, 132, 130))
+
+[State 7741, Air physics]
+type = StateTypeSet
+trigger1 = StateType = A
+physics = A
+ignorehitpause = 1
+persistent = 1
+
+[State 7741, Sound]
+type = PlaySnd
+trigger1 = Time = 0
+value = F6, 0
+
+[State 7741, Meter]
+type = PowerAdd
+trigger1 = Time = 0
+value = map(_ar_pg)
+ignorehitpause = 1
+persistent = 1
+
+[State 7741, Life]
+type = LifeAdd
+trigger1 = Time = 0
+value = 4
+ignorehitpause = 1
+persistent = 1
+
+[State 7741, Safe]
+type = NotHitBy
+trigger1 = Time = 0
+value = SCA
+time = 18
+
+[State 7741, Freeze]
+type = Pause
+trigger1 = Time = 0
+time = 15
+movetime = 15
+ignorehitpause = 1
+persistent = 1
+
+[State 7741, Flash]
+type = EnvColor
+trigger1 = Time = 0
+value = map(_ar_er), map(_ar_eg), map(_ar_eb)
+time = 1
+
+[State 7741, Hold pose]
+type = ChangeAnim
+trigger1 = AnimTime = 0
+value = Anim
+elem = AnimElemNo(0)
+
+[State 7741, Stop in air]
+type = VelSet
+trigger1 = StateType = A
+trigger1 = Time = 0
+x = 0
+y = 0
+
+[State 7741, Free to act]
+type = CtrlSet
+trigger1 = Time = 3
+value = 1
+
+[State 7741, Ground end]
+type = ChangeState
+trigger1 = StateType != A
+trigger1 = Time >= 15
+value = ifelse(StateType = C, 11, 0)
+ctrl = 1
+
+[State 7741, Air end]
+type = ChangeState
+trigger1 = StateType = A
+trigger1 = Time >= 20
+value = 50
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Parry whiffed on the ground: -80 meter, stuck for 18 frames (minus)
+
+
+[Statedef 7748]
+type     = U
+movetype = I
+physics  = U
+ctrl     = 0
+velset   = 0, 0
+
+[State 7748, Cost]
+type = PowerAdd
+trigger1 = Time = 0
+value = -80
+
+[State 7748, Failed]
+type = PalFX
+trigger1 = Time = 0
+time = 18
+add = -40, -40, -40
+mul = 200, 200, 200
+
+[State 7748, Hold pose]
+type = ChangeAnim
+trigger1 = AnimTime = 0
+value = Anim
+elem = AnimElemNo(0)
+
+[State 7748, Recover]
+type = ChangeState
+trigger1 = Time >= 18
+value = ifelse(StateType = C, 11, 0)
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Parry whiffed in the air: -80 meter, no control until he lands (landing goes to 52)
+
+
+[Statedef 7749]
+type     = A
+movetype = I
+physics  = A
+ctrl     = 0
+
+[State 7749, Cost]
+type = PowerAdd
+trigger1 = Time = 0
+value = -80
+
+[State 7749, Failed]
+type = PalFX
+trigger1 = Time = 0
+time = 18
+add = -40, -40, -40
+mul = 200, 200, 200
+
+[State 7749, Hold pose]
+type = ChangeAnim
+trigger1 = AnimTime = 0
+value = Anim
+elem = AnimElemNo(0)
+
+;---------------------------------------------------------------------------
+; Burst (from Kamijo): A+B+C while being hit. Invincible, blows the opponent away, no damage.
+; Recharges in 75 seconds (fvar(30), counted down in State -1), fresh every round.
+
+
+[State 7749, Land]
+type = ChangeState
+trigger1 = map(_ar_pl) = 1
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 52
+ctrl = 0
+
+[Statedef 7750]
+type     = S
+movetype = I
+physics  = N
+velset   = 0, 0
+ctrl     = 0
+facep2   = 1
+anim     = ifelse(StateType = A, 9605, 9604)
+sprpriority = 3
+
+[State 7750, Invincible]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 7750, Hold pose]
+type = ChangeAnim
+trigger1 = AnimTime = 0
+value = Anim
+elem = AnimElemNo(0)
+
+[State 7750, Cooldown c0]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 0
+fvar(30) = 4500
+
+[State 7750, Cooldown c17]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 17
+var(17) = 4500
+
+[State 7750, Cooldown c24]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 24
+var(24) = 4500
+
+[State 7750, Cooldown c26]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 26
+var(26) = 4500
+
+[State 7750, Cooldown c32]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 32
+var(32) = 4500
+
+[State 7750, Cooldown c35]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 35
+var(35) = 4500
+
+[State 7750, Cooldown c40]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 40
+var(40) = 4500
+
+[State 7750, Cooldown c41]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 41
+var(41) = 4500
+
+[State 7750, Cooldown c42]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 42
+var(42) = 4500
+
+[State 7750, Cooldown c44]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 44
+var(44) = 4500
+
+[State 7750, Cooldown c45]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 45
+var(45) = 4500
+
+[State 7750, Cooldown c47]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 47
+var(47) = 4500
+
+[State 7750, Cooldown c49]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 49
+var(49) = 4500
+
+[State 7750, Cooldown c51]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 51
+var(51) = 4500
+
+[State 7750, Cooldown c52]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 52
+var(52) = 4500
+
+[State 7750, Cooldown c2000]
+type = MapSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 2000
+map = "ar_bcd"
+value = 4500
+
+[State 7750, Cooldown c2001]
+type = MapSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 2001
+map = "ar_cd"
+value = 4500
+
+[State 7750, Sound s1]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_sk) = 1
+value = 4000, 6
+volume = 255
+channel = -1
+
+[State 7750, Sound s2]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_sk) = 2
+value = 770, 0
+volume = 255
+channel = -1
+
+[State 7750, Sound s3]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_sk) = 3
+value = 9600, 0
+volume = 255
+channel = -1
+
+[State 7750, Sound s4]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_sk) = 4
+value = S2, 4
+volume = 255
+channel = -1
+
+[State 7750, Voice v1]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 1
+value = 0, 0
+channel = 0
+
+[State 7750, Voice v2]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 2
+value = 0, 7
+channel = 0
+
+[State 7750, Voice v3]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 3
+value = 100, 0
+channel = 0
+
+[State 7750, Voice v4]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 4
+value = 1000, 0
+channel = 0
+
+[State 7750, Voice v5]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 5
+value = 105, 31
+channel = 0
+
+[State 7750, Voice v6]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 6
+value = 1100, 0
+channel = 0
+
+[State 7750, Voice v7]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 7
+value = 1100, 10
+channel = 0
+
+[State 7750, Voice v8]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 8
+value = 180, 0
+channel = 0
+
+[State 7750, Voice v9]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 9
+value = 195, 10
+channel = 0
+
+[State 7750, Voice v10]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 10
+value = 2, 0
+channel = 0
+
+[State 7750, Voice v11]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 11
+value = 200, 0
+channel = 0
+
+[State 7750, Voice v12]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 12
+value = 200, 16
+channel = 0
+
+[State 7750, Voice v13]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 13
+value = 200, 2
+channel = 0
+
+[State 7750, Voice v14]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 14
+value = 210, 0
+channel = 0
+
+[State 7750, Voice v15]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 15
+value = 3, 104
+channel = 0
+
+[State 7750, Voice v16]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 16
+value = 3, 4
+channel = 0
+
+[State 7750, Voice v17]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 17
+value = 3010, 0
+channel = 0
+
+[State 7750, Voice v18]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 18
+value = 3010, 1
+channel = 0
+
+[State 7750, Voice v19]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 19
+value = 4, 0
+channel = 0
+
+[State 7750, Voice v20]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 20
+value = 410, 5
+channel = 0
+
+[State 7750, Voice v21]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 21
+value = 410, 9
+channel = 0
+
+[State 7750, Voice v22]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 22
+value = 750, 0
+channel = 0
+
+[State 7750, Voice v23]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 23
+value = 775, 0
+channel = 0
+
+[State 7750, Voice v24]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 24
+value = 8, 1
+channel = 0
+
+[State 7750, Voice v25]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 25
+value = 810, 0
+channel = 0
+
+[State 7750, Voice v26]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 26
+value = 9, 10
+channel = 0
+
+[State 7750, Voice v27]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 27
+value = 9, 45
+channel = 0
+
+[State 7750, Voice v28]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 28
+value = S1300, 10
+channel = 0
+
+[State 7750, Voice v29]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 29
+value = S700, 0
+channel = 0
+
+[State 7750, Voice v30]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 30
+value = S9, 0
+channel = 0
+
+[State 7750, Flash]
+type = PalFX
+trigger1 = Time = 0
+time = 12
+add = 120, 120, 120
+
+[State 7750, Shake]
+type = EnvShake
+trigger1 = Time = 0
+time = 12
+ampl = 4
+
+[State 7750, Attacking]
+type = StateTypeSet
+trigger1 = Time = 4
+movetype = A
+
+[State 7750, Done attacking]
+type = StateTypeSet
+trigger1 = Time = 10
+movetype = I
+
+[State 7750, Burst cloud ground]
+type = Explod
+trigger1 = Time = 4
+trigger1 = StateType != A
+anim = 9670
+ID = 9670
+pos = 0, 50
+postype = p1
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+scale = 1, 1
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 7750, Burst cloud air]
+type = Explod
+trigger1 = Time = 4
+trigger1 = StateType = A
+anim = 9671
+ID = 9671
+pos = 0, -50
+postype = p1
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+scale = 1, 1
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 7750, Blow away]
+type = HitDef
+trigger1 = Time = [4, 9]
+trigger1 = !MoveContact
+attr = S, NA
+damage = 0
+animtype = Light
+guardflag =
+hitflag = MAF
+priority = 7, Hit
+pausetime = 0, 0
+sparkno = -1
+hitsound = -1
+ground.type = High
+ground.slidetime = 5
+ground.hittime = 12
+ground.velocity = -18.4, -5
+air.type = High
+air.velocity = -18.4, -4
+air.hittime = 12
+airguard.velocity = -18.9, -0.8
+fall = 1
+fall.recover = 0
+;hard knockdown: no tech, no quick rise
+down.recover = 0
+down.recovertime = 50
+getpower = 0
+givepower = 0
+ground.cornerpush.veloff = 0
+
+[State 7750, End]
+type = ChangeState
+trigger1 = Time >= 32
+value = 0
+ctrl = 1
+
+
+[State 7750, Effect]
+type = Explod
+trigger1 = map(_ar_fx) = 1
+trigger1 = Time = 0
+anim = 9600
+ID = 9600
+pos = 0, -55
+postype = p1
+bindtime = -1
+removetime = -2
+supermovetime = 9999
+pausemovetime = 9999
+sprpriority = 6
+ownpal = 1
+removeongethit = 0
+ignorehitpause = 1
+
+;---------------------------------------------------------------------------
+[Statedef 7751]
+type     = A
+movetype = I
+physics  = N
+velset   = 0, 0
+ctrl     = 0
+facep2   = 1
+anim     = ifelse(StateType = A, 9605, 9604)
+sprpriority = 3
+
+[State 7751, Invincible]
+type = NotHitBy
+trigger1 = Time < 30
+value = SCA
+
+[State 7751, Hold pose]
+type = ChangeAnim
+trigger1 = AnimTime = 0
+value = Anim
+elem = AnimElemNo(0)
+
+[State 7751, Cooldown c0]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 0
+fvar(30) = 4500
+
+[State 7751, Cooldown c17]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 17
+var(17) = 4500
+
+[State 7751, Cooldown c24]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 24
+var(24) = 4500
+
+[State 7751, Cooldown c26]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 26
+var(26) = 4500
+
+[State 7751, Cooldown c32]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 32
+var(32) = 4500
+
+[State 7751, Cooldown c35]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 35
+var(35) = 4500
+
+[State 7751, Cooldown c40]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 40
+var(40) = 4500
+
+[State 7751, Cooldown c41]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 41
+var(41) = 4500
+
+[State 7751, Cooldown c42]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 42
+var(42) = 4500
+
+[State 7751, Cooldown c44]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 44
+var(44) = 4500
+
+[State 7751, Cooldown c45]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 45
+var(45) = 4500
+
+[State 7751, Cooldown c47]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 47
+var(47) = 4500
+
+[State 7751, Cooldown c49]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 49
+var(49) = 4500
+
+[State 7751, Cooldown c51]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 51
+var(51) = 4500
+
+[State 7751, Cooldown c52]
+type = VarSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 52
+var(52) = 4500
+
+[State 7751, Cooldown c2000]
+type = MapSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 2000
+map = "ar_bcd"
+value = 4500
+
+[State 7751, Cooldown c2001]
+type = MapSet
+trigger1 = Time = 0
+trigger1 = map(_ar_bv) = 2001
+map = "ar_cd"
+value = 4500
+
+[State 7751, Sound s1]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_sk) = 1
+value = 4000, 6
+volume = 255
+channel = -1
+
+[State 7751, Sound s2]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_sk) = 2
+value = 770, 0
+volume = 255
+channel = -1
+
+[State 7751, Sound s3]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_sk) = 3
+value = 9600, 0
+volume = 255
+channel = -1
+
+[State 7751, Sound s4]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_sk) = 4
+value = S2, 4
+volume = 255
+channel = -1
+
+[State 7751, Voice v1]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 1
+value = 0, 0
+channel = 0
+
+[State 7751, Voice v2]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 2
+value = 0, 7
+channel = 0
+
+[State 7751, Voice v3]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 3
+value = 100, 0
+channel = 0
+
+[State 7751, Voice v4]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 4
+value = 1000, 0
+channel = 0
+
+[State 7751, Voice v5]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 5
+value = 105, 31
+channel = 0
+
+[State 7751, Voice v6]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 6
+value = 1100, 0
+channel = 0
+
+[State 7751, Voice v7]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 7
+value = 1100, 10
+channel = 0
+
+[State 7751, Voice v8]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 8
+value = 180, 0
+channel = 0
+
+[State 7751, Voice v9]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 9
+value = 195, 10
+channel = 0
+
+[State 7751, Voice v10]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 10
+value = 2, 0
+channel = 0
+
+[State 7751, Voice v11]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 11
+value = 200, 0
+channel = 0
+
+[State 7751, Voice v12]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 12
+value = 200, 16
+channel = 0
+
+[State 7751, Voice v13]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 13
+value = 200, 2
+channel = 0
+
+[State 7751, Voice v14]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 14
+value = 210, 0
+channel = 0
+
+[State 7751, Voice v15]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 15
+value = 3, 104
+channel = 0
+
+[State 7751, Voice v16]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 16
+value = 3, 4
+channel = 0
+
+[State 7751, Voice v17]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 17
+value = 3010, 0
+channel = 0
+
+[State 7751, Voice v18]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 18
+value = 3010, 1
+channel = 0
+
+[State 7751, Voice v19]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 19
+value = 4, 0
+channel = 0
+
+[State 7751, Voice v20]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 20
+value = 410, 5
+channel = 0
+
+[State 7751, Voice v21]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 21
+value = 410, 9
+channel = 0
+
+[State 7751, Voice v22]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 22
+value = 750, 0
+channel = 0
+
+[State 7751, Voice v23]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 23
+value = 775, 0
+channel = 0
+
+[State 7751, Voice v24]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 24
+value = 8, 1
+channel = 0
+
+[State 7751, Voice v25]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 25
+value = 810, 0
+channel = 0
+
+[State 7751, Voice v26]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 26
+value = 9, 10
+channel = 0
+
+[State 7751, Voice v27]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 27
+value = 9, 45
+channel = 0
+
+[State 7751, Voice v28]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 28
+value = S1300, 10
+channel = 0
+
+[State 7751, Voice v29]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 29
+value = S700, 0
+channel = 0
+
+[State 7751, Voice v30]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(_ar_vk) = 30
+value = S9, 0
+channel = 0
+
+[State 7751, Flash]
+type = PalFX
+trigger1 = Time = 0
+time = 12
+add = 120, 120, 120
+
+[State 7751, Shake]
+type = EnvShake
+trigger1 = Time = 0
+time = 12
+ampl = 4
+
+[State 7751, Attacking]
+type = StateTypeSet
+trigger1 = Time = 4
+movetype = A
+
+[State 7751, Done attacking]
+type = StateTypeSet
+trigger1 = Time = 10
+movetype = I
+
+[State 7751, Burst cloud ground]
+type = Explod
+trigger1 = Time = 4
+trigger1 = StateType != A
+anim = 9670
+ID = 9670
+pos = 0, 50
+postype = p1
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+scale = 1, 1
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 7751, Burst cloud air]
+type = Explod
+trigger1 = Time = 4
+trigger1 = StateType = A
+anim = 9671
+ID = 9671
+pos = 0, -50
+postype = p1
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+scale = 1, 1
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 7751, Blow away]
+type = HitDef
+trigger1 = Time = [4, 9]
+trigger1 = !MoveContact
+attr = A, NA
+damage = 0
+animtype = Light
+guardflag =
+hitflag = MAF
+priority = 7, Hit
+pausetime = 0, 0
+sparkno = -1
+hitsound = -1
+ground.type = High
+ground.slidetime = 5
+ground.hittime = 12
+ground.velocity = -18.4, -5
+air.type = High
+air.velocity = -18.4, -4
+air.hittime = 12
+airguard.velocity = -18.9, -0.8
+fall = 1
+fall.recover = 0
+;hard knockdown: no tech, no quick rise
+down.recover = 0
+down.recovertime = 50
+getpower = 0
+givepower = 0
+
+[State 7751, Fall]
+type = VelAdd
+trigger1 = Time >= 24
+y = 0.47
+
+[State 7751, Land]
+type = ChangeState
+trigger1 = Time >= 24
+trigger1 = Pos Y >= 0
+trigger1 = Vel Y > 0
+value = 52
+ctrl = 1
+
+
+[State 7751, Effect]
+type = Explod
+trigger1 = map(_ar_fx) = 1
+trigger1 = Time = 0
+anim = 9600
+ID = 9600
+pos = 0, -55
+postype = p1
+bindtime = -1
+removetime = -2
+supermovetime = 9999
+pausemovetime = 9999
+sprpriority = 6
+ownpal = 1
+removeongethit = 0
+ignorehitpause = 1
+

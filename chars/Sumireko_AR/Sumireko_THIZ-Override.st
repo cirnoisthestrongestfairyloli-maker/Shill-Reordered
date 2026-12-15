@@ -261,7 +261,6 @@ persistent = 0
 [State 105, STS]
 type = statetypeset
 trigger1 = animelemtime(2)=0
-statetype = A
 physics = N
 ignorehitpause = 1
 
@@ -269,13 +268,7 @@ ignorehitpause = 1
 type = VelSet
 trigger1 = animelemtime(2)=0
 x = const(velocity.run.back.x)
-y = const(velocity.run.back.y)
-
-[State 105, Gravity]
-type = veladd
-trigger1 = animelemtime(2)>2
-y = 0.5
-ignorehitpause = 1
+y = 0
 
 [State 100, Explod]
 type = Explod
@@ -319,10 +312,21 @@ sprpriority = 5
 ownpal = 1
 removeongethit = 1
 
+; Abstract Reordered: the backdash is a flat slide (no hop). Hold down to stop it and crouch.
+[State 105, AR down cancel stop]
+type = VelSet
+trigger1 = time >= 2 && command = "holddown"
+x = 0
+
+[State 105, AR down cancel]
+type = ChangeState
+trigger1 = time >= 2 && command = "holddown"
+value = 11
+ctrl = 1
+
 [State 105, 3]
 type = ChangeState
-trigger1 = Vel Y > 0
-trigger1 = Pos Y >= -(vel y)
+trigger1 = animelemtime(2) >= 8
 value = 106
 
 ;---------------------------------------------------------------------------

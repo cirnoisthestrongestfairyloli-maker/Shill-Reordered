@@ -98,11 +98,87 @@ trigger2 = StateNo < 1000 && !(StateNo >= 200 && StateNo <= 629) && PrevStateNo 
 var(61) = 0
 ignorehitpause = 1
 
+;Abstract Reordered: Eternal Blaze install. var(53) = timer (1500 ticks), var(54) = red background pulse, meter drains with the timer
+[State -2, AR blaze reset]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(53) = 0
+ignorehitpause = 1
+
+[State -2, AR blaze reset 2]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(54) = 0
+ignorehitpause = 1
+
+[State -2, AR blaze theme stop]
+type = StopSnd
+triggerall = !IsHelper
+trigger1 = var(53) = 1
+trigger2 = var(53) > 0 && RoundState > 2
+channel = 7
+ignorehitpause = 1
+
+[State -2, AR blaze mute stage music]
+type = AssertSpecial
+triggerall = !IsHelper
+trigger1 = var(53) > 0
+flag = nomusic
+ignorehitpause = 1
+
+[State -2, AR blaze tick]
+type = VarAdd
+triggerall = !IsHelper
+trigger1 = var(53) > 0 && StateNo != 7830
+var(53) = -1
+ignorehitpause = 1
+
+[State -2, AR blaze meter]
+type = PowerSet
+triggerall = !IsHelper
+trigger1 = var(53) > 0 && StateNo != 7830 && power > var(53) * 10 / 3
+value = var(53) * 10 / 3
+ignorehitpause = 1
+
+[State -2, AR blaze cheaper supers]
+type = PowerAdd
+triggerall = !IsHelper
+triggerall = var(53) > 0 && Time = 1
+trigger1 = StateNo = 2000 || StateNo = 2001 || StateNo = 2100
+value = 500
+ignorehitpause = 1
+
+[State -2, AR blaze cheaper lv3]
+type = PowerAdd
+triggerall = !IsHelper
+triggerall = var(53) > 0 && Time = 1
+trigger1 = StateNo = 4200
+value = 1500
+ignorehitpause = 1
+
+[State -2, AR blaze grey]
+type = BGPalFX
+triggerall = !IsHelper
+trigger1 = var(53) > 0 && StateNo != 7830
+time = 2
+color = 0
+ignorehitpause = 1
+
+[State -2, AR blaze fire]
+type = PalFX
+triggerall = !IsHelper
+trigger1 = var(53) > 0 && StateNo != 7830
+time = 1
+add = 0, 8, 30
+ignorehitpause = 1
+
 [State -2, AR EX damage]
 type = AttackMulSet
 triggerall = !IsHelper
 trigger1 = 1
-value = ifelse(var(37) = 1 && StateNo = [1000, 1899], 1.25, 1)
+value = ifelse(var(37) = 1 && StateNo = [1000, 1899], 1.25, 1) * ifelse(var(53) > 0, 1.15, 1) * ifelse(var(16) = 2, 1, 0.8)   ;Eternal Blaze: a little more damage; 20% less outside blue fire
 
 
 ;-----------------------------------
@@ -153,11 +229,11 @@ trigger1 = life>1
 ;trigger1 = var(52)=2
 trigger1 = var(16) = 2
 trigger1 = stateno!=[4100,4101]
-trigger1 = movetype!=A
+trigger1 = movetype!=A || var(53) > 0   ;install: drains while attacking too
 trigger1 = movetype!=H
 trigger1 = !(stateno=1001 && animelemtime(3)<0)
 trigger1 = stateno != [801,888]
-var(56)=var(12):=ifelse(life-1<=0,life-1,1);3;1
+var(56)=var(12):=ifelse(life-(1+4*(var(53)>0))<=0,life-1,1+4*(var(53)>0));3;1
 ignorehitpause = 1
 [State -2, LifeAdd]
 type = LifeAdd
@@ -166,7 +242,7 @@ trigger1 = gametime%4=0
 ;trigger1 = var(52)=2
 trigger1 = var(16) = 2
 trigger1 = stateno!=[4100,4101]
-trigger1 = movetype!=A
+trigger1 = movetype!=A || var(53) > 0   ;install: drains while attacking too
 trigger1 = movetype!=H
 trigger1 = !(stateno=1001 && animelemtime(3)<0)
 trigger1 = stateno != [801,888]

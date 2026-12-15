@@ -1153,6 +1153,51 @@ Trigger1 = var(49) != Gametime
 var(49) = -1
 ignorehitpause=1 ;Var(49)=-1でステート奪われ状態の認識。
 
+;Abstract Reordered: Hard Luck Blue theme ("No buts!", 9800,0 in his snd, channel 7). Mutes the stage music while he is in HLB and cuts off when it ends or the round ends.
+[State -2, AR HLB song start]
+type = PlaySnd
+triggerall = !IsHelper
+triggerall = RoundState = 2 && map(ar_hlbsong) = 0
+trigger1 = (var(3) = 5 && var(12) != 2) || (StateNo = 6662 && var(3) = 4)   ;also from the start of the HLB cutscene
+value = 9800, 0
+channel = 7
+ignorehitpause = 1
+
+[State -2, AR HLB song on]
+type = MapSet
+triggerall = !IsHelper
+triggerall = RoundState = 2 && map(ar_hlbsong) = 0
+trigger1 = (var(3) = 5 && var(12) != 2) || (StateNo = 6662 && var(3) = 4)   ;also from the start of the HLB cutscene
+map = "ar_hlbsong"
+value = 1
+ignorehitpause = 1
+
+[State -2, AR HLB song mute stage]
+type = AssertSpecial
+triggerall = !IsHelper
+trigger1 = map(ar_hlbsong) = 1
+flag = nomusic
+ignorehitpause = 1
+
+[State -2, AR HLB song stop]
+type = StopSnd
+triggerall = !IsHelper
+triggerall = map(ar_hlbsong) = 1
+trigger1 = RoundState != 2
+trigger2 = (var(3) != 5 && !(StateNo = 6662 && var(3) = 4)) || var(12) = 2
+channel = 7
+ignorehitpause = 1
+
+[State -2, AR HLB song off]
+type = MapSet
+triggerall = !IsHelper
+triggerall = map(ar_hlbsong) = 1
+trigger1 = RoundState != 2
+trigger2 = (var(3) != 5 && !(StateNo = 6662 && var(3) = 4)) || var(12) = 2
+map = "ar_hlbsong"
+value = 0
+ignorehitpause = 1
+
 [Statedef -3]
 
 [State -3, gametime];-3ステートへ置く

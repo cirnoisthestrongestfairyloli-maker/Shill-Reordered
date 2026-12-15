@@ -1,0 +1,6130 @@
+;AI Combo Paths
+[Statedef -3]
+;===========================================================================
+;===========================================================================
+
+;---------------------------------------------------------------------------
+;Am I being Custom Stated?
+[State 2OS]
+type=varset
+trigger1=1
+var(31)=gametime*2
+ignorehitpause=1
+persistent=1
+;---------------------------------------------------------------------------
+
+[State -3, When To Warp Like You Just Don't Care]
+type = hitoverride
+triggerall = statetype = S || statetype = C || statetype != A
+triggerall = var(59) = 1 && roundstate = 2
+triggerall = palno = [111, 112]
+;triggerall = p2dist x = [-999,999]
+trigger1 = stateno = [150,153]
+trigger1 = random <= 150
+trigger2 = stateno = [120,131]
+trigger2 = random <= 100
+trigger3 = stateno = [0,20]
+trigger3 = random <= 25
+attr = SC, NA, SA, NP, SP
+stateno = 1610+(10*(p2dist x = [0,110])*(backedgedist != [-999,50])*(random <= (300 + (700*frontedgedist < 110))))
+slot = 0
+time = 8
+ignorehitpause = 1
+
+[State -3, When To Warp Like You Just Don't Care]
+type = hitoverride
+triggerall = statetype = S || statetype = C || statetype = A
+triggerall = var(59) = 1 && roundstate = 2
+triggerall = palno = [111, 112]
+triggerall = var(49) >= 1
+triggerall = var(55) = 1
+triggerall = p2dist x > 175 || p2dist x < -125
+trigger1 = stateno = [150,153]
+trigger1 = random <= 150
+trigger2 = stateno = [120,131]
+trigger2 = random <= 100
+trigger3 = stateno = [0,20]
+trigger3 = random <= 25
+attr = SC, NA, SA, NP, SP
+stateno = 1650 + (20 * (statetype = A)) + (10 * (p2dist y < -120))
+slot = 0
+time = 8
+ignorehitpause = 1
+;---------------------------------------------------------------------------
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) != 0
+trigger1 = p2movetype != H ;&& (enemy,teammode != simul)
+trigger2 = enemy,alive = 0
+trigger3 = movetype = H
+trigger4 = var(59) = 0
+trigger5 = stateno = [200,499]
+trigger5 = moveguarded || animtime = 0 && !movehit && anim != 310 
+trigger6 = stateno = [1100,1500]
+trigger6 = moveguarded || animtime = 0 && !movehit && anim != 1101
+trigger7 = stateno = [600,630]
+trigger7 = moveguarded || animtime = 0 && !movehit && anim != 310 
+trigger8 = stateno = 1 && time > 20
+;trigger9 = 1
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;---------------------------------------------------------------------------
+;Standard Mode Combos
+
+;Combo Starter 200/400 NM
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 200 || stateno = 400 || stateno = 600 && pos y > -75 || stateno = 620 && pos y > -90 || stateno = 610 && pos y > -80
+triggerall = var(55) = 0
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 1
+
+;Combo Starter 210/410/610/620/1100/225/205/220 NM
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 410  || stateno = 210 && p2dist x <= 100 || stateno = 1100 || stateno = 225 || stateno = 205 || stateno = 220 || stateno = 420 && var(24) = 0; || stateno = 620 && pos y > -80 || stateno = 610 && pos y > -80
+triggerall = var(55) = 0
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = ((2 + random%2) * ((var(49) <= 3) * 1)) + ((var(49) >= 4) * 4) ; 
+
+;Combo Starter 210/410/610/620/1100/225/205/220 NM
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype = L || enemy,statetype = A
+triggerall = stateno = 1100
+triggerall = var(55) = 0
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = ((2 + random%2) * ((var(49) <= 3) * 1)) + ((var(49) >= 4) * 4) ;
+
+;Combo Starter Throw 805/806 NM
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = var(55) = 0
+triggerall = ailevel > 0 || var(59) = 1
+trigger1 = stateno = 805  
+trigger1 = animelemtime(7) >= 2
+trigger2 = stateno = 806 
+trigger2 = animelemtime(11) >= 2
+IgnoreHitPause = 1
+fvar(1) = 5 + ((frontedgedist < 150) * 10 * (enemy,backedgedist < 50))
+
+;Combo Starter Air Throw 805/806 NM
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = var(55) = 0
+triggerall = ailevel > 0 || var(59) = 1
+trigger1 = stateno = 855
+trigger1 = anim = 853
+IgnoreHitPause = 1
+fvar(1) = 7
+
+;Combo Starter Downed 400/410/420 NM
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+;triggerall = enemy,statetype != A
+triggerall = enemy,statetype = L
+triggerall = stateno = 400 || stateno = 410 || stateno = 420  
+triggerall = var(55) = 0
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 8
+
+;Combo Starter 210/410/225/205/220 Rapid Super NM
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 410 || stateno = 210 && p2dist x <= 100 || stateno = 225 || stateno = 205 || stateno = 220
+triggerall = var(55) = 0
+triggerall = power > (750 - (250 * (var(49) >= 2)))
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 10
+
+;Combo Starter 420 Fatal Counter NM
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 420
+triggerall = var(24) = 1
+triggerall = var(55) = 0
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 60 + ((var(49) >= 4) * (power > 249))  
+
+;---------------------------------------------------------------------------
+;Gain Arts Mode Combos
+
+;Combo Starter 200/400 GA 
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 200 || stateno = 400
+triggerall = var(55) = 1
+;triggerall = var(49) >= 0
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 29 ;(Can switch to corner combo 31)
+
+;Combo Starter 230/630 GA 
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 230 && p2dist x < 72  || stateno = 630 && pos y > -75 
+triggerall = var(55) = 1
+triggerall = var(49) >= 0
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 20 + ((3+random%2) * (var(49) >= 2)) ;(Can switch to corner combo 31)
+
+;Combo Starter 450 Normal/Fatal Counter GA
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 450
+;triggerall = var(24) = 1
+triggerall = var(55) = 1
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 20 + (4 * (var(49) >= 2) * (var(24) = 0)) + ((var(24) = 1) * 42)
+
+;Combo Starter 210/410 GA (0 to 2 Stocks)
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 210 || stateno = 410
+triggerall = var(55) = 1
+;triggerall = var(49) >= 1
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 21 + (random%2 * (var(49) >= 1)) + (1 * (var(49) = 0))  ;(Can switch to corner combo 30)
+
+;Combo Starter 205 GA
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 205
+triggerall = var(55) = 1
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 20 + ((var(49) >= 1) * 3)
+
+;Combo Starter 235 GA
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+;triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 235
+triggerall = var(55) = 1
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 20
+
+;Combo Starter 1100 GA
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+;triggerall = enemy,statetype != A
+;triggerall = enemy,statetype != L
+triggerall = stateno = 1100 
+triggerall = var(55) = 1
+;triggerall = var(49) >= 1
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+trigger1 = enemy,movetype = H
+IgnoreHitPause = 1
+fvar(1) = 22
+
+;Combo Starter 1110 GA
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 1110 
+triggerall = var(55) = 1
+triggerall = var(49) >= 1
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+trigger1 = enemy,movetype = H
+IgnoreHitPause = 1
+fvar(1) = 21
+
+;Combo Starter 1200 GA
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+;triggerall = enemy,statetype != A
+;triggerall = enemy,statetype != L
+triggerall = stateno = 1200 || stateno = 1210
+triggerall = var(55) = 1
+;triggerall = var(49) >= 0
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 21
+
+;Combo Starter 1120 GA Mid and Corner (2 or 3 Stocks)
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+;triggerall = enemy,statetype != A
+;triggerall = enemy,statetype != L
+triggerall = stateno = 1120
+triggerall = var(55) = 1
+triggerall = var(49) >= 3
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+trigger1 = enemy,movetype = H
+IgnoreHitPause = 1
+fvar(1) = 25 ;(Can switch to corner combo 26)
+
+;Combo Starter Throw 805/806 GA (0 or 1 stocks)
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = var(55) = 1
+triggerall = ailevel > 0 || var(59) = 1
+trigger1 = stateno = 805  
+trigger1 = animelemtime(7) >= 2
+trigger2 = stateno = 806 
+trigger2 = animelemtime(11) >= 2
+;trigger3 = stateno = 855
+;trigger3 = anim = 853
+IgnoreHitPause = 1
+fvar(1) = 27 + (((frontedgedist < 125 && enemy,backedgedist < 55) * 5))
+
+;Combo Starter Air Throw 855 NM
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = var(55) = 1
+triggerall = ailevel > 0 || var(59) = 1
+trigger1 = stateno = 855
+trigger1 = anim = 853
+IgnoreHitPause = 1
+fvar(1) = 28
+
+;Combo Starter 1300 GA Mid and Corner (3 Stocks 100% meter)
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+;triggerall = enemy,statetype = A
+;triggerall = enemy,statetype != L
+triggerall = stateno = 1300
+triggerall = var(55) = 1
+triggerall = var(49) >= 1
+;triggerall = power > 950
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+trigger1 = enemy,movetype = H
+IgnoreHitPause = 1
+fvar(1) = 40 
+
+;Combo Starter 1300 GA Overdrive (1 Stocks 100% meter, less than 50% life)
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+;triggerall = enemy,statetype = A
+;triggerall = enemy,statetype != L
+triggerall = stateno = 1300
+triggerall = var(55) = 1
+triggerall = var(49) >= 1
+triggerall = power > 4750
+triggerall = life < 500
+triggerall = enemy,life < 400
+triggerall = var(58) = 10000
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+trigger1 = enemy,movetype = H
+IgnoreHitPause = 1
+fvar(1) = 101 
+
+;Combo Starter Phorizer GA 2-3 Stocks, 50% to 100% meter.
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+;triggerall = enemy,statetype = A
+triggerall = stateno = 3000 || stateno = 3010 
+triggerall = ailevel > 0 || var(59) = 1
+triggerall = power > 2495
+triggerall = var(55) = 1
+triggerall = var(49) >= 2
+triggerall = prevstateno != 1
+trigger1 = movehit
+trigger1 = enemy,movetype = H
+IgnoreHitPause = 1
+fvar(1) = 41
+
+;Combo Starter Downed 400/410
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+;triggerall = enemy,statetype != A
+triggerall = enemy,statetype = L
+triggerall = stateno = 400 || stateno = 410  
+triggerall = var(55) = 1
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 45
+
+;Combo Starter 450 Downed 2 Stocks GA
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype = L
+triggerall = stateno = 450
+;triggerall = var(24) = 1
+triggerall = var(55) = 1
+triggerall = var(49) >= 2
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 24
+
+;Combo Starter 230/630 GA Return to Normal Mode
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 0
+triggerall = enemy,statetype != A
+triggerall = enemy,statetype != L
+triggerall = stateno = 230 && p2dist x < 72  || stateno = 630 && pos y > -75 
+triggerall = var(55) = 1
+triggerall = var(49) <= 1
+triggerall = power > 1750
+triggerall = ailevel > 0 || var(59) = 1
+;triggerall = fvar(3) > 0.1
+trigger1 = movehit
+IgnoreHitPause = 1
+fvar(1) = 50 + (((frontedgedist < 125) * 1 * (enemy,backedgedist < 50)))
+
+;===========================================================================
+;------------------------------------Izayoi Standard Mid Combo 1 (4 Stock Gain)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 1
+triggerall = stateno = 52
+trigger1 = time > 0
+value = 400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 1
+triggerall = stateno = 400 || stateno = 200
+triggerall = prevstateno != 1610 && prevstateno != 1600
+trigger1 = movecontact 
+value = 410
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 1
+triggerall = stateno = 410 
+triggerall = prevstateno = 200 || prevstateno = 400
+trigger1 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 1
+trigger1 = prevstateno = 410 || prevstateno = 210
+trigger1 = stateno = 220 
+trigger1 = movecontact
+trigger2 = stateno = 225 || stateno = 205
+trigger2 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 1
+triggerall = stateno = 1100
+triggerall = p2dist x < 101
+trigger1 = movecontact = 2
+value = 1600
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 1
+triggerall = stateno = 1100
+triggerall = p2dist x > 100
+trigger1 = movecontact = 2
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 1
+trigger1 = stateno = 1610
+trigger1 = time > 32
+trigger2 = stateno = 1600
+trigger2 = time > 28
+value = 400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 1
+triggerall = prevstateno = 1610 || prevstateno = 1600
+triggerall = stateno = 400
+trigger1 = movecontact 
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 1
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 1
+trigger1 = stateno = 1120 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Standard Mid Combo 2 (4 Stock Gain)
+
+;Switch to Super Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 2
+triggerall = fvar(5) = 0
+triggerall = stateno = 410 || stateno = 210 || stateno = 225 || stateno = 205 || stateno = 220
+trigger1 = movecontact
+trigger1 = power > (750 - (250 * (var(49) >= 2)))
+IgnoreHitPause = 1
+fvar(1) = 10
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 2
+triggerall = stateno = 52
+trigger1 = time > 0
+value = 410
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 2
+triggerall = stateno = 410 || stateno = 210
+trigger1 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 2
+trigger1 = prevstateno != 420 && prevstateno != 1600 && prevstateno != 1610
+trigger1 = stateno = 220 || stateno = 420
+trigger1 = movecontact
+trigger2 = stateno = 225 || stateno = 205
+trigger2 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 2
+triggerall = stateno = 1100
+triggerall = p2dist x < 121
+trigger1 = movecontact = 2
+value = 1600
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 2
+triggerall = stateno = 1100
+triggerall = p2dist x > 120
+trigger1 = movecontact = 2
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 2
+trigger1 = stateno = 1610
+trigger1 = time > 32
+trigger2 = stateno = 1600
+trigger2 = time > 28
+value = 420
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 2
+triggerall = prevstateno = 1600 || prevstateno = 1610
+triggerall = stateno = 420
+trigger1 = movecontact 
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 2
+triggerall = stateno = 220
+triggerall = p2dist x < 78
+trigger1 = movecontact > 2 
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 2
+triggerall = p2dist x > 77
+triggerall = stateno = 220
+trigger1 = movecontact
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 2
+trigger1 = stateno = 1300 && animtime = 0
+trigger2 = stateno = 1120 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Standard Mid Combo 3 (4 Stock Gain)
+
+;Switch to Super Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 3
+triggerall = fvar(5) = 0
+triggerall = stateno = 410 || stateno = 210 || stateno = 225 || stateno = 205 || stateno = 220
+trigger1 = movecontact
+trigger1 = power > (750 - (250 * (var(49) >= 2)))
+IgnoreHitPause = 1
+fvar(1) = 10
+
+;Switch to Far Reach Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 3
+triggerall = fvar(5) = 0
+triggerall = stateno = 410 || stateno = 210 || stateno = 225 || stateno = 205 || stateno = 220
+trigger1 = movecontact
+trigger1 = p2dist x > 130
+IgnoreHitPause = 1
+fvar(1) = 2
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = stateno = 610
+triggerall = prevstateno = 102 
+trigger1 = movecontact
+value = 620
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = stateno = 52
+triggerall = fvar(5) = 0
+trigger1 = time > 0
+value = 410
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = stateno = 410 || stateno = 210
+trigger1 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+trigger1 = fvar(5) = 0;prevstateno != 400 && prevstateno != 200
+trigger1 = stateno = 220 || stateno = 420
+trigger1 = movecontact
+trigger2 = stateno = 225 || stateno = 205
+trigger2 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = stateno = 1100
+triggerall = p2dist x < 145
+trigger1 = movecontact = 2
+value = 1600
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = stateno = 1100
+triggerall = p2dist x > 144
+trigger1 = movecontact = 2
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+trigger1 = stateno = 1600 
+trigger1 = time > 28
+trigger2 = stateno = 400
+trigger2 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = prevstateno = 1600 || prevstateno = 1610 || prevstateno = 400
+triggerall = stateno = 220
+trigger1 = movecontact 
+value = 40000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = prevstateno = 40000 
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = stateno = 610
+trigger1 = fvar(5) = 1
+trigger1 = movecontact > 9
+trigger2 = fvar(5) = 10
+trigger2 = movecontact > 6
+;trigger1 = time > 11
+value = 600
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = stateno = 600
+trigger1 = movecontact
+value = 620
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = stateno = 52
+;triggerall = enemy,stateno = [10020,10025]
+trigger1 = time > 0; = 10
+value = 200
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = stateno = 200
+trigger1 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = prevstateno = 200
+triggerall = stateno = 220
+triggerall = p2dist x < 78
+trigger1 = movecontact
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 3
+triggerall = p2dist x > 77
+triggerall = prevstateno = 200
+triggerall = stateno = 220
+trigger1 = movecontact
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 3
+trigger1 = stateno = 1300 && animtime = 0
+trigger2 = stateno = 1120 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Standard Mid Combo 3 (2 Stock Gain, Change to GA)
+
+;Switch to Super Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 4
+triggerall = fvar(5) = 0
+triggerall = stateno = 410 || stateno = 210 || stateno = 225 || stateno = 205 || stateno = 220
+trigger1 = movecontact
+trigger1 = power > (750 - (250 * (var(49) >= 2)))
+IgnoreHitPause = 1
+fvar(1) = 10
+
+;Switch to Far Reach Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 4
+triggerall = fvar(5) = 0
+triggerall = stateno = 410 || stateno = 210 || stateno = 225 || stateno = 205 || stateno = 220
+trigger1 = movecontact
+trigger1 = p2dist x > 130
+IgnoreHitPause = 1
+fvar(1) = 2
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = stateno = 610
+triggerall = prevstateno = 102 
+trigger1 = movecontact
+value = 620
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = stateno = 52
+triggerall = fvar(5) = 0
+trigger1 = time > 0
+value = 410
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = stateno = 410 || stateno = 210
+trigger1 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+trigger1 = prevstateno != 420 && prevstateno != 1600 && prevstateno != 1610
+trigger1 = stateno = 220 || stateno = 420
+trigger1 = movecontact
+trigger2 = stateno = 225 || stateno = 205
+trigger2 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = stateno = 1100
+triggerall = p2dist x < 101
+trigger1 = movecontact = 2
+value = 1600
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = stateno = 1100
+triggerall = p2dist x > 100
+trigger1 = movecontact = 2
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+trigger1 = stateno = 1610
+trigger1 = time > 32
+trigger2 = stateno = 1600
+trigger2 = time > 28
+value = 420
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = stateno = 420 
+trigger1 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = prevstateno = 420
+triggerall = stateno = 220
+trigger1 = movecontact 
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = prevstateno = 41
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = prevstateno = 50
+triggerall = stateno = 610
+trigger1 = movecontact 
+;trigger1 = time > 11
+value = 600
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = stateno = 600
+trigger1 = movecontact
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = prevstateno = 600
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 620
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 4
+triggerall = fvar(5) > 0
+triggerall = stateno = 620
+trigger1 = movecontact
+value = 520
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 4
+trigger1 = stateno = 520 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Standard Mid Throw Combo (2 Stocks Gain) 
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 5
+trigger1 = stateno = 805  
+trigger1 = animelemtime(7) >= 2
+trigger2 = stateno = 806 
+trigger2 = animelemtime(11) >= 2
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 5
+trigger1 = stateno = 1610
+trigger1 = time > 32
+trigger2 = stateno = 52 || stateno = 1 && prevstateno = 52
+trigger2 = p2dist y > -150
+value = 420
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 5
+triggerall = stateno = 420
+trigger1 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 5
+triggerall = stateno = 220
+trigger1 = movecontact
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 5
+trigger1 = stateno = 1300 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Standard Mid Throw Combo 2 (2 Stocks Gain) 
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 6
+trigger1 = stateno = 805  
+trigger1 = animelemtime(9) >= 2
+trigger2 = stateno = 806 
+trigger2 = animelemtime(13) >= 2
+value = 1000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 6
+triggerall = stateno = 1000
+trigger1 = animtime = 0;animelem = 13
+value = 100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 6
+triggerall = stateno = 100000
+trigger1 = time
+value = 101
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 6
+triggerall = stateno = 100
+trigger1 = time > 1
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 6
+triggerall = stateno = 100
+trigger1 = time
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 6
+trigger1 = stateno = 1100 && animtime = 0
+trigger2 = stateno = 1100 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Standard Air Throw Combo (2 Stocks Gain) 
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 7
+triggerall = stateno = 52
+trigger1 = time 
+value = 100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 7
+triggerall = stateno = 100
+trigger1 = time > 2
+value = 101
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 7
+trigger1 = stateno = 101 || stateno = 1
+trigger1 = p2dist y > -135
+trigger1 = time
+value = 420
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 7
+triggerall = stateno = 420
+trigger1 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 7
+triggerall = stateno = 220
+triggerall = p2dist x < 78
+trigger1 = movecontact
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 7
+triggerall = p2dist x > 77
+triggerall = stateno = 220
+trigger1 = movecontact
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 7
+trigger1 = stateno = 1300 && animtime = 0
+trigger2 = stateno = 1120 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Downed Combo (2 Stock Gain)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 8
+triggerall = stateno = 400 || stateno = 410 || stateno = 420
+trigger1 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 8
+triggerall = stateno = 220
+trigger1 = movecontact 
+value = 40000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 8
+triggerall = prevstateno = 40000
+triggerall = stateno = 50
+trigger1 = time
+;trigger1 = time > 11
+value = 600
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 8
+triggerall = stateno = 600
+trigger1 = movecontact
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 8
+triggerall = stateno = 610
+;triggerall = var(19) = 2
+trigger1 = movecontact
+value = 620
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 8
+triggerall = stateno = 620
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 8
+trigger1 = stateno = 1500 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Standard Super Rapid Cancel Combo  (4 Stocks Gain, Change to GA, 2 Stocks Used, 100 meter used) 
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 410 || stateno = 210
+triggerall = fvar(5) = 0
+trigger1 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+trigger1 = prevstateno != 420
+trigger1 = stateno = 220
+trigger1 = movecontact
+trigger2 = stateno = 225 || stateno = 205
+trigger2 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 1100
+triggerall = p2dist x < 131
+trigger1 = movecontact = 2
+value = 1600
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 1100
+triggerall = p2dist x > 130
+trigger1 = movecontact = 2
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = fvar(5) < 11
+trigger1 = stateno = 1600
+trigger1 = time > 28
+trigger2 = stateno = 1610
+trigger2 = time > 32
+value = 420
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = prevstateno = 1600 || prevstateno = 1610
+triggerall = stateno = 420
+triggerall = fvar(5) < 11
+trigger1 = movecontact 
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = prevstateno = 420
+triggerall = stateno = 220
+triggerall = p2dist x < 90
+trigger1 = movecontact
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = p2dist x > 89
+triggerall = stateno = 220
+trigger1 = movecontact
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 1300
+trigger1 = movecontact = 2
+value = 750
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = prevstateno = 750
+triggerall = stateno = 1
+trigger1 = time 
+value = 100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 100
+trigger1 = time > 2
+value = 101
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+trigger1 = stateno = 101 
+trigger1 = time
+value = 510
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 13 
+triggerall = prevstateno = 510
+trigger1 = time > 5
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 440
+trigger1 = movecontact
+trigger1 = animelemtime(14) >= 2
+value = 450
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 450
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 1200 || stateno = 1210
+trigger1 = movecontact = 1
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = prevstateno = 1610 
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = var(19) != 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = prevstateno = 45
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 610
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 10
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 10
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 3000 && animtime = 0
+trigger3 = stateno = 1120 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Corner Throw Combo (4 Stocks Gain) 
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 15
+trigger1 = stateno = 805  
+trigger1 = animelemtime(7) >= 2
+trigger2 = stateno = 806 
+trigger2 = animelemtime(11) >= 2
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 15
+triggerall = stateno = 1110
+;trigger1 = anim = 1101 
+trigger1 = animtime = 0
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 15
+triggerall = stateno = 50
+trigger1 = time
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 15
+triggerall = stateno = 52
+triggerall = var(55) = 0
+trigger1 = time
+value = 100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 15
+triggerall = stateno = 100
+triggerall = var(55) = 0
+trigger1 = time 
+value = 101
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 15
+triggerall = var(55) = 0
+triggerall = stateno = 101
+trigger1 = time = 3
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 15
+triggerall = stateno = 220 
+trigger1 = movecontact 
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 15
+triggerall = var(55) = 1
+triggerall = stateno = 52
+trigger1 = time = 4
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 15
+triggerall = stateno = 1120 || stateno = 1300
+triggerall = var(55) = 1
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 15
+triggerall = prevstateno = 1300 && var(55) = 0 || prevstateno = 1400 && var(55) = 1 
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 15
+trigger1 = stateno = 1300 && animtime = 0 && power < 2500
+trigger2 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger3 = stateno = 3000 && animtime = 0 
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Mid Combo (0 or 1 Stock Used)
+
+;Switch to Rapid Cancel Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 20
+trigger1 = var(49) <= 1
+trigger1 = power > 1750
+trigger1 = stateno = 230 && prevstateno != 1610
+IgnoreHitPause = 1
+fvar(1) = 50 + (((frontedgedist < 125) * 1 * (enemy,backedgedist < 50)))
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 20
+triggerall = stateno = 52
+trigger1 = time > 0
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 20
+triggerall = stateno = 230 
+triggerall = fvar(5) = 0
+trigger1 = movecontact
+value = 205
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 20
+triggerall = stateno = 205 || stateno = 450
+trigger1 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 20
+triggerall = stateno = 1100
+trigger1 = movecontact = 2
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 20
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 20
+trigger1 = stateno = 230
+trigger1 = movecontact
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 20
+triggerall = stateno = 440
+trigger1 = movecontact
+value = 235
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 20
+triggerall = stateno = 235
+trigger1 = animtime = 0
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 20
+triggerall = stateno = 1300
+trigger1 = animtime = 0
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 20
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 20
+triggerall = stateno = 1120
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 20
+trigger1 = stateno = 1120 && animtime = 0
+trigger2 = stateno = 230 && p2dist x > 105
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Mid Combo 2 (1 or 2 Stocks Used)
+
+;Switch to Overdrive Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 21
+triggerall = life < 500
+triggerall = enemy,life < 500
+triggerall = power > 4495
+triggerall = var(58) = 10000
+triggerall = frontedgedist > 124 || frontedgedist < 125 && var(49) <= 3
+trigger1 = stateno = 210 || stateno = 410 || stateno = 1200 && enemy,life < 350
+trigger1 = movecontact
+IgnoreHitPause = 1
+fvar(1) = 100
+
+;Switch to Overdrive Corner Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 21
+triggerall = life < 500
+triggerall = enemy,life < 500
+triggerall = power > 4495
+triggerall = var(58) = 10000
+triggerall = frontedgedist < 125
+triggerall = enemy,backedgedist < 50
+triggerall = var(49) >= 4
+trigger1 = stateno = 1200
+trigger1 = movecontact
+IgnoreHitPause = 1
+fvar(1) = 102
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = stateno = 210 || stateno = 410
+triggerall = fvar(5) = 0
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+;Switch to Corner Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 21
+trigger1 = stateno = 1200 
+trigger1 = movecontact
+trigger1 = frontedgedist < 125
+trigger1 = enemy,backedgedist < 50
+;trigger2 = stateno = 1210
+;trigger2 = movecontact 
+;trigger2 = animelemtime(19) >= 0
+;trigger2 = frontedgedist < 125
+IgnoreHitPause = 1
+fvar(1) = 30
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+trigger1 = stateno = 1200 
+trigger1 = movecontact = 1
+trigger2 = stateno = 1210
+trigger2 = movecontact 
+trigger2 = animelemtime(19) >= 0
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = stateno = 1610 
+trigger1 = time > 34
+value = 410
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = stateno = 410
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = var(19) != 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = var(19) = 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = var(19) = 2
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 21
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 21
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 1500 && animtime = 0 
+trigger3 = stateno = 3000 && animtime = 0
+trigger4 = stateno = 1120
+trigger4 = movecontact
+trigger4 = var(49) = 0
+trigger5 = stateno = 1500
+trigger5 = movecontact
+trigger5 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Mid Combo 3 (1 or 2 Stocks Used)
+
+;Switch to Overdrive Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 22
+triggerall = life < 500
+triggerall = enemy,life < 500
+triggerall = power > 4495
+triggerall = var(58) = 10000
+triggerall = frontedgedist > 124 || frontedgedist < 125 && var(49) <= 3
+trigger1 = stateno = 210 || stateno = 410 || stateno = 1200 && enemy,life < 350
+trigger1 = movecontact
+IgnoreHitPause = 1
+fvar(1) = 100
+
+;Switch to Overdrive Corner Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 21
+triggerall = life < 500
+triggerall = enemy,life < 500
+triggerall = power > 4495
+triggerall = var(58) = 10000
+triggerall = frontedgedist < 125
+triggerall = enemy,backedgedist < 50
+triggerall = var(49) >= 4
+trigger1 = stateno = 1200
+trigger1 = movecontact
+IgnoreHitPause = 1
+fvar(1) = 102
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = fvar(5) = 0
+triggerall = stateno = 410 || stateno = 210
+trigger1 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+;Switch to Corner Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 22
+triggerall = stateno = 1100
+triggerall = var(49) != 0
+trigger1 = movecontact
+trigger1 = frontedgedist < 125
+trigger1 = enemy,backedgedist < 50
+IgnoreHitPause = 1
+fvar(1) = 30
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = stateno = 1100
+triggerall = p2dist x > 120
+trigger1 = movecontact = 2
+value = 1610 
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = stateno = 1100
+triggerall = p2dist x < 121
+trigger1 = movecontact = 2
+value = 1600 
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = fvar(5) < 11 
+trigger1 = stateno = 1610 
+trigger1 = time > 32
+trigger2 = stateno = 1600 
+trigger2 = time > 28
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = fvar(5) < 11
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = stateno = 440
+trigger1 = movecontact > 3
+value = 450
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = stateno = 450
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+trigger1 = stateno = 1200
+trigger1 = movecontact = 1
+trigger2 = stateno = 1210
+trigger2 = movecontact 
+trigger2 = animelemtime(19) >= 0
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = prevstateno = 1610 
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = var(19) != 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = var(19) = 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = var(19) = 2
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 22
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 22
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 3000 && animtime = 0
+trigger3 = stateno = 1500 && animtime = 0
+trigger4 = stateno = 1110
+trigger4 = movecontact
+trigger4 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Mid Combo 4 (2 Stocks Used)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 52
+trigger1 = time > 0
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+;Switch to Corner Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 23
+triggerall = stateno = 230
+triggerall = fvar(5) = 0
+trigger1 = movecontact
+trigger1 = frontedgedist < 110
+trigger1 = enemy,backedgedist < 50
+IgnoreHitPause = 1
+fvar(1) = 31
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 230 
+triggerall = fvar(5) = 0
+trigger1 = movecontact
+value = 205
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = fvar(5) = 0
+triggerall = stateno = 205
+trigger1 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 1100
+trigger1 = movecontact = 2
+value = 1610 
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 1610
+triggerall = fvar(5) = 10
+trigger1 = time > 32
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = fvar(5) < 11
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 440
+trigger1 = movecontact > 3
+value = 450
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 450
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+trigger1 = stateno = 1200
+trigger1 = movecontact = 1
+trigger2 = stateno = 1210
+trigger2 = movecontact 
+trigger2 = animelemtime(19) >= 0
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = prevstateno = 1610 
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = var(19) != 2
+triggerall = fvar(5) != 0
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 610
+triggerall = fvar(5) != 0
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 630
+triggerall = fvar(5) = 20
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = var(19) = 2
+triggerall = fvar(5) != 0
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = var(19) = 2
+triggerall = fvar(5) != 0
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 23
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 23
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 3000 && animtime = 0
+trigger3 = stateno = 1500 && animtime = 0
+trigger4 = stateno = 1110 
+trigger4 = movecontact
+trigger4 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Mid Combo 5 (2 Stocks Used)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = stateno = 52
+trigger1 = time > 0
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = stateno = 230 
+triggerall = fvar(5) = 0
+trigger1 = movecontact
+value = 450
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = stateno = 450
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+;Switch to Corner Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 24
+triggerall = fvar(5) = 0
+triggerall = frontedgedist < 125
+triggerall = enemy,backedgedist < 50
+trigger1 = stateno = 1200
+trigger1 = movecontact
+;trigger2 = stateno = 1210
+;trigger2 = movecontact 
+;trigger2 = animelemtime(19) >= 0
+IgnoreHitPause = 1
+fvar(1) = 31
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+trigger1 = stateno = 1200
+trigger1 = movecontact = 1
+trigger2 = stateno = 1210
+trigger2 = movecontact 
+trigger2 = animelemtime(19) >= 0
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = prevstateno = 1610 
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = var(19) != 2
+triggerall = fvar(5) != 0
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = stateno = 610
+triggerall = fvar(5) != 0
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = stateno = 630
+triggerall = fvar(5) = 10
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = var(19) = 2
+triggerall = fvar(5) != 0
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = var(19) = 2
+triggerall = fvar(5) != 0
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 24
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 24
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 3000 && animtime = 0
+trigger3 = stateno = 1500 && animtime = 0
+trigger4 = stateno = 1110
+trigger4 = movecontact
+trigger4 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Mid Combo 6 (3 Stocks Used)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = stateno = 1120
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = stateno = 1400
+triggerall = fvar(5) = 0
+triggerall = anim = 1401
+triggerall = var(49) >= 1
+trigger1 = animelem = 4
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+;Switch to Corner Combo
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 25
+triggerall = frontedgedist < 125
+triggerall = enemy,backedgedist < 50
+trigger1 = stateno = 1200 
+trigger1 = movecontact
+;trigger2 = stateno = 1210
+;trigger2 = movecontact 
+;trigger2 = animelemtime(19) >= 0
+IgnoreHitPause = 1
+fvar(1) = 26
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+trigger1 = stateno = 1200 
+trigger1 = movecontact = 1
+trigger2 = stateno = 1210
+trigger2 = movecontact 
+trigger2 = animelemtime(19) >= 0
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 200
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = stateno = 200
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = var(19) != 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = var(19) = 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = var(19) = 2
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 25
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 25
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 1500 && animtime = 0 
+trigger3 = stateno = 3000 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Mid Combo 7 (3 Stocks Used)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 1120
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 1400
+triggerall = fvar(5) = 0
+triggerall = fvar(7) = 0
+triggerall = anim = 1401
+triggerall = var(49) >= 1
+trigger1 = animelem = 4
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 1
+trigger1 = time > 7
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 230
+trigger1 = movecontact > 5
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 440
+triggerall = fvar(7) = 0
+trigger1 = movecontact
+value = 235
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 235
+trigger1 = animtime = 0
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 1300
+trigger1 = animtime = 0
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 230
+trigger1 = movecontact > 1
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 440
+triggerall = fvar(7) = 1
+trigger1 = movecontact
+value = 40000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = var(19) != 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = var(19) = 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = var(19) = 2
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 26
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 26
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 1500 && animtime = 0 
+trigger3 = stateno = 3000 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Mid Throw Combo (2 Stocks Gain) 
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+trigger1 = stateno = 805  
+trigger1 = animelemtime(7) >= 2
+trigger2 = stateno = 806 
+trigger2 = animelemtime(11) >= 2
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+trigger1 = stateno = 1610
+trigger1 = time > 32
+trigger2 = stateno = 52 || stateno = 1 && prevstateno = 52
+;trigger2 = p2dist y > -189
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+;triggerall = prevstateno != 210
+triggerall = stateno = 13
+triggerall = prevstateno = 440
+trigger1 = time > 3
+value = 410
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+;triggerall = prevstateno != 210
+triggerall = stateno = 410
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+;triggerall = fvar(7) = 1
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+triggerall = var(19) != 2
+triggerall = stateno = 50
+triggerall = prevstateno != 855
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+triggerall = stateno = 630
+triggerall = var(19) != 2
+triggerall = backedgedist > 75
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+triggerall = var(19) = 2
+triggerall = stateno = 50
+triggerall = prevstateno != 855
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+triggerall = var(19) = 2
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+triggerall = stateno = 630
+triggerall = var(19) = 2 || backedgedist < 76
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 27
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 27
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 1500 && animtime = 0 
+trigger3 = stateno = 3000 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Mid Throw Combo (2 Stocks Gain) 
+
+;Switch to that one less effective combo.
+[State -2, VarAdd]
+Type = VarSet
+trigger1 = fvar(1) = 28
+trigger1 = stateno = 52 || stateno = 1 && prevstateno = 52
+trigger1 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 27
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = stateno = 52 || stateno = 1 && prevstateno = 52
+triggerall = p2dist y > -160
+trigger1 = time
+value = 450
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = stateno = 450
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+trigger1 = stateno = 1200 
+trigger1 = movecontact = 1
+trigger2 = stateno = 1210
+trigger2 = movecontact 
+trigger2 = animelemtime(19) >= 0
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = prevstateno = 1610 
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+;triggerall = prevstateno != 210
+trigger1 = stateno = 1610
+trigger1 = time > 35
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+;triggerall = prevstateno != 210
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+;triggerall = fvar(7) = 1
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = var(19) != 2
+triggerall = stateno = 50
+triggerall = prevstateno != 855
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = var(19) = 2
+triggerall = stateno = 50
+triggerall = prevstateno != 855
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = var(19) = 2
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 28
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 28
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 1500 && animtime = 0 
+trigger3 = stateno = 3000 && animtime = 0
+trigger4 = stateno = 1110 
+trigger4 = movecontact
+trigger4 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Mid Combo (0 or 1 Stock Used)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 200 || stateno = 400
+triggerall = fvar(5) = 0
+trigger1 = movecontact
+value = 205
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 205 || stateno = 450
+trigger1 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 1100
+triggerall = p2dist x < 125
+trigger1 = movecontact = 2
+value = 1600
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 1100
+triggerall = p2dist x > 124
+trigger1 = movecontact = 2
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+trigger1 = stateno = 1600 
+trigger1 = time > 28
+trigger2 = stateno = 1610 
+trigger2 = time > 32
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = p2dist x < 105
+triggerall = prevstateno = 1600 || prevstateno = 1610
+trigger1 = stateno = 230
+trigger1 = movecontact
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 440
+trigger1 = movecontact
+value = 235
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 235
+trigger1 = animtime = 0
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 1300 || stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 230
+triggerall = p2dist x > 104
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 1110 
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+trigger1 = stateno = 1200 
+trigger1 = movecontact = 1
+trigger2 = stateno = 1210
+trigger2 = movecontact 
+trigger2 = animelemtime(19) >= 0
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = prevstateno = 1610 
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 230
+triggerall = prevstateno = 210
+triggerall = fvar(5) > 1
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = var(19) != 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = var(19) = 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = var(19) = 2
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 29
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 29
+trigger1 = stateno = 1300 && animtime = 0
+trigger2 = stateno = 3000 && animtime = 0
+trigger3 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger4 = stateno = 1110 && animtime = 0
+trigger5 = stateno = 1500 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+
+;===========================================================================
+;------------------------------------Izayoi GA Corner Combo 1 (1 or 2 Stocks Used)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = stateno = 210 || stateno = 410
+triggerall = fvar(5) = 0
+triggerall = fvar(7) = 0
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = stateno = 1100 || stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = prevstateno = 1200 || prevstateno = 1210
+triggerall = stateno = 1
+trigger1 = time 
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = prevstateno != 230
+triggerall = stateno = 440
+trigger1 = movecontact
+trigger1 = animelemtime(10) >= 1
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = fvar(7) = 0
+triggerall = stateno = 230
+trigger1 = movecontact > 5
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = prevstateno = 230
+triggerall = stateno = 440
+trigger1 = movecontact
+value = 235
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = stateno = 235
+trigger1 = animtime = 0
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = prevstateno = 1300
+triggerall = stateno = 1
+trigger1 = time 
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+;triggerall = prevstateno != 210
+triggerall = stateno = 210
+triggerall = fvar(7) = 1
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = fvar(7) = 1
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = var(19) != 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = var(19) = 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = var(19) = 2
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 30
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 30
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 1500 && animtime = 0 
+trigger3 = stateno = 3000 && animtime = 0
+trigger4 = stateno = 1110 
+trigger4 = movecontact
+trigger4 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Corner Combo 2 (2 Stocks Used)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = stateno = 52
+trigger1 = time > 0
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = stateno = 230 
+triggerall = fvar(5) = 0
+triggerall = fvar(8) = 0
+trigger1 = movecontact
+value = 450
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = stateno = 450
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = prevstateno = 1200 || prevstateno = 1210
+triggerall = stateno = 1
+trigger1 = time > 2
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = prevstateno != 230
+triggerall = stateno = 440
+trigger1 = movecontact
+trigger1 = animelemtime(10) >= 1
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = fvar(7) = 0
+triggerall = stateno = 230
+trigger1 = movecontact > 5
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = prevstateno = 230
+triggerall = stateno = 440
+trigger1 = movecontact
+value = 235
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = stateno = 235
+trigger1 = animtime = 0
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = prevstateno = 1300
+triggerall = stateno = 1
+trigger1 = time 
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+;triggerall = prevstateno != 210
+triggerall = stateno = 210
+triggerall = fvar(7) = 1
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = stateno = 230
+triggerall = fvar(7) = 1
+triggerall = fvar(8) = 1
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = var(19) != 2
+;triggerall = fvar(5) != 0
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = stateno = 610
+;triggerall = fvar(5) != 0
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = stateno = 630
+;triggerall = fvar(5) = 10
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = var(19) = 2
+;triggerall = fvar(5) != 0
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = var(19) = 2
+;triggerall = fvar(5) != 0
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 31
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 31
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 3000 && animtime = 0
+trigger3 = stateno = 1500 && animtime = 0
+trigger4 = stateno = 1110 
+trigger4 = movecontact
+trigger4 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Corner Throw Combo (2 Stocks Used) 
+
+;Where the Power at, yo.
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 32
+triggerall = power < 1250 
+trigger1 = stateno = 805  
+trigger2 = stateno = 806 
+IgnoreHitPause = 1
+fvar(1) = 15
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 32
+trigger1 = stateno = 805  
+trigger1 = animelemtime(7) >= 2
+trigger2 = stateno = 806 
+trigger2 = animelemtime(11) >= 2
+value = 310
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 32
+triggerall = prevstateno = 310
+triggerall = stateno = 1
+trigger1 = time = 2
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 32
+triggerall = stateno = 440
+trigger1 = movecontact
+trigger1 = animelemtime(12) >= 2
+value = 450
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 32
+triggerall = stateno = 450
+triggerall = fvar(8) = 0
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 32
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(7) = 0
+triggerall = fvar(1) = 32
+triggerall = stateno = 1
+triggerall = fvar(8) = 1
+trigger1 = time = 3
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 32
+triggerall = stateno = 440
+triggerall = fvar(8) = 1
+triggerall = fvar(7) = 0
+trigger1 = movecontact > 2
+value = 450
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 32
+triggerall = stateno = 450
+triggerall = fvar(8) = 1
+triggerall = var(49) = 0
+trigger1 = movecontact
+trigger1 = power > 2495 && enemy,life < 67
+trigger2 = power > 3995
+trigger2 = movecontact
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 32
+triggerall = stateno = 450
+triggerall = fvar(8) = 1
+trigger1 = movecontact
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 32
+triggerall = stateno = 1300
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 32
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 32
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 1300 && animtime = 0 
+trigger3 = stateno = 3000 && animtime = 0
+trigger4 = stateno = 1110 
+trigger4 = movecontact
+trigger4 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Aegis Double Super Combo (3 Stocks Used, 100% meter used)
+
+;Combo Overdrive
+[State -2, VarAdd]
+Type = VarSet
+;triggerall = enemy,statetype = A
+;triggerall = enemy,statetype != L
+triggerall = stateno = 1300
+triggerall = var(55) = 1
+triggerall = var(49) >= 1
+triggerall = power > 4750
+triggerall = life < 500
+triggerall = enemy,life < 400
+triggerall = var(58) = 10000
+;triggerall = fvar(3) > 0.1
+trigger1 = movecontact
+IgnoreHitPause = 1
+fvar(1) = 101 
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 40
+triggerall = stateno = 1300
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 40
+triggerall = stateno = 1400
+triggerall = anim = 1401
+triggerall = var(49) >= 1
+trigger1 = animelem = 4
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 40
+triggerall = stateno = 1
+triggerall = prevstateno = 1200 || prevstateno = 1210
+triggerall = power > 2495
+trigger1 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 40
+triggerall = stateno = 3000 || stateno = 3010
+triggerall = var(49) >= 1
+triggerall = power > 2495
+trigger1 = movecontact
+value = 1650
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 40
+triggerall = stateno = 1 
+triggerall = prevstateno = 1650
+triggerall = power > 2495
+trigger1 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 40
+trigger1 = power = 0
+trigger2 = stateno = 3000 || stateno = 1200 || stateno = 1210
+trigger2 = animtime = 0
+trigger2 = power < 2500
+trigger3 = stateno = 1400
+trigger3 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Phorizer Counter Combo (2-3 Stocks Used, 50-100% meter used)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = stateno = 3000 
+triggerall = fvar(5) = 0
+triggerall = var(49) >= 1
+trigger1 = movecontact 
+trigger1 = p2dist x < 100
+trigger2 = movecontact > 4
+trigger2 = p2dist x > 99
+value = 1650
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = prevstateno = 1650
+triggerall = stateno = 1
+trigger1 = time
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = prevstateno != 230
+triggerall = stateno = 440
+trigger1 = movecontact
+trigger1 = animelemtime(10) >= 1
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = prevstateno != 210
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = prevstateno = 230
+triggerall = stateno = 440
+;triggerall = fvar(5) < 10
+trigger1 = movecontact > 2
+value = 450
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = stateno = 450
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+trigger1 = stateno = 1200 
+trigger1 = movecontact = 1
+trigger2 = stateno = 1210
+trigger2 = movecontact 
+trigger2 = animelemtime(19) >= 0
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = prevstateno = 1610 
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = var(19) != 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = var(19) = 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = var(19) = 2
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 41
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 41
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 3000 && animtime = 0
+trigger3 = stateno = 1500 && animtime = 0
+trigger4 = stateno = 1110 
+trigger4 = movecontact
+trigger4 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Downed Combo GA
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = stateno = 400 || stateno = 410
+trigger1 = p2dist x < 100
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = var(19) != 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = prevstateno = 45
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = stateno = 610
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = stateno = 620 || stateno = 630
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = stateno = 400 || stateno = 410
+trigger1 = p2dist x > 99
+trigger1 = movecontact
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = stateno = 1500 || stateno = 1120
+triggerall = var(49) >= 1
+trigger1 = fvar(3) > 0.1
+trigger1 = movecontact
+trigger2 = fvar(3) < 0.1
+trigger2 = movecontact
+trigger2 = enemy,life < 75
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 45
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 45
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 3000 && animtime = 0
+trigger3 = stateno = 1500 && animtime = 0
+trigger4 = stateno = 1120
+trigger4 = movecontact
+trigger4 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+
+;===========================================================================
+;------------------------------------Izayoi GA Mid Combo Rapid Cancel (50% meter used, gain 4 stocks)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = stateno = 52
+trigger1 = time > 0
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = stateno = 230 
+triggerall = fvar(5) = 0
+trigger1 = movecontact
+value = 205
+ctrl = 0
+ignorehitpause = 0
+
+;To the Corner
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 50
+triggerall = frontedgedist < 100
+triggerall = enemy,backedgedist < 50
+trigger1 = stateno = 205 
+;trigger2 = stateno = 230 && p2dist x > 105
+IgnoreHitPause = 1
+fvar(1) = 51
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = stateno = 205
+trigger1 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = stateno = 1100
+trigger1 = movecontact = 2
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+trigger1 = stateno = 230
+trigger1 = movecontact
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = stateno = 440
+trigger1 = movecontact
+value = 235
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = stateno = 235
+trigger1 = animtime = 0
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = stateno = 1300
+trigger1 = movecontact
+value = 750
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = prevstateno = 750
+triggerall = stateno = 1
+trigger1 = time 
+value = 511
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = prevstateno = 511
+triggerall = stateno = 13
+trigger1 = time = 4
+value = 1000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = prevstateno = 1000
+triggerall = stateno = 1
+triggerall = p2dist y < -85
+trigger1 = time 
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 50
+triggerall = prevstateno = 1000
+triggerall = stateno = 1
+triggerall = p2dist y > -84
+trigger1 = time 
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 50
+trigger1 = stateno = 1120 && animtime = 0
+trigger2 = stateno = 1110 && animtime = 0
+;trigger2 = stateno = 230 && p2dist x > 105
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Corner Combo Rapid Cancel (50% meter used, gain 6 stocks)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 52
+triggerall = fvar(12) = 0
+trigger1 = time > 0
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 230 
+triggerall = fvar(5) = 0
+trigger1 = movecontact
+value = 205
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 205
+trigger1 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 1100
+trigger1 = movecontact
+value = 750
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = prevstateno = 750
+triggerall = stateno = 1
+trigger1 = time 
+value = 501
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = prevstateno = 501
+triggerall = stateno = 1
+trigger1 = time 
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 220
+triggerall = fvar(12) = 0
+;trigger1 = anim = 1101 
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = fvar(12) = 0
+triggerall = stateno = 50
+trigger1 = time
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 52
+triggerall = fvar(12) = 1
+trigger1 = time
+value = 100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 100
+triggerall = fvar(12) = 1
+trigger1 = time
+value = 40000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 50
+trigger1 = time = 4
+value = 600
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 600
+trigger1 = movecontact
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 610
+trigger1 = movecontact > 2
+value = 620
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 620
+trigger1 = movecontact > 5
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = stateno = 52
+triggerall = fvar(12) = 2
+trigger1 = time
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = fvar(12) = 2
+triggerall = stateno = 220
+triggerall = p2dist x < 88
+trigger1 = movecontact
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 51
+triggerall = p2dist x > 87
+triggerall = fvar(12) = 2
+triggerall = stateno = 220
+trigger1 = movecontact
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 51
+trigger1 = stateno = 1120 && animtime = 0
+trigger2 = stateno = 1300 && animtime = 0
+;trigger2 = stateno = 230 && p2dist x > 105
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Fatal Mid Combo NM  (gain 8 stocks)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 420
+triggerall = fvar(14) = 0
+trigger1 = animtime = 0
+value = 100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 100 || stateno = 101
+triggerall = fvar(14) = 0
+triggerall = p2dist x < 65
+trigger1 = time
+value = 205
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 205
+trigger1 = movecontact
+value = 1000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 1000
+triggerall = animelemtime(10) >= 1
+triggerall = fvar(14) = 1
+trigger1 = time 
+value = 100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 100
+triggerall = fvar(14) = 1
+trigger1 = time   
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 225
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 225
+triggerall = fvar(14) = 1
+trigger1 = movecontact
+value = 1000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 1000
+triggerall = animelemtime(10) >= 1
+triggerall = fvar(14) = 2
+trigger1 = time
+value = 100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 100
+triggerall = fvar(14) = 2
+trigger1 = time 
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 210
+triggerall = fvar(14) = 2
+trigger1 = movecontact
+value = 225
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 225
+triggerall = fvar(14) = 2
+trigger1 = movecontact
+value = 1100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 1100
+trigger1 = movecontact
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = fvar(5) > 0
+triggerall = fvar(14) = 2
+triggerall = stateno = 1
+trigger1 = time
+value = 410
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 410
+trigger1 = movecontact
+value = 220
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = stateno = 220
+triggerall = p2dist x < 78
+trigger1 = movecontact 
+value = 1300
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 60
+triggerall = p2dist x > 77
+triggerall = stateno = 220
+trigger1 = movecontact
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 60
+trigger1 = stateno = 1300 && animtime = 0
+trigger2 = stateno = 1120 && animtime = 0
+;trigger2 = stateno = 230 && p2dist x > 105
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Fatal Mid Combo NM into GA  (25-75% meter, 0 to 2 stocks used)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 420
+triggerall = fvar(26) = 0
+trigger1 = animtime = 0
+value = 100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 100 || stateno = 101
+triggerall = fvar(14) = 0
+triggerall = p2dist x < 75
+triggerall = fvar(26) = 1
+trigger1 = time
+value = 310
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 1
+triggerall = prevstateno = 310
+triggerall = fvar(26) = 1
+trigger1 = time
+value = 100
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 100
+triggerall = fvar(26) = 2
+trigger1 = time > 2
+value = 510
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = prevstateno = 510
+triggerall = stateno = 13
+triggerall = fvar(27) = 0
+trigger1 = time
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 230
+triggerall = fvar(27) = 0
+trigger1 = movecontact
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = prevstateno = 440
+triggerall = stateno = 13
+triggerall = fvar(27) = 1
+trigger1 = time
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 230
+triggerall = fvar(27) = 1
+trigger1 = movecontact
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = prevstateno = 230
+triggerall = stateno = 440
+triggerall = fvar(27) = 2
+trigger1 = movecontact
+trigger1 = animelemtime(11) >= 1
+value = 450
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 450
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+trigger1 = stateno = 1200 
+trigger1 = movecontact = 1
+trigger2 = stateno = 1210
+trigger2 = movecontact 
+trigger2 = animelemtime(19) >= 0
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = prevstateno = 1610 
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 230
+triggerall = prevstateno = 210
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = var(19) != 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = var(19) = 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = var(19) = 2
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 61
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 61
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 3000 && animtime = 0
+trigger3 = stateno = 1500 && animtime = 0
+trigger4 = stateno = 1110
+trigger4 = movecontact
+trigger4 = var(49) = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+
+;===========================================================================
+;------------------------------------Izayoi Fatal Mid Combo GA  (25-75% meter, 0 to 2 stocks used)
+
+;Where the Power at, yo.
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 62
+triggerall = power < 1250 
+trigger1 = stateno = 450
+IgnoreHitPause = 1
+fvar(1) = 20
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = prevstateno != 440
+triggerall = stateno = 450
+triggerall = power > 1245
+trigger1 = movecontact
+value = 310
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = stateno = 1
+triggerall = prevstateno = 310
+trigger1 = time
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = stateno = 440
+triggerall = fvar(5) = 0
+trigger1 = movecontact
+trigger1 = animelemtime(11) >= 1
+value = 450
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = prevstateno = 440
+triggerall = stateno = 450
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+trigger1 = stateno = 1200 
+trigger1 = movecontact = 1
+trigger2 = stateno = 1210
+trigger2 = movecontact 
+trigger2 = animelemtime(19) >= 0
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = stateno = 1610 
+trigger1 = time > 32
+value = 210
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = prevstateno = 1610 
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = var(19) != 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = stateno = 630
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = var(19) = 2
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = var(19) = 2
+triggerall = stateno = 610
+trigger1 = movecontact
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 62
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = power > 2495 && enemy,life < 67
+trigger1 = time
+trigger2 = power > 3995
+trigger2 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 62
+trigger1 = stateno = 1400 && animtime = 0 && power < 3995 && enemy,life > 66
+trigger2 = stateno = 3000 && animtime = 0
+trigger3 = stateno = 1500 && animtime = 0
+trigger4 = stateno = 1110 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Overdrive Combo 1 (1 Stocks Used, 100% meter used, must be less than 50%)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+trigger1 = stateno = 1200 
+trigger1 = movecontact = 1
+trigger2 = stateno = 1210
+trigger2 = movecontact 
+trigger2 = animelemtime(19) >= 0
+value = 1610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = stateno = 1610 
+trigger1 = time > 34
+value = 410
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = prevstateno = 1610 
+triggerall = stateno = 410
+trigger1 = movecontact
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = stateno = 230
+trigger1 = movecontact
+value = 41
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = var(19) != 2
+triggerall = stateno = 50
+triggerall = prevstateno != 900
+trigger1 = time
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = var(19) != 2
+triggerall = stateno = 630
+trigger1 = movecontact
+value = 900
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = var(19) != 2
+triggerall = prevstateno = 900
+triggerall = stateno = 50
+trigger1 = time
+value = 610
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = stateno = 610
+;triggerall = fvar(5) = 10
+triggerall = var(19) != 2
+trigger1 = movecontact
+value = 45
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = var(19) = 2
+triggerall = fvar(5) != 0
+triggerall = stateno = 50
+trigger1 = time
+value = 630;10
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = stateno = 630
+triggerall = var(19) = 2
+trigger1 = movecontact
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = prevstateno = 1400
+triggerall = stateno = 1
+trigger1 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = stateno = 3000
+triggerall = var(49) >= 1
+triggerall = power > 2495
+trigger1 = movecontact
+value = 1650
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 100
+triggerall = stateno = 1 
+triggerall = prevstateno = 1650
+trigger1 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 100
+triggerall = stateno = 3000 
+trigger1 = power < 500
+trigger2 = animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi GA Aegis Overdrive Combo (1 Stocks Used, 100% meter used, must be less than 50%)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 101
+triggerall = stateno = 1300
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1660
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 101
+triggerall = stateno = 50
+triggerall = prevstateno = 1660
+trigger1 = time
+value = 630
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 101
+triggerall = var(19) != 2
+triggerall = stateno = 630
+trigger1 = movecontact
+value = 900
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 101
+triggerall = stateno = 50
+triggerall = prevstateno = 900
+trigger1 = time
+value = 1500
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 101
+triggerall = stateno = 1500
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 101
+triggerall = stateno = 1400
+triggerall = anim = 1401
+triggerall = var(49) >= 1
+trigger1 = animelem = 4
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 101
+triggerall = stateno = 1
+triggerall = prevstateno = 1200 || prevstateno = 1210
+trigger1 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 101
+triggerall = stateno = 3000 
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1650
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 101
+triggerall = stateno = 1 
+triggerall = prevstateno = 1650
+trigger1 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 101
+triggerall = stateno = 3000 
+trigger1 = power < 500
+trigger2 = animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0
+
+;===========================================================================
+;------------------------------------Izayoi Overdrive Corner Combo (4 Stocks Used, 100% meter used, must be less than 50%)
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 210
+trigger1 = movecontact
+value = 1110
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 1110
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1200 + ((numexplod(90000) = 1) * 10)
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = prevstateno = 1200 || prevstateno = 1210
+triggerall = stateno = 1
+trigger1 = time
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = fvar(5) = 0
+triggerall = stateno = 440
+trigger1 = movecontact
+trigger1 = animelemtime(11) >= 1
+value = 900
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = prevstateno = 900
+triggerall = stateno = 1
+trigger1 = time
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 230
+triggerall = fvar(5) = 0
+trigger1 = movecontact
+value = 205
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = var(19) != 2
+triggerall = stateno = 205
+trigger1 = movecontact
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 3000 
+triggerall = var(49) >= 1
+trigger1 = movecontact
+value = 1650
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 1 
+triggerall = prevstateno = 1650
+triggerall = fvar(5) = 100
+trigger1 = time
+value = 3000
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 3000 
+triggerall = var(49) >= 1
+triggerall = fvar(5) = 100
+trigger1 = movecontact
+value = 1650
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = prevstateno = 1650
+triggerall = stateno = 1
+triggerall = fvar(5) = 200
+trigger1 = time
+value = 230
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 230 
+triggerall = fvar(5) = 200
+trigger1 = movecontact
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 440 
+triggerall = fvar(5) = 200
+trigger1 = movecontact
+value = 1010
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 1010 
+triggerall = var(49) >= 1
+triggerall = fvar(5) = 200
+trigger1 = animelemtime(2) = 1
+value = 1650
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+;triggerall = prevstateno = 1650
+triggerall = stateno = 1
+triggerall = fvar(5) = 300
+trigger1 = time
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 440 
+triggerall = fvar(5) = 300
+trigger1 = movecontact
+value = 1010
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 1010 
+triggerall = var(49) >= 1
+triggerall = fvar(5) = 300
+trigger1 = animelemtime(2) = 1
+value = 1650
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+;triggerall = prevstateno = 1650
+triggerall = stateno = 1
+triggerall = fvar(5) = 400
+trigger1 = time
+value = 440
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 440
+triggerall = fvar(5) = 400
+trigger1 = movecontact
+value = 1120
+ctrl = 0
+ignorehitpause = 0
+
+[State 200, 2]
+type = ChangeState
+triggerall = fvar(1) = 102
+triggerall = stateno = 1120
+triggerall = fvar(5) = 400
+trigger1 = movecontact
+value = 1400
+ctrl = 0
+ignorehitpause = 0
+
+;Combo Reset
+[State -2, VarAdd]
+Type = VarSet
+triggerall = fvar(1) = 102
+trigger1 = stateno = 1400 && animtime = 0
+IgnoreHitPause = 1
+fvar(1) = 0

@@ -1,0 +1,83 @@
+;Abstract Reordered: Mario. X = POWER-UP CYCLE. var(27) 0..2 = selected power-up, var(24) burst cooldown.
+;QCF+X = Iceball / Tanooki / Rock Mario,  QCB+X = Thunder / Drill / Yoshi (cycled by tapping X, state 8800).
+[Statedef -2]
+
+[State -2, AR power-up reset]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(27) = 0
+ignorehitpause = 1
+
+[State -2, AR lifebar label]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 35
+ignorehitpause = 1
+
+[State -2, AR lifebar meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = (var(27) + 1) * 1000 / 3
+ignorehitpause = 1
+
+;---------------------------------------------------------------- power-up cycle
+[Statedef 8800]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+anim = 0
+
+[State 8800, cycle]
+type = VarSet
+trigger1 = Time = 0
+var(27) = (var(27) + 1) % 3
+
+[State 8800, flash ice]
+type = PalFX
+trigger1 = Time = 0 && var(27) = 0
+time = 12
+add = 40, 80, 160
+ignorehitpause = 1
+
+[State 8800, flash tanooki]
+type = PalFX
+trigger1 = Time = 0 && var(27) = 1
+time = 12
+add = 120, 70, 0
+ignorehitpause = 1
+
+[State 8800, flash rock]
+type = PalFX
+trigger1 = Time = 0 && var(27) = 2
+time = 12
+add = 70, 70, 70
+ignorehitpause = 1
+
+[State 8800, end]
+type = ChangeState
+trigger1 = Time >= 12
+value = 0
+ctrl = 1
+
+[State -2, AR power gain x1.6]
+type = PowerAdd
+triggerall = !IsHelper
+triggerall = RoundState = 2 && Time > 1 && map(_pw_last) > 0
+trigger1 = power > map(_pw_last) && power - map(_pw_last) < 400
+value = (power - map(_pw_last)) * 0.6000000000000001
+ignorehitpause = 1
+
+[State -2, AR power last]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_pw_last"
+value = power
+ignorehitpause = 1

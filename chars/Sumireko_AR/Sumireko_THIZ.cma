@@ -343,54 +343,6 @@ trigger1 = 1
 var(49) = map(_ar_bshare) - 1
 ignorehitpause = 1
 
-;---------------------------------------------------------------------------
-;=== AR BURST LOGIC ===
-;Abstract Reordered: burst (Kamijo's) - A+B+C while being hit, recharges in 75 s (var(49) counts down from 4500)
-[State -1, AR burst round reset]
-type = VarSet
-triggerall = !ishelper
-trigger1 = RoundState < 2
-var(49) = 0
-
-[State -1, AR burst recharge]
-type = VarAdd
-triggerall = !ishelper
-trigger1 = RoundState = 2
-trigger1 = var(49) > 0
-var(49) = -1
-ignorehitpause = 1
-
-[State -1, AR burst comeback]
-type = VarAdd
-triggerall = !ishelper
-triggerall = var(49) > 0
-trigger1 = movetype = H
-trigger1 = Life < fvar(33)
-trigger1 = fvar(31) - Life > LifeMax * 0.15
-var(49) = -30
-ignorehitpause = 1
-
-[State -1, AR burst comeback clamp]
-type = VarSet
-triggerall = !ishelper
-trigger1 = var(49) < 0
-var(49) = 0
-ignorehitpause = 1
-
-[State -1, AR burst combo start]
-type = VarSet
-triggerall = !ishelper
-trigger1 = movetype != H
-fvar(31) = Life
-ignorehitpause = 1
-
-[State -1, AR burst last life]
-type = VarSet
-triggerall = !ishelper
-trigger1 = 1
-fvar(33) = Life
-ignorehitpause = 1
-
 [State -1, AR burst]
 type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
@@ -482,7 +434,7 @@ ignorehitpause = 1
 type = ChangeState
 value = 4000
 triggerall = !ishelper
-triggerall = (ctrl) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (var(1))) || var(1)
+triggerall = (ctrl) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (var(1))) || var(1)
 triggerall = statetype != A
 triggerall = power >= 3000   ;AR: Level 3 = 236236 + C
 ;trigger1 = AILevel <= 0
@@ -497,7 +449,7 @@ type = ChangeState
 value = 1400
 triggerall = !ishelper
 triggerall = statetype!=A
-triggerall = ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1100,1199]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1100,1199]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
 ;trigger1 = AILevel <= 0
 trigger1 = numHelper(10371)
 trigger1 = (helper(10371),var(59)&(2**3)) > 0;command="rDP"
@@ -524,7 +476,7 @@ trigger2 = (var(10) := 2)||1
 type = ChangeState
 value = 2100
 triggerall = !ishelper
-triggerall = (ctrl) || (var(52)=2 && var(2)=1 && (stateno!=[2100,2100]))||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,625]) && (var(1))) || var(1)
+triggerall = (ctrl) || (var(52)=2 && var(2)=1 && (stateno!=[2100,2100]))||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,625]) && (var(1))) || var(1)
 triggerall = statetype != A
 triggerall = power >= 1000 || (var(57)>0 && var(52)=1)|| (var(57)>0 && var(52)=2)
 ;trigger1 = AILevel <= 0;
@@ -538,7 +490,7 @@ trigger1 = (helper(10371),var(0)&903) > 0;command="x/y/z"/command="release_x/y/z
 type = ChangeState
 value = 2000
 triggerall = !ishelper
-triggerall = (ctrl) || (var(52)=2 && var(2)=1 && (stateno!=[2000,2002])) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,625]) && movecontact) || var(1)
+triggerall = (ctrl) || (var(52)=2 && var(2)=1 && (stateno!=[2000,2002])) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,625]) && movecontact) || var(1)
 triggerall = cond(numhelper(22000),cond(numhelper(22000)=1,(helper(22000),stateno=999),0),1)
 triggerall = statetype != A
 triggerall = power >= 1000 || (var(57)>0 && var(52)=1) || (var(57)>0 && var(52)=2)
@@ -580,7 +532,7 @@ type = ChangeState
 value = 1000
 triggerall = !ishelper
 triggerall = statetype!=A
-triggerall = ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1000,1099]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1000,1099]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
 triggerall = cond(numhelper(21000),cond(numhelper(21000)=1,(helper(21000),stateno=999),0),1)
 ;trigger1 = AILevel <= 0 ;AI Off
 trigger1 = numhelper(10371)
@@ -609,7 +561,7 @@ type = ChangeState
 value = 1100
 triggerall = !ishelper
 triggerall = statetype!=A
-triggerall = ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1100,1199]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1100,1199]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
 triggerall = cond(numhelper(21100),cond(numhelper(21100)=1,(helper(21100),stateno=999),0),1)
 triggerall = cond(numhelper(21101),cond(numhelper(21101)=1,(helper(21101),stateno=999),0),1)
 triggerall = cond(numhelper(21102),cond(numhelper(21102)=1,(helper(21102),stateno=999),0),1)
@@ -642,7 +594,7 @@ type = ChangeState
 value = 1500+10*(stateno=1500)
 triggerall = !ishelper
 triggerall = statetype!=A
-triggerall = (stateno=1500 && (animelemno(0)=[5,16]) && cond(numhelper(21500),(helper(21500),stateno=21501)||((helper(21500),stateno=21502)&&(helper(21500),movecontact)),0)) || ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1500,1599]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = (stateno=1500 && (animelemno(0)=[5,16]) && cond(numhelper(21500),(helper(21500),stateno=21501)||((helper(21500),stateno=21502)&&(helper(21500),movecontact)),0)) || ctrl || cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1500,1599]),1,0) ||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
 triggerall = (stateno=1500 && (animelemno(0)=[5,16]) && cond(numhelper(21500),(helper(21500),stateno=21501)||((helper(21500),stateno=21502)&&(helper(21500),movecontact)),0)) || cond(numhelper(21500),cond(numhelper(21500)=1,(helper(21500),stateno=999),0),1)
 ;trigger1 = AILevel <= 0 ;AI Off
 trigger1 = numhelper(10371)
@@ -671,7 +623,7 @@ type = ChangeState
 value = 1300
 triggerall = !ishelper
 triggerall = statetype=A
-triggerall = ctrl|| cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1300,1399]),1,0)||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = ctrl|| cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1300,1399]),1,0)||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
 triggerall = cond(numhelper(21300),cond(numhelper(21300)=1,(helper(21300),stateno=999),0),1)
 ;trigger1 = AILevel <= 0 ;AI Off
 trigger1 = numhelper(10371)
@@ -700,7 +652,7 @@ type = ChangeState
 value = 1200
 triggerall = !ishelper
 triggerall = statetype!=A
-triggerall = ctrl|| cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1200,1299]),1,0)||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = ctrl|| cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1200,1299]),1,0)||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
 triggerall = cond(numhelper(21200),cond(numhelper(21200)=1,(helper(21200),stateno=999),0),1)
 ;trigger1 = AILevel <= 0 ;AI Off
 trigger1 = numhelper(10371)
@@ -731,12 +683,39 @@ triggerall = !ishelper
 triggerall = (Statetype != A)
 triggerall = !(helper(10371), command = "holdfwd") && !(helper(10371), command = "holdback")   ;AR: F/B + X dashes
 triggerall = fvar(15) >= 500.0 && numhelper(21800) = 0   ;AR: two charges
-triggerall = ctrl|| cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1800,1899]),1,0)||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
+triggerall = ctrl|| cond((var(52)=2&&var(57)>0&&var(3)<2)&&var(1)&&(stateno!=[1800,1899]),1,0)||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [200,725]) && (movecontact||var(1)))
 ;trigger1 = AILevel <= 0
 trigger1 = numHelper(10371)
 trigger1 = (helper(10371),var(0)&((2**4)|(2**11)))>0 ;Command="a"
 ; AI SHIT:
 
+
+; Abstract Reordered: 8-way air dash. X in the air + a direction. Also cancels j.C on hit or block.
+[State -1, AR air dash floor window]
+type = MapAdd
+triggerall = !ishelper
+trigger1 = map(sm_gd) > 0
+map = "sm_gd"
+value = -1
+ignorehitpause = 1
+
+[State -1, AR air dash count reset]
+type = MapSet
+triggerall = !ishelper
+trigger1 = (statetype != A && map(sm_gd) <= 0) || movetype = H
+map = "sm_ad"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR 8-way air dash]
+type = ChangeState
+value = 7800
+triggerall = !ishelper && roundstate = 2 && numHelper(10371)
+triggerall = map(sm_ad) < 2
+triggerall = (statetype = A && pos y < -15) || (statetype != A && map(sm_gd) > 0)
+triggerall = (helper(10371),var(0)&((2**4)|(2**11)))>0
+trigger1 = ctrl
+trigger2 = stateno = 620 && movecontact
 
 ;===========================================================================
 ; Sumireko's Basics
@@ -819,7 +798,7 @@ type = ChangeState
 value = 810
 triggerall = !ishelper
 triggerall = statetype = A
-triggerall = ctrl||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [600,610]) && (movecontact||var(1)))
+triggerall = ctrl||(stateno=100&&animelemtime(3)>1)||(stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)||stateno = 101||stateno = 106|| stateno = 40 || stateno = 52 || ((stateno = [600,610]) && (movecontact||var(1)))
 ;trigger1 = AILevel <= 0
 triggerall = p2bodydist X <= 15
 triggerall = (p2statetype = A);
@@ -965,7 +944,7 @@ type = ChangeState
 value = 625
 triggerall = !ishelper
 triggerall = statetype = A
-triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1) || ((stateno=600||stateno=610||stateno=620) && movecontact)
+triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1) || ((stateno=600||stateno=610||stateno=620) && movecontact)
 ;trigger1 = AILevel <= 0 ;AI Off
 trigger1 = numHelper(10371)
 trigger1 = (helper(10371),var(0)&((2**2)|(2**9)))>0 ;Command="z"
@@ -979,7 +958,7 @@ type = ChangeState
 value = 620
 triggerall = !ishelper
 triggerall = statetype = A
-triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1) || ((stateno = 600) && movecontact) || (stateno = 610 && movecontact) ;Type-I Chaining
+triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1) || ((stateno = 600) && movecontact) || (stateno = 610 && movecontact) ;Type-I Chaining
 ;trigger1 = AILevel <= 0 ;AI Off
 trigger1 = numHelper(10371)
 trigger1 = (helper(10371),var(0)&((2**2)|(2**9)))>0 ;Command="z"
@@ -992,7 +971,7 @@ type = ChangeState
 value = 610
 triggerall = !ishelper
 triggerall = statetype = A
-triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1) || (stateno = 600 && movecontact)
+triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1) || (stateno = 600 && movecontact)
 ;trigger1 = AILevel <= 0 ;AI Off
 trigger1 = numHelper(10371)
 trigger1 = (helper(10371),var(0)&((2**1)|(2**8)))>0 ;Command="y"
@@ -1011,7 +990,7 @@ type = ChangeState
 value = 600
 triggerall = !ishelper
 triggerall = statetype = A
-triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)
+triggerall = ctrl || (stateno=105&&animelemtime(3)>1)||(stateno=110&&animelemtime(3)>1)||(stateno=115&&animelemtime(3)>1)||(stateno=7800&&animelemtime(3)>1)
 ;trigger1 = AILevel <= 0 ;AI Off
 trigger1 = numHelper(10371)
 trigger1 = (helper(10371),var(0)&((2**0)|(2**7)))>0 ;Command="x"

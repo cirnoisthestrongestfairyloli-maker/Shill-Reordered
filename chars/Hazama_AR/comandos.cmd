@@ -79,27 +79,17 @@ time = 10
 ;-| 2/3 Button Combination |-----------------------------------------------
 [Command]
 name = "recovery"
-command = x
+command = a+b
 time = 1
 
 [Command]
 name = "recovery"
-command = c
+command = b+c
 time = 1
 
 [Command]
 name = "recovery"
-command = a
-time = 1
-
-[Command]
-name = "recovery"
-command = b
-time = 1
-
-[Command]
-name = "recovery"
-command = y
+command = a+c
 time = 1
 
 [Command]

@@ -327,45 +327,17 @@ time = 14
 
 [Command]
 name = "recovery";Required (do not remove)
-command = a
+command = a+b
 time = 1
 
 [Command]
 name = "recovery";Required (do not remove)
-command = b
+command = b+c
 time = 1
 
 [Command]
 name = "recovery";Required (do not remove)
-command = c
-time = 1
-
-[Command]
-name = "recovery";Required (do not remove)
-command = /$F,a
-time = 1
-
-[Command]
-name = "recovery";Required (do not remove)
-command = /$B,a
-time = 1
-
-[Command]
-name = "recovery";Required (do not remove)
-command = /$F,b
-time = 1
-[Command]
-name = "recovery";Required (do not remove)
-command = /$B,b
-time = 1
-
-[Command]
-name = "recovery";Required (do not remove)
-command = /$F,c
-time = 1
-[Command]
-name = "recovery";Required (do not remove)
-command = /$B,c
+command = a+c
 time = 1
 
 ;-| Dir + Button |---------------------------------------------------------

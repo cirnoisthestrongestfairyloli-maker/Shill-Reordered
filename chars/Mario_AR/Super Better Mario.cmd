@@ -1713,6 +1713,16 @@ trigger9 = stateno = 440 && movecontact && time >=2
 trigger10 = stateno = 1300 && movecontact && time >= 10
 ;---------------------------------------------------------------------------
 ;F.L.U.D.D Overdrive
+[State -1, SMBZ-Styled Combo (AIR)]
+type = ChangeState
+value = 3110
+Triggerall = var(59) <= 0
+triggerall = power>=1000
+triggerall = command = "SMBZ-Styled Combo(?)"
+triggerall = statetype = A
+trigger1 = ctrl
+trigger2 = (stateno = [600,699]) && MoveType = A && movecontact && time >= 2
+
 [State -1, F.L.U.D.D Overdrive]
 type = ChangeState
 value = 3700
@@ -2166,6 +2176,8 @@ triggerall = var(22) < 3 || EnemyNear, MoveType != H   ;max 3 ground pounds per 
 triggerall = command = "Ground Pound"
 trigger1 = statetype = A
 trigger1 = ctrl
+trigger2 = (stateno = [110,116]) && time >= 3
+trigger3 = (stateno = [600,2999]) && stateno != [2400,2401] && statetype = A && MoveType = A && movecontact   ;pound out of any connected air move
 ;---------------------------------------------------------------------------
 ; Taunt
 [State -1, Taunt]
@@ -2402,6 +2414,7 @@ triggerall = Var(59) <= 0
 triggerall = command = "x"
 trigger1 = statetype = A
 trigger1 = ctrl
+trigger2 = (stateno = [110,116]) && time >= 3   ;attack during air dash
 
 ;---------------------------------------------------------------------------
 ; Jump Medium Punch
@@ -2414,6 +2427,7 @@ trigger1 = statetype = A
 trigger1 = ctrl
 trigger2 = stateno = 600 && movecontact && time >=2
 trigger3 = stateno = 630 && movecontact && time >=2
+trigger4 = (stateno = [110,116]) && time >= 3   ;attack during air dash
 ;---------------------------------------------------------------------------
 ; Jump Strong Punch
 [State -1, Jump Strong Punch]
@@ -2427,6 +2441,7 @@ trigger2 = stateno = 600 && movecontact && time >=2
 trigger3 = stateno = 610 && movecontact && time >=2
 trigger4 = stateno = 630 && movecontact && time >=2
 trigger5 = stateno = 640 && movecontact && time >=2
+trigger6 = (stateno = [110,116]) && time >= 3   ;attack during air dash
 ;---------------------------------------------------------------------------
 ; Jump Light Kick
 [State -1, Jump Light Kick]
@@ -2437,6 +2452,7 @@ triggerall = command = "a"
 trigger1 = statetype = A
 trigger1 = ctrl
 trigger2 = stateno = 600 && movecontact && time >=2
+trigger3 = (stateno = [110,116]) && time >= 3   ;attack during air dash
 ;---------------------------------------------------------------------------
 ; Jump Medium Kick
 [State -1, Jump Medium Kick]
@@ -2449,6 +2465,7 @@ trigger1 = ctrl
 trigger2 = stateno = 600 && movecontact && time >=2
 trigger3 = stateno = 610 && movecontact && time >=2
 trigger4 = stateno = 630 && movecontact && time >=2
+trigger5 = (stateno = [110,116]) && time >= 3   ;attack during air dash
 ;---------------------------------------------------------------------------
 ; Jump Strong Kick
 [State -1, Jump Strong Kick]
@@ -2462,6 +2479,7 @@ trigger2 = stateno = 600 && movecontact && time >=2
 trigger3 = stateno = 610 && movecontact && time >=2
 trigger4 = stateno = 630 && movecontact && time >=2
 trigger5 = stateno = 640 && movecontact && time >=2
+trigger6 = (stateno = [110,116]) && time >= 3   ;attack during air dash
 ;---------------------------------------------------------------------------
 ;---------------------------------------------------------------------------
 [State -1, Lie Down Forward Recovery Roll]

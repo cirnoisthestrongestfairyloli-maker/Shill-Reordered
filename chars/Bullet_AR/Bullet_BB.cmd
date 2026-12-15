@@ -105,17 +105,17 @@ time = 1
 ;-| Single Button |---------------------------------------------------------
 [Command]
 name = "recovery"
-command = /c
+command = a+b
 time = 1
 
 [Command]
 name = "recovery"
-command = /a
+command = b+c
 time = 1
 
 [Command]
 name = "recovery"
-command = /b
+command = a+c
 time = 1
 
 [Command]

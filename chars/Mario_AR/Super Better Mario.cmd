@@ -211,12 +211,12 @@ time = 40
 
 [command]
 name = "Super Hammer"
-command = D,DF,F,D,DF,F, a, b
+command = D,DF,F,D,DF,F, a, /b
 time = 40
 
 [command]
 name = "Super Hammer"
-command = D,DF,F,D,DF,F, b, a
+command = D,DF,F,D,DF,F, b, /a
 time = 40
 
 [command]
@@ -226,12 +226,12 @@ time = 40
 
 [command]
 name = "SMBZ-Styled Combo(?)"
-command = D,DF,F,D,DF,F, b, c
+command = D,DF,F,D,DF,F, b, /c
 time = 40
 
 [command]
 name = "SMBZ-Styled Combo(?)"
-command = D,DF,F,D,DF,F, c, b
+command = D,DF,F,D,DF,F, c, /b
 time = 40
 
 [command]
@@ -241,12 +241,12 @@ time = 40
 
 [command]
 name = "F.L.U.D.D Overdrive"
-command = D,DB,B,D,DB,B, a, b
+command = D,DB,B,D,DB,B, a, /b
 time = 40
 
 [command]
 name = "F.L.U.D.D Overdrive"
-command = D,DB,B,D,DB,B, b, a
+command = D,DB,B,D,DB,B, b, /a
 time = 40
 
 [command]
@@ -256,12 +256,12 @@ time = 40
 
 [command]
 name = "Boomerang Cappy"
-command = D,DB,B,D,DB,B, b, c
+command = D,DB,B,D,DB,B, b, /c
 time = 40
 
 [command]
 name = "Boomerang Cappy"
-command = D,DB,B,D,DB,B, c, b
+command = D,DB,B,D,DB,B, c, /b
 time = 40
 
 [command]
@@ -271,12 +271,12 @@ time = 40
 
 [command]
 name = "Hammer Mario"
-command = D,DF,F,D,DF,F,x, b
+command = D,DF,F,D,DF,F,x, /b
 time = 40
 
 [command]
 name = "Hammer Mario"
-command = D,DF,F,D,DF,F,b, x
+command = D,DF,F,D,DF,F,b, /x
 time = 40
 
 [command]
@@ -286,12 +286,12 @@ time = 40
 
 [command]
 name = "Heavy Thunderstorm"
-command = D,DF,F,D,DF,F,x, c
+command = D,DF,F,D,DF,F,x, /c
 time = 40
 
 [command]
 name = "Heavy Thunderstorm"
-command = D,DF,F,D,DF,F,c, x
+command = D,DF,F,D,DF,F,c, /x
 time = 40
 
 [command]
@@ -301,12 +301,12 @@ time = 40
 
 [command]
 name = "Mario Finale"
-command = D,DB,B,D,DB,B,x, b
+command = D,DB,B,D,DB,B,x, /b
 time = 40
 
 [command]
 name = "Mario Finale"
-command = D,DB,B,D,DB,B,b, x
+command = D,DB,B,D,DB,B,b, /x
 time = 40
 
 [command]
@@ -316,12 +316,12 @@ time = 40
 
 [command]
 name = "Rainbow Star"
-command = D,DB,B,D,DB,B,x, c
+command = D,DB,B,D,DB,B,x, /c
 time = 40
 
 [command]
 name = "Rainbow Star"
-command = D,DB,B,D,DB,B,c, x
+command = D,DB,B,D,DB,B,c, /x
 time = 40
 
 
@@ -1602,9 +1602,7 @@ value = 2000
 trigger1 = Command = "Super Jump"
 trigger1 = ctrl && statetype != A
 trigger2 = stateno = 420 || stateno = 421
-trigger2 = movehit   ;2C auto super jump on hit
-trigger3 = stateno = 420 || stateno = 421
-trigger3 = (movecontact) && (command = "holdup")
+trigger2 = (movecontact) && (command = "holdup")
 ;---------------------------------------------------------------------------
 ; Power Charge
 [State -1, Power Charge]
@@ -1678,7 +1676,7 @@ trigger1 = ctrl
 [State -1, Super Hammer]
 type = ChangeState
 value = 3000
-trigger20 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
+trigger11 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "Super Hammer"
@@ -1698,7 +1696,7 @@ trigger10 = stateno = 1300 && movecontact && time >= 10
 [State -1, SMBZ-Styled Combo(?)]
 type = ChangeState
 value = 3100
-trigger20 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
+trigger11 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "SMBZ-Styled Combo(?)"
@@ -1718,7 +1716,7 @@ trigger10 = stateno = 1300 && movecontact && time >= 10
 [State -1, F.L.U.D.D Overdrive]
 type = ChangeState
 value = 3700
-trigger20 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
+trigger2 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "F.L.U.D.D Overdrive"
@@ -1741,7 +1739,7 @@ trigger1 = ctrl
 [State -1, Boomerang Cappy]
 type = ChangeState
 value = 3800
-trigger20 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
+trigger2 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "Boomerang Cappy"
@@ -1753,7 +1751,7 @@ trigger1 = ctrl
 [State -1, Hammer Mario]
 type = ChangeState
 value = 3200
-trigger20 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
+trigger2 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
 Triggerall = var(59) <= 0
 triggerall = power>=1500
 triggerall = command = "Hammer Mario"
@@ -1766,7 +1764,7 @@ trigger1 = ctrl
 [State -1, Heavy Thunderstorm]
 type = ChangeState
 value = 3300
-trigger20 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
+trigger2 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
 Triggerall = var(59) <= 0
 triggerall = power>=1500
 triggerall = command = "Heavy Thunderstorm"
@@ -1779,7 +1777,7 @@ trigger1 = ctrl
 [State -1, Rainbow Star]
 type = ChangeState
 value = 3400
-trigger20 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
+trigger2 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
 triggerall = !var(11)
 triggerall = !var(12)
 triggerall = !var(13)
@@ -1794,7 +1792,7 @@ trigger1 = ctrl
 [State -1, Mario Finale]
 type = ChangeState
 value = 3500
-trigger20 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
+trigger2 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
 Triggerall = var(59) <= 0
 triggerall = power>=2000
 triggerall = command = "Mario Finale"
@@ -2164,7 +2162,7 @@ triggerall = numhelper(2310) = 0
 type = ChangeState
 value = 2400
 triggerall = Var(59) <= 0
-triggerall = var(22) < 2 || EnemyNear, MoveType != H   ;max 2 ground pounds per combo
+triggerall = var(22) < 3 || EnemyNear, MoveType != H   ;max 3 ground pounds per combo
 triggerall = command = "Ground Pound"
 trigger1 = statetype = A
 trigger1 = ctrl

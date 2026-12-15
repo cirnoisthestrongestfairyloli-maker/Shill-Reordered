@@ -207,42 +207,122 @@ command = x+y+z+a+b+c+s
 [command]
 name = "Super Hammer"
 command = D, DF, F, a+b
-time = 15
+time = 30
+
+[command]
+name = "Super Hammer"
+command = D, DF, F, a, b
+time = 30
+
+[command]
+name = "Super Hammer"
+command = D, DF, F, b, a
+time = 30
 
 [command]
 name = "SMBZ-Styled Combo(?)"
 command = D, DF, F, b+c
-time = 15
+time = 30
+
+[command]
+name = "SMBZ-Styled Combo(?)"
+command = D, DF, F, b, c
+time = 30
+
+[command]
+name = "SMBZ-Styled Combo(?)"
+command = D, DF, F, c, b
+time = 30
 
 [command]
 name = "F.L.U.D.D Overdrive"
 command = D, DB, B, a+b
-time = 15
+time = 30
+
+[command]
+name = "F.L.U.D.D Overdrive"
+command = D, DB, B, a, b
+time = 30
+
+[command]
+name = "F.L.U.D.D Overdrive"
+command = D, DB, B, b, a
+time = 30
 
 [command]
 name = "Boomerang Cappy"
 command = D, DB, B, b+c
-time = 15
+time = 30
+
+[command]
+name = "Boomerang Cappy"
+command = D, DB, B, b, c
+time = 30
+
+[command]
+name = "Boomerang Cappy"
+command = D, DB, B, c, b
+time = 30
 
 [command]
 name = "Hammer Mario"
 command = D,DF,F,x+b
-time = 15
+time = 30
+
+[command]
+name = "Hammer Mario"
+command = D,DF,F,x, b
+time = 30
+
+[command]
+name = "Hammer Mario"
+command = D,DF,F,b, x
+time = 30
 
 [command]
 name = "Heavy Thunderstorm"
 command = D,DF,F,x+c
-time = 15
+time = 30
+
+[command]
+name = "Heavy Thunderstorm"
+command = D,DF,F,x, c
+time = 30
+
+[command]
+name = "Heavy Thunderstorm"
+command = D,DF,F,c, x
+time = 30
 
 [command]
 name = "Mario Finale"
 command = D,DB,B,x+b
-time = 15
+time = 30
+
+[command]
+name = "Mario Finale"
+command = D,DB,B,x, b
+time = 30
+
+[command]
+name = "Mario Finale"
+command = D,DB,B,b, x
+time = 30
 
 [command]
 name = "Rainbow Star"
 command = D,DB,B,x+c
-time = 15
+time = 30
+
+[command]
+name = "Rainbow Star"
+command = D,DB,B,x, c
+time = 30
+
+[command]
+name = "Rainbow Star"
+command = D,DB,B,c, x
+time = 30
 
 
 ;-| Special Motions |------------------------------------------------------
@@ -1517,7 +1597,9 @@ value = 2000
 trigger1 = Command = "Super Jump"
 trigger1 = ctrl && statetype != A
 trigger2 = stateno = 420 || stateno = 421
-trigger2 = (movecontact) && (command = "holdup")
+trigger2 = movehit   ;2C auto super jump on hit
+trigger3 = stateno = 420 || stateno = 421
+trigger3 = (movecontact) && (command = "holdup")
 ;---------------------------------------------------------------------------
 ; Power Charge
 [State -1, Power Charge]

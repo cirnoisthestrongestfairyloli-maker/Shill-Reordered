@@ -2136,6 +2136,21 @@ trigger1 = 1
 value = 1
 movecamera = 0, 0
 
+[State 806, Gravity]
+type = veladd
+trigger1 = time >= 40
+y = 0.45
+[State 806, Land]
+type = posset
+trigger1 = time >= 50 && pos y >= 0 && vel y > 0
+y = 0
+[State 806, Land]
+type = selfstate
+trigger1 = time >= 50 && pos y >= 0 && vel y > 0
+value = 5110
+ctrl = 0
+
+
 
 ;========< GIGANTIC IMPACT >==========
 ; Gigantic Impact
@@ -2278,6 +2293,21 @@ type = screenbound
 trigger1 = 1
 value = 1
 movecamera = 0, 0
+
+[State 811, Gravity]
+type = veladd
+trigger1 = time >= 40
+y = 0.45
+[State 811, Land]
+type = posset
+trigger1 = time >= 50 && pos y >= 0 && vel y > 0
+y = 0
+[State 811, Land]
+type = selfstate
+trigger1 = time >= 50 && pos y >= 0 && vel y > 0
+value = 5110
+ctrl = 0
+
 
 
 ;===========< Target Escaped >==========

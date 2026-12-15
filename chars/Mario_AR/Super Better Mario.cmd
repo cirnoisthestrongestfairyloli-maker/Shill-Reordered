@@ -881,7 +881,7 @@ ignorehitpause = 1
 type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
-triggerall = command = "ar_burst"
+triggerall = command = "ar_parry"
 triggerall = var(24) = 0
 triggerall = RoundState = 2
 triggerall = Alive
@@ -1678,6 +1678,7 @@ trigger1 = ctrl
 [State -1, Super Hammer]
 type = ChangeState
 value = 3000
+trigger20 = (stateno = [200,699]) && movecontact && time >= 2   ;super off normals
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "Super Hammer"
@@ -1697,6 +1698,7 @@ trigger10 = stateno = 1300 && movecontact && time >= 10
 [State -1, SMBZ-Styled Combo(?)]
 type = ChangeState
 value = 3100
+trigger20 = (stateno = [200,699]) && movecontact && time >= 2   ;super off normals
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "SMBZ-Styled Combo(?)"
@@ -1716,6 +1718,7 @@ trigger10 = stateno = 1300 && movecontact && time >= 10
 [State -1, F.L.U.D.D Overdrive]
 type = ChangeState
 value = 3700
+trigger20 = (stateno = [200,699]) && movecontact && time >= 2   ;super off normals
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "F.L.U.D.D Overdrive"
@@ -1738,6 +1741,7 @@ trigger1 = ctrl
 [State -1, Boomerang Cappy]
 type = ChangeState
 value = 3800
+trigger20 = (stateno = [200,699]) && movecontact && time >= 2   ;super off normals
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "Boomerang Cappy"
@@ -1749,6 +1753,7 @@ trigger1 = ctrl
 [State -1, Hammer Mario]
 type = ChangeState
 value = 3200
+trigger20 = (stateno = [200,699]) && movecontact && time >= 2   ;super off normals
 Triggerall = var(59) <= 0
 triggerall = power>=1500
 triggerall = command = "Hammer Mario"
@@ -1761,6 +1766,7 @@ trigger1 = ctrl
 [State -1, Heavy Thunderstorm]
 type = ChangeState
 value = 3300
+trigger20 = (stateno = [200,699]) && movecontact && time >= 2   ;super off normals
 Triggerall = var(59) <= 0
 triggerall = power>=1500
 triggerall = command = "Heavy Thunderstorm"
@@ -1773,6 +1779,7 @@ trigger1 = ctrl
 [State -1, Rainbow Star]
 type = ChangeState
 value = 3400
+trigger20 = (stateno = [200,699]) && movecontact && time >= 2   ;super off normals
 triggerall = !var(11)
 triggerall = !var(12)
 triggerall = !var(13)
@@ -1787,6 +1794,7 @@ trigger1 = ctrl
 [State -1, Mario Finale]
 type = ChangeState
 value = 3500
+trigger20 = (stateno = [200,699]) && movecontact && time >= 2   ;super off normals
 Triggerall = var(59) <= 0
 triggerall = power>=2000
 triggerall = command = "Mario Finale"
@@ -2156,6 +2164,7 @@ triggerall = numhelper(2310) = 0
 type = ChangeState
 value = 2400
 triggerall = Var(59) <= 0
+triggerall = var(22) < 2 || EnemyNear, MoveType != H   ;max 2 ground pounds per combo
 triggerall = command = "Ground Pound"
 trigger1 = statetype = A
 trigger1 = ctrl

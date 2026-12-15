@@ -601,7 +601,7 @@ type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
 triggerall = AILevel = 0   ;players only (his var 59 is Mystic Eyes)
-triggerall = command = "ar_burst"
+triggerall = command = "ar_parry"
 triggerall = var(45) = 0
 triggerall = RoundState = 2
 triggerall = Alive

@@ -1698,20 +1698,12 @@ buffer.time = 8
 
 [Statedef -1]
 
-;Abstract Reordered: grappler kit (new inputs only). HCF + A/B/C = Gigantic Grip (ground) / Snatch (air), run + Y = Rampage Catch
+;Abstract Reordered: grappler kit (new inputs only). HCF + A/B/C = Gigantic Grip (ground), run + Y = Rampage Catch
 [State -1, AR Gigantic Grip]
 type = changestate
 value = 7770
 triggerall = !AIlevel
 triggerall = roundstate = 2 && statetype = S && ctrl
-triggerall = command = "ar_grabhcf_a" || command = "ar_grabhcf_b" || command = "ar_grabhcf_c"
-trigger1 = 1
-
-[State -1, AR Gigantic Snatch]
-type = changestate
-value = 7771
-triggerall = !AIlevel
-triggerall = roundstate = 2 && statetype = A && ctrl
 triggerall = command = "ar_grabhcf_a" || command = "ar_grabhcf_b" || command = "ar_grabhcf_c"
 trigger1 = 1
 
@@ -1835,7 +1827,7 @@ value = ifelse(StateType = A, 7721, 7720)
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !ishelper
 triggerall = !AIlevel
-triggerall = command = "ar_burst"
+triggerall = command = "ar_parry"
 triggerall = var(41) = 0
 triggerall = RoundState = 2
 triggerall = Alive

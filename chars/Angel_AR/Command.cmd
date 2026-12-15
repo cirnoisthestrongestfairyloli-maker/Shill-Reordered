@@ -736,7 +736,7 @@ ignorehitpause = 1
 type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
-triggerall = command = "ar_burst"
+triggerall = command = "ar_parry"
 triggerall = var(24) = 0
 triggerall = RoundState = 2
 triggerall = Alive

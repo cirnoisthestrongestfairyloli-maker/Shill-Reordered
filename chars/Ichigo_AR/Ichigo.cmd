@@ -741,7 +741,7 @@ type = ChangeState
 value = ifelse(StateType = A, 721, 720)
 triggerall = !ishelper
 triggerall = var(59) != 1
-triggerall = command = "ar_burst"
+triggerall = command = "ar_parry"
 triggerall = var(21) = 0
 triggerall = RoundState = 2
 triggerall = Alive

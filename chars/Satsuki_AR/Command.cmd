@@ -1177,7 +1177,7 @@ trigger2 = (StateNo = [200,499]) && MoveHit && Random < 300
 type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
-triggerall = command = "ar_burst"
+triggerall = command = "ar_parry"
 triggerall = fvar(30) = 0
 triggerall = RoundState = 2
 triggerall = Alive

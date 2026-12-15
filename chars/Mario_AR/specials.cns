@@ -5857,9 +5857,16 @@ trigger1 = animelem = 6
 x = 0
 y = 20
 
+[State 2400, H flag]
+type = VarSet
+trigger1 = time = 0
+v = 29
+value = command = "PoundH"
+
 [State 200, 1]
 type = HitDef
 trigger1 = time = 0
+trigger1 = var(29) != 1
 attr = A, SA			;Attribute: Standing, Normal Attack
 damage = 85, 15			;Damage that move inflicts, guard damage
 animtype = Hard			;Animation type: Light, Medium, Heavy, Back (def: Light)			;Flags on how move is to be guarded against
@@ -5885,6 +5892,43 @@ palfx.time = 10
 palfx.mul = 256,256,256
 palfx.add = 256,256,256
 p2stateno = 1242
+
+[State 200, 1]
+type = HitDef
+trigger1 = time = 0
+trigger1 = var(29) = 1
+attr = A, SA			;Attribute: Standing, Normal Attack
+damage = 85, 15			;Damage that move inflicts, guard damage
+animtype = Hard			;Animation type: Light, Medium, Heavy, Back (def: Light)			;Flags on how move is to be guarded against
+hitflag = MAFD
+Guardflag = HA			;Flags of conditions that move can hit
+priority = 4, Hit			;Attack priority: 0 (least) to 7 (most), 4 default				;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 4, 4			;Time attacker pauses, time opponent shakes
+sparkno = s6200				;Spark anim no (Def: set above)
+sparkxy = -1, 3		;X-offset for the "hit spark" rel. to p2,				;Y-offset for the spark rel. to p1
+hitsound = S1,5			;Sound to play on hit
+guardsound = 6, 0			;Sound to play on guard
+ground.type = high
+ground.slidetime = 12
+ground.hittime  = 15
+ground.velocity = 0,0
+air.velocity = -1.4,-3
+fall = 1
+air.fall = 1
+fall.recover =0
+envshake.time = 14
+envshake.ampl = -10	;X-velocity at which opponent is pushed,
+palfx.time = 10
+palfx.mul = 256,256,256
+palfx.add = 256,256,256
+id = 321   ;AR ground bounce
+
+[State 2400, AR ground bounce]
+type = TargetState
+triggerall = numtarget(321)
+trigger1 = movehit
+value = 5812
+id = 321
 
 [State 191, VelSet]
 type = VelSet

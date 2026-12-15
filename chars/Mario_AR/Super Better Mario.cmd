@@ -432,6 +432,11 @@ command =  ~D, D, b
 time = 10
 
 [command]
+name = "PoundH"
+command =  ~D, D, c
+time = 10
+
+[command]
 name = "Ground Pound"
 command =  ~D, D, c
 time = 10

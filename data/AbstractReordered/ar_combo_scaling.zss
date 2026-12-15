@@ -103,6 +103,17 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 			}
 		}
+		# RAGNA harsher scaling: from hit 3 each hit loses 8% (floor 35%), and a combo that took 12% of life is cut to 70%
+		if numenemy {
+			if enemyNear, name = "Ragna" {
+				if getHitVar(hitcount) > 2 {
+					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.08 * (getHitVar(hitcount) - 2) < 0.35, 0.35, 1 - 0.08 * (getHitVar(hitcount) - 2));
+				}
+				if (map(_ar_comboStartLife) - life) >= lifeMax * 0.12 {
+					map(_ar_scale) := map(_ar_scale) * 0.7;
+				}
+			}
+		}
 		# JOTARO / DIO harsher scaling: from hit 4 each hit loses 6% (floor 45%), and a combo that took 15% of life is cut to 80%
 		if numenemy {
 			if (enemyNear, name = "Jotaro Kujo") || (enemyNear, name = "dio") {

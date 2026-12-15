@@ -326,6 +326,21 @@ name = "Yoshi"
 command = ~D, B, x+y+z+a+b+c+s
 time = 10
 
+[Command]
+name = "DrillL"
+command = ~D, D, a
+time = 10
+
+[Command]
+name = "DrillM"
+command = ~D, D, b
+time = 10
+
+[Command]
+name = "DrillH"
+command = ~D, D, c
+time = 10
+
 [command]
 name = "Ground Pound"
 command =  ~D, D, a
@@ -1987,6 +2002,7 @@ value = ifelse(var(27) = 0, 2100, ifelse(var(27) = 1, 2200, 2300))
 triggerall = NumHelper(2101) = 0
 triggerall = Var(59) <= 0
 triggerall = command = "Thunder"
+triggerall = var(27) != 1   ;power-up 2 has no QCB+X: Drill lives on 22L/M/H
 trigger1 = (statetype = S) && ctrl
 trigger1 = ctrl
 ;---------------------------------------------------------------------------
@@ -2012,6 +2028,30 @@ trigger3 = stateno = 610 && movecontact && time >=2
 trigger4 = stateno = 630 && movecontact && time >=2
 trigger5 = stateno = 640 && movecontact && time >=2
 trigger6 = stateno = 620 && movecontact && time >=2
+;---------------------------------------------------------------------------
+;Drill L (22L)
+[State -1, Drill L]
+type = ChangeState
+value = 2200
+triggerall = Var(59) <= 0
+triggerall = command = "DrillL"
+trigger1 = (statetype = S) && ctrl
+;---------------------------------------------------------------------------
+;Drill M (22M)
+[State -1, Drill M]
+type = ChangeState
+value = 2200
+triggerall = Var(59) <= 0
+triggerall = command = "DrillM"
+trigger1 = (statetype = S) && ctrl
+;---------------------------------------------------------------------------
+;Drill H (22H)
+[State -1, Drill H]
+type = ChangeState
+value = 2200
+triggerall = Var(59) <= 0
+triggerall = command = "DrillH"
+trigger1 = (statetype = S) && ctrl
 ;---------------------------------------------------------------------------
 ;Yoshi
 [State -1, Yoshi]

@@ -52,7 +52,7 @@ local function read(pn)
 	return {
 		tag = tag,
 		dbgSeen = map('ar_dbg_seen') or 0, dbgInfo = map('ar_dbg_info') or 0,
-		burst = (map('ar_bhas') or 0) > 0, cd = map('ar_bcd') or 0,
+		burst = (map('ar_bhas') or 0) > 0, cd = (map('_ar_burstused') or 0) > 0 and 4500 or map('ar_bcd') or 0,
 		label = math.floor(map('ar_mlabel') or 0), meter = map('ar_meter') or 0,
 		w = screenWidth(), h = screenHeight(),
 	}

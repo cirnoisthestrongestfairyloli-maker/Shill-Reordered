@@ -220,12 +220,21 @@ command=/$s
 time=1
 
 [Command]
-name="recovery"
-command=a+b+c
+name = "recovery"
+command = a+b
+time = 1
 
 [Command]
-name="recovery"
-command=z
+name = "recovery"
+command = b+c
+time = 1
+
+[Command]
+name = "recovery"
+command = a+c
+time = 1
+
+
 
 [Command]
 name="AI0"
@@ -600,6 +609,7 @@ type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
 triggerall = command = "ar_burst"
+triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = map(ar_cd) = 0
 triggerall = RoundState = 2
 triggerall = Alive

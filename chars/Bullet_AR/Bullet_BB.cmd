@@ -118,6 +118,9 @@ name = "recovery"
 command = a+c
 time = 1
 
+
+
+
 [Command]
 name = "Throw"
 command = y
@@ -390,7 +393,8 @@ ignorehitpause = 1
 type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
-triggerall = command = "ar_parry"
+triggerall = command = "ar_burst"
+triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = var(44) = 0
 triggerall = RoundState = 2
 triggerall = Alive

@@ -299,33 +299,24 @@ buffer.time = 3
 
 [Command]
 name = "recovery"
-command = x
+command = a+b
 time = 1
 
 [Command]
 name = "recovery"
-command = y
+command = b+c
 time = 1
 
 [Command]
 name = "recovery"
-command = z
+command = a+c
 time = 1
 
-[Command]
-name = "recovery"
-command = a
-time = 1
 
-[Command]
-name = "recovery"
-command = b
-time = 1
 
-[Command]
-name = "recovery"
-command = c
-time = 1
+
+
+
 
 
 
@@ -814,7 +805,8 @@ value = 0
 type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
-triggerall = command = "ar_parry"
+triggerall = command = "BURST"
+triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = fvar(30) = 0
 triggerall = RoundState = 2
 triggerall = Alive

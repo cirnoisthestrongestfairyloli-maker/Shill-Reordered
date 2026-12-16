@@ -66,6 +66,48 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 	}
 	map(_ar_loopHits) := cond(moveType = H, getHitVar(hitcount), 0);
 
+	# ---------------------------------------------------------- four OTGs per combo
+	# each move that hits this player while they are lying down counts once (all its hits); after the
+	# fourth such move has ended, a downed player cannot be hit again until the combo is over
+	if moveType != H {
+		map(_ar_otgMove) := 0;
+		map(_ar_otgN) := 0;
+	} else if map(_ar_wasDown) = 1 && numenemy && (enemyNear, stateNo) + 1 != map(_ar_otgMove) &&
+		(life < map(_ar_otgLife) || getHitVar(hitcount) > map(_ar_otgHits)) {
+		map(_ar_otgMove) := (enemyNear, stateNo) + 1;
+		map(_ar_otgN) := map(_ar_otgN) + 1;
+	}
+	if map(_ar_otgMove) > 0 && numenemy && (enemyNear, stateNo) + 1 != map(_ar_otgMove) {
+		map(_ar_otgMove) := 0;
+	}
+	if alive && moveType = H && stateType = L && map(_ar_otgN) >= 4 && map(_ar_otgMove) = 0 {
+		notHitBy{value: SCA; time: 1}
+	}
+	map(_ar_wasDown) := cond(moveType = H && stateType = L, 1, 0);
+	map(_ar_otgLife) := life;
+	map(_ar_otgHits) := cond(moveType = H, getHitVar(hitcount), 0);
+
+	# ---------------------------------------------------------- burst: once per round
+	# every character's burst command checks this map (training mode gives it back between combos)
+	if ((stateNo = [7750, 7751]) && name != "Broly") || (name = "Broly" && stateNo = [7720, 7721]) ||
+		(name = "Kamijou Touma" && (stateNo = 6300 || stateNo = 6350)) ||
+		((name = "Haruhi Suzumiya" || name = "Akemi-Homura" || name = "Ichigo Kurosaki") && stateNo = [720, 721]) {
+		map(_ar_burstUsed) := 1;
+	}
+
+	# ---------------------------------------------------------- tech: brief invincibility
+	# the whole ground tech and the start of an air tech, plus 6 frames; attacking ends it at once
+	if moveType = A {
+		map(_ar_techInv) := 0;
+	} else if stateNo = [5200, 5201] || (stateNo = 5210 && time <= 14) {
+		map(_ar_techInv) := 6;
+	} else if map(_ar_techInv) > 0 {
+		map(_ar_techInv) := map(_ar_techInv) - 1;
+	}
+	if alive && map(_ar_techInv) > 0 {
+		notHitBy{value: SCA; time: 1}
+	}
+
 	# ---------------------------------------------------------- grab tech: victim
 	# grabbed = being hit while the opponent attacks from a throw state (800-899). A fresh press of Y within
 	# 20 frames (or up to 8 frames before, for both pressing grab together) breaks the grab with no damage.
@@ -100,6 +142,11 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 			velSet{x: -4}
 		}
 	}
+}
+
+# burst is given back at the start of each round (the block above only runs while a round is being fought)
+ignorehitpause if !ishelper && (roundState < 2 || (gameMode = "training" && moveType != H)) {
+	map(_ar_burstUsed) := 0;
 }
 
 #===============================================================================

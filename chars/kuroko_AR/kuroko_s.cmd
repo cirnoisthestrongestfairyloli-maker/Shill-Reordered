@@ -384,34 +384,25 @@ time = 14
 ;------------------------------------------------------------------------------
 ;-| 同時押し |-----------------------------------------------------------------
 [Command]
-name = "recovery"   ;要求済み (キーの変更は可能ですが名前を変えたり無効にしてはいけません)
-command = x
+name = "recovery"
+command = a+b
 time = 1
 
 [Command]
-	name="recovery"
-	command=y
-	Time=1
+name = "recovery"
+command = b+c
+time = 1
 
 [Command]
-	name="recovery"
-	command=z
-	Time=1
+name = "recovery"
+command = a+c
+time = 1
 
-[Command]
-	name="recovery"
-	command=a
-	Time=1
 
-[Command]
-	name="recovery"
-	command=b
-	Time=1
 
-[Command]
-	name="recovery"
-	command=c
-	Time=1
+
+
+
 
 ;------------------------------------------------------------------------------
 ;-| 方向キー＋ボタン |---------------------------------------------------------
@@ -935,7 +926,8 @@ type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
 triggerall = var(59) = 0
-triggerall = command = "ar_parry"
+triggerall = command = "ar_burst"
+triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = var(41) = 0
 triggerall = RoundState = 2
 triggerall = Alive

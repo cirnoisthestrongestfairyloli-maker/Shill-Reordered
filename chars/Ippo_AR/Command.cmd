@@ -338,7 +338,7 @@ time = 10
 
 ;-| 2/3 Button Combination |-----------------------------------------------
 [Command]
-name = "recovery";Required (do not remove)
+name = "recovery"
 command = a+b
 time = 1
 
@@ -352,10 +352,9 @@ name = "recovery"
 command = a+c
 time = 1
 
-[Command]
-name = "recovery"
-command = U, D, U, D, U, D, U, D
-time = 1
+
+
+
 
 [Command]
 name = "pp"
@@ -863,7 +862,8 @@ type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
 triggerall = var(59) = 0
-triggerall = command = "ar_parry"
+triggerall = command = "ar_burst"
+triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = var(44) = 0
 triggerall = RoundState = 2
 triggerall = Alive

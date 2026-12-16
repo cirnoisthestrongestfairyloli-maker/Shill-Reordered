@@ -729,19 +729,22 @@ buffer.time = 2
 
 ;-| 2/3 Button Combination |-----------------------------------------------
 [Command]
-name = "recovery";Required (do not remove)
-command = /a
+name = "recovery"
+command = a+b
 time = 1
-;buffer.time = 1
+
 [Command]
-name = "recovery";Required (do not remove)
-command = /b
+name = "recovery"
+command = b+c
 time = 1
-;buffer.time = 1
+
 [Command]
-name = "recovery";Required (do not remove)
-command = /c
+name = "recovery"
+command = a+c
 time = 1
+
+;buffer.time = 1
+;buffer.time = 1
 ;buffer.time = 1
 
 ;-| Dir + Button |---------------------------------------------------------
@@ -861,6 +864,7 @@ type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
 triggerall = command = "ar_burst"
+triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = var(47) = 0
 triggerall = RoundState = 2
 triggerall = Alive
@@ -1647,7 +1651,7 @@ triggerall = (stateno = 1000 || stateno = 1001) && var(10) >= 2 && movehit
 triggerall = command = "holdup"
 trigger1 = 1
 
-;Abstract Reordered: 8-way air dash. Y in the air + a direction (none = forward). Two per jump. Also cancels air normals on hit or block.
+;(8-way air dash removed; normal forward/back air dash is used)
 [State -1, AR air dash count reset]
 type = MapSet
 triggerall = !ishelper
@@ -1693,21 +1697,11 @@ trigger1 = ifelse((anim != [5,6]), command = "623_Z", command = "421_Z")
 trigger1 = (var(10):=3)||1
 trigger1 = (var(37):=1)+(var(38):=0)||1
 
-[State -1, AR 8-way air dash]
-type = ChangeState
-value = 7820
-triggerall = !ishelper && !AILevel && roundstate = 2
-triggerall = statetype = A && pos y < -15
-triggerall = map(rm_ad) < 2
-triggerall = command = "b" || command = "ar_dash"   ;Y or A+B
-trigger1 = ctrl
-trigger2 = (stateno = [600,629]) && (movecontact || var(1))
-
 ;Abstract Reordered: dash macro, A+B (forward; hold back for a back dash)
 [State -1, AR dash macro fwd]
 type = ChangeState
 value = 100+10*(statetype=A)
-triggerall = !ishelper && !AILevel && roundstate = 2 && statetype != A   ;in the air A+B is the 8-way dash
+triggerall = !ishelper && !AILevel && roundstate = 2   ;A+B dash also works in the air
 triggerall = command = "ar_dash" && command != "holdback"
 triggerall = (stateno!=[100,101]) && stateno!=110 && stateno != 7820
 triggerall = ctrl
@@ -1718,7 +1712,7 @@ trigger1 = var(8):=(cond(statetype!=A,1,3))
 [State -1, AR dash macro back]
 type = ChangeState
 value = 105+10*(statetype=A)
-triggerall = !ishelper && !AILevel && roundstate = 2 && statetype != A   ;in the air A+B is the 8-way dash
+triggerall = !ishelper && !AILevel && roundstate = 2   ;A+B dash also works in the air
 triggerall = command = "ar_dash" && command = "holdback"
 triggerall = (stateno!=[105,106]) && stateno!=115 && stateno != 7820
 triggerall = ctrl

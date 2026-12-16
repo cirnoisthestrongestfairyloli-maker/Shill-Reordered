@@ -353,14 +353,21 @@ command = x+b
 time = 1
 
 [Command]
-name = "recovery"   ;要求済み (キーの変更は可能ですが名前を変えたり無効にしてはいけません)
-command = a+x
+name = "recovery"
+command = a+b
 time = 1
 
 [Command]
-name = "recovery"   ;要求済み (キーの変更は可能ですが名前を変えたり無効にしてはいけません)
-command = z
+name = "recovery"
+command = b+c
 time = 1
+
+[Command]
+name = "recovery"
+command = a+c
+time = 1
+
+
 
 [Command]
 name = "DC"
@@ -741,7 +748,8 @@ type = ChangeState
 value = ifelse(StateType = A, 721, 720)
 triggerall = !ishelper
 triggerall = var(59) != 1
-triggerall = command = "ar_parry"
+triggerall = command = "ar_burst"
+triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = var(21) = 0
 triggerall = RoundState = 2
 triggerall = Alive

@@ -1504,20 +1504,19 @@ time = 10
 
 [Command]
 name = "recovery"
-command = x+y
+command = a+b
 time = 1
+
 [Command]
 name = "recovery"
-command = x+z
+command = b+c
 time = 1
+
 [Command]
 name = "recovery"
-command = y+z
+command = a+c
 time = 1
-[Command]
-name = "recovery"
-command = a+x
-time = 1
+
 
 [Command]
 name = "2p"
@@ -1827,7 +1826,8 @@ value = ifelse(StateType = A, 7721, 7720)
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !ishelper
 triggerall = !AIlevel
-triggerall = command = "ar_parry"
+triggerall = command = "ar_burst"
+triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = var(41) = 0
 triggerall = RoundState = 2
 triggerall = Alive

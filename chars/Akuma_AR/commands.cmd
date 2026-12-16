@@ -796,21 +796,6 @@ time = 20
 
 [Command]
 name = "recovery"
-command = a+b   ;Abstract Reordered
-time = 1
-
-[Command]
-name = "recovery"
-command = b+c   ;Abstract Reordered
-time = 1
-
-[Command]
-name = "recovery"
-command = a+c   ;Abstract Reordered
-time = 1
-
-[Command]
-name = "recovery"
 command = a+b
 time = 1
 
@@ -823,6 +808,12 @@ time = 1
 name = "recovery"
 command = a+c
 time = 1
+
+
+
+
+
+
 
 ;=| Dir + Button |==============================================================
 
@@ -1562,7 +1553,8 @@ ignorehitpause = 1
 type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !IsHelper
-triggerall = command = "ar_parry"
+triggerall = command = "BURST"
+triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = map(ar_bcd) = 0
 triggerall = RoundState = 2
 triggerall = Alive

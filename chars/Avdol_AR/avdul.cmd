@@ -559,14 +559,21 @@ time = 10
 ;------------------------------------------------------------------------------
 
 [Command]
-name = "recovery" ;必須コマンド名
-command = a+b
+name = "recovery"
+command = x+y
 time = 1
 
 [Command]
-name = "recovery" ;必須コマンド名
-command = x+y
+name = "recovery"
+command = y+z
 time = 1
+
+[Command]
+name = "recovery"
+command = x+z
+time = 1
+
+
 
 ;------------------------------------------------------------------------------
 
@@ -891,7 +898,8 @@ ignorehitpause = 1
 type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
-triggerall = command = "ar_parry"
+triggerall = command = "ar_burst"
+triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = var(35) = 0
 triggerall = RoundState = 2
 triggerall = Alive

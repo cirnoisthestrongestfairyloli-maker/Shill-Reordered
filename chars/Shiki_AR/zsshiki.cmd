@@ -194,7 +194,7 @@ time = 5
 
 ;-| 2/3 Button Combination |-----------------------------------------------
 [Command]
-name = "recovery" ;Required (do not remove)
+name = "recovery"
 command = a+b
 time = 1
 
@@ -207,6 +207,9 @@ time = 1
 name = "recovery"
 command = a+c
 time = 1
+
+
+
 
 [Command]
 name = "throw"
@@ -419,20 +422,8 @@ name = "hold_s"
 command = /s
 time = 1
 
-[Command]
-name = "recovery"
-command = /a
-time = 1
 
-[Command]
-name = "recovery"
-command = /b
-time = 1
 
-[Command]
-name = "recovery"
-command = /c
-time = 1
 
 ;-| Hold Dir |--------------------------------------------------------------
 [Command]
@@ -601,7 +592,8 @@ type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
 triggerall = !ishelper
 triggerall = AILevel = 0   ;players only (his var 59 is Mystic Eyes)
-triggerall = command = "ar_parry"
+triggerall = command = "ar_burst"
+triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = var(45) = 0
 triggerall = RoundState = 2
 triggerall = Alive

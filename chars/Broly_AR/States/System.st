@@ -4190,6 +4190,21 @@ value = -ceil(LifeMax * 0.03)
 kill = 0
 ignorehitpause = 1
 
+[State -2, AR armor flash]
+type = PalFX
+trigger1 = HitOverridden
+time = 10
+add = 200, 0, 0
+mul = 256, 160, 160
+ignorehitpause = 1
+
+[State -2, AR armor hitstop]
+type = Pause
+trigger1 = HitOverridden
+time = 6
+movetime = 6
+ignorehitpause = 1
+
 [State -2, AR armor spent]
 type = VarSet
 trigger1 = HitOverridden

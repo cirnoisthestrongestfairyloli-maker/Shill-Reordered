@@ -205,127 +205,45 @@ name = "SUPERSTAR MARIO"
 command = x+y+z+a+b+c+s
 ;-| Super Motions |--------------------------------------------------------
 [command]
-name = "Super Hammer"
-command = D,DF,F,D,DF,F, a+b
-time = 40
-
-[command]
-name = "Super Hammer"
-command = D,DF,F,D,DF,F, a, /b
-time = 40
-
-[command]
-name = "Super Hammer"
-command = D,DF,F,D,DF,F, b, /a
-time = 40
-
-[command]
-name = "SMBZ-Styled Combo(?)"
+name = "Hammer Mario"
 command = D,DF,F,D,DF,F, b+c
 time = 40
 
 [command]
-name = "SMBZ-Styled Combo(?)"
-command = D,DF,F,D,DF,F, b, /c
-time = 40
-
-[command]
-name = "SMBZ-Styled Combo(?)"
-command = D,DF,F,D,DF,F, c, /b
-time = 40
-
-[command]
-name = "F.L.U.D.D Overdrive"
-command = D,DB,B,D,DB,B, a+b
-time = 40
-
-[command]
-name = "F.L.U.D.D Overdrive"
-command = D,DB,B,D,DB,B, a, /b
-time = 40
-
-[command]
-name = "F.L.U.D.D Overdrive"
-command = D,DB,B,D,DB,B, b, /a
-time = 40
-
-[command]
-name = "Boomerang Cappy"
+name = "Mario Finale"
 command = D,DB,B,D,DB,B, b+c
 time = 40
 
 [command]
+name = "Super Hammer"
+command = D,DF,F,D,DF,F, a
+time = 40
+
+[command]
+name = "SMBZ-Styled Combo(?)"
+command = D,DF,F,D,DF,F, b
+time = 40
+
+[command]
+name = "Heavy Thunderstorm"
+command = D,DF,F,D,DF,F, c
+time = 40
+
+[command]
+name = "F.L.U.D.D Overdrive"
+command = D,DB,B,D,DB,B, a
+time = 40
+
+[command]
 name = "Boomerang Cappy"
-command = D,DB,B,D,DB,B, b, /c
-time = 40
-
-[command]
-name = "Boomerang Cappy"
-command = D,DB,B,D,DB,B, c, /b
-time = 40
-
-[command]
-name = "Hammer Mario"
-command = D,DF,F,D,DF,F,x+b
-time = 40
-
-[command]
-name = "Hammer Mario"
-command = D,DF,F,D,DF,F,x, /b
-time = 40
-
-[command]
-name = "Hammer Mario"
-command = D,DF,F,D,DF,F,b, /x
-time = 40
-
-[command]
-name = "Heavy Thunderstorm"
-command = D,DF,F,D,DF,F,x+c
-time = 40
-
-[command]
-name = "Heavy Thunderstorm"
-command = D,DF,F,D,DF,F,x, /c
-time = 40
-
-[command]
-name = "Heavy Thunderstorm"
-command = D,DF,F,D,DF,F,c, /x
-time = 40
-
-[command]
-name = "Mario Finale"
-command = D,DB,B,D,DB,B,x+b
-time = 40
-
-[command]
-name = "Mario Finale"
-command = D,DB,B,D,DB,B,x, /b
-time = 40
-
-[command]
-name = "Mario Finale"
-command = D,DB,B,D,DB,B,b, /x
+command = D,DB,B,D,DB,B, b
 time = 40
 
 [command]
 name = "Rainbow Star"
-command = D,DB,B,D,DB,B,x+c
+command = D,DB,B,D,DB,B, c
 time = 40
 
-[command]
-name = "Rainbow Star"
-command = D,DB,B,D,DB,B,x, /c
-time = 40
-
-[command]
-name = "Rainbow Star"
-command = D,DB,B,D,DB,B,c, /x
-time = 40
-
-
-;-| Special Motions |------------------------------------------------------
 [Command]
 name = "GuardCancel"
 command = x+y+z+a+b+c+s

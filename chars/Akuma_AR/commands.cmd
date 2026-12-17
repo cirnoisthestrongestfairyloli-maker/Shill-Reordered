@@ -1259,6 +1259,12 @@ time = 1
 
 [Command]
 name = "BURST"
+command = y+z
+time = 4
+buffer.time = 4
+
+[Command]
+name = "BURST"
 command = a+b+c
 time = 4
 buffer.time = 4

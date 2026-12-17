@@ -768,6 +768,12 @@ time = 1
 
 [Command]
 name = "ar_burst"
+command = b+c
+time = 4
+buffer.time = 4
+
+[Command]
+name = "ar_burst"
 command = x+y+z
 time = 4
 buffer.time = 4

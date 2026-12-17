@@ -518,6 +518,24 @@ sprpriority = 3
 ownpal = 1
 removeongethit = 1
 
+[State 7730, AR meter drain]
+type = PowerAdd
+trigger1 = 1
+value = -1
+ignorehitpause = 1
+
+[State 7730, AR barrier spent]
+type = MapAdd
+trigger1 = 1
+map = "br_barrier"
+value = 1
+ignorehitpause = 1
+
+[State 7730, Out of meter]
+type = ChangeState
+trigger1 = power < 1 || map(br_barrier) >= 1000
+value = 7732
+
 [State 7730, Glow]
 type = PalFX
 trigger1 = Time % 12 = 0
@@ -553,6 +571,19 @@ stateno = 7731
 time = 1
 ignorehitpause = 1
 
+[State 7731, AR meter drain]
+type = PowerAdd
+trigger1 = 1
+value = -1
+ignorehitpause = 1
+
+[State 7731, AR barrier spent]
+type = MapAdd
+trigger1 = 1
+map = "br_barrier"
+value = 1
+ignorehitpause = 1
+
 [State 7731, Block sound]
 type = PlaySnd
 trigger1 = Time = 0
@@ -585,6 +616,13 @@ movetype = I
 physics  = S
 ctrl     = 0
 velset   = 0, 0
+
+[State 7732, AR barrier reset]
+type = MapSet
+trigger1 = Time = 0
+map = "br_barrier"
+value = 0
+ignorehitpause = 1
 
 [State 7732, Shell off]
 type = RemoveExplod
@@ -751,7 +789,7 @@ poweradd = 18 * !var(20)
 type = varset
 trigger1 = !time
 var(10) = ifelse(command = "ar_grabhcf_c", 2, 1)
-var(61) = ifelse(command = "ar_grabhcf_a", 4, ifelse(command = "ar_grabhcf_b", 6, 8))
+var(61) = 5 + ifelse(command = "ar_grabhcf_a", 4, ifelse(command = "ar_grabhcf_b", 6, 8))   ;AR: +5 startup
 
 [State 7770, Tech window]
 type = varset
@@ -831,7 +869,7 @@ value = 0
 
 [State 7772, Grab]
 type = hitdef
-trigger1 = Time = 7
+trigger1 = Time = 12
 attr = S, NT
 hitflag = M-
 priority = 1, Miss
@@ -847,7 +885,7 @@ fall.recovertime = 120
 
 [State 7772, Brake]
 type = velmul
-trigger1 = Time >= 7
+trigger1 = Time >= 12
 x = 0.6
 
 [State 7772, End]

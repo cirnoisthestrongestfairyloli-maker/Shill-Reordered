@@ -567,6 +567,12 @@ command = ~F, B, DB, D, DF, F, c
 ;Abstract Reordered: burst = A+B+C (all three together)
 [Command]
 name = "ar_burst"
+command = y+z
+time = 4
+buffer.time = 4
+
+[Command]
+name = "ar_burst"
 command = a+b+c
 time = 4
 buffer.time = 4

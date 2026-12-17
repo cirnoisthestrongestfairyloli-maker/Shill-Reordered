@@ -357,6 +357,12 @@ Time = 2
 ;A+B+C = burst, DP + C = Snow Globe, ~F,B,DB,D,DF,F + C = White Night
 [Command]
 name = "BURST"
+command = y+z
+time = 4
+buffer.time = 4
+
+[Command]
+name = "BURST"
 command = a+b+c
 time = 4
 buffer.time = 4

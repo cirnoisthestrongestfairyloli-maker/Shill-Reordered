@@ -365,6 +365,12 @@ Time = 2
 ;DP + C = Strawberry Sunrise (her reversal)
 [Command]
 name = "BURST"
+command = y+z
+time = 4
+buffer.time = 4
+
+[Command]
+name = "BURST"
 command = a+b+c
 time = 4
 buffer.time = 4

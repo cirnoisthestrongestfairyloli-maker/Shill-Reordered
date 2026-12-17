@@ -486,6 +486,12 @@ time = 1
 ; Don't remove the following line. It's required by the CMD standard.
 [Command]
 name = "ar_burst"
+command = y+z
+time = 4
+buffer.time = 4
+
+[Command]
+name = "ar_burst"
 command = a+b+c
 time = 4
 buffer.time = 4

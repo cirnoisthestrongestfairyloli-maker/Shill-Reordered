@@ -2005,11 +2005,28 @@ trigger6 = stateno = 1201 && movecontact && time >= 2
 trigger7 = stateno = 1701 && movecontact && time >= 2
 trigger8 = stateno = 1303 && movecontact && time >= 4
 ;---------------------------------------------------------------------------
+;Abstract Reordered: Luigi assist cooldown and once-per-combo flag
+[State -1, AR Luigi cooldown]
+type = MapAdd
+trigger1 = map(mr_luigi_cd) > 0
+map = "mr_luigi_cd"
+value = -1
+ignorehitpause = 1
+
+[State -1, AR Luigi combo flag reset]
+type = MapSet
+trigger1 = p2movetype != H
+map = "mr_luigi_used"
+value = 0
+ignorehitpause = 1
+
 ;Luigi
 [State -1, Luigi]
 type = ChangeState
 value = 1500
 triggerall = Var(59) <= 0
+triggerall = map(mr_luigi_cd) <= 0   ;Abstract Reordered: 6 second cooldown
+triggerall = !(map(mr_luigi_used) = 1 && p2movetype = H)   ;once per combo
 triggerall = command = "Luigi"
 trigger1 = (statetype = S) && ctrl
 triggerall = numhelper(1501) = 0

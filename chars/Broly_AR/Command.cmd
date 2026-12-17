@@ -2465,7 +2465,7 @@ value = 200
 triggerall = !AIlevel
 triggerall = command = "ar_L" && command != "holdback" && command != "holddown" && statetype != A
 trigger1 = ctrl
-trigger2 = (stateno = 200 || stateno = 230 || stateno = 245) && time >= 10
+trigger2 = ((stateno = 200 && animelemtime(2) >= 0) || ((stateno = 230 || stateno = 245) && time >= 10))
 trigger3 = var(20) && (stateno = [200, 699]) && (movecontact = [1, 32])
 trigger4 = var(20) && (stateno = [1000,1299]) && statetype != A && movecontact
 trigger5 = var(20) && (stateno = [1000,1299]) && statetype != A && numhelper(stateno + 5)
@@ -2502,7 +2502,7 @@ triggerall = !AIlevel
 triggerall = command = "ar_L" && command = "holdback" && command != "holddown" && statetype != A
 trigger1 = ctrl
 trigger2 = (stateno = 200 || stateno = 230) && (movecontact = [1, 32])
-trigger3 = ((stateno = 200 || stateno = 230 || stateno = 245) && time >= 10 || stateno = 215 && time >= 13)
+trigger3 = (((stateno = 200 && animelemtime(2) >= 0) || ((stateno = 230 || stateno = 245) && time >= 10)) || stateno = 215 && time >= 13)
 trigger4 = var(20) && (stateno = [200, 699]) && (movecontact = [1, 32])
 trigger5 = var(20) && (stateno = [1000,1299]) && statetype != A && movecontact
 trigger6 = var(20) && (stateno = [1000,1299]) && statetype != A && numhelper(stateno + 5)
@@ -2538,7 +2538,7 @@ value = 230
 triggerall = !AIlevel
 triggerall = command = "ar_L" && command = "holddown" && statetype != A
 trigger1 = ctrl
-trigger2 = (stateno = 200 || stateno = 230 || stateno = 245) && time >= 10
+trigger2 = ((stateno = 200 && animelemtime(2) >= 0) || ((stateno = 230 || stateno = 245) && time >= 10))
 trigger3 = var(20) && (stateno = [200, 699]) && (movecontact = [1, 32])
 trigger4 = var(20) && (stateno = [1000,1299]) && statetype != A && movecontact
 trigger5 = var(20) && (stateno = [1000,1299]) && statetype != A && numhelper(stateno + 5)
@@ -2575,7 +2575,7 @@ triggerall = !AIlevel
 triggerall = 0 && command = "holddown" && statetype != A
 trigger1 = ctrl
 trigger2 = (stateno = 200 || stateno = 230) && (movecontact = [1, 32])
-trigger3 = (stateno = 200 || stateno = 230 || stateno = 245) && time >= 10
+trigger3 = ((stateno = 200 && animelemtime(2) >= 0) || ((stateno = 230 || stateno = 245) && time >= 10))
 trigger4 = var(20) && (stateno = [200, 699]) && (movecontact = [1, 32])
 trigger5 = var(20) && (stateno = [1000,1299]) && statetype != A && movecontact
 trigger6 = var(20) && (stateno = [1000,1299]) && statetype != A && numhelper(stateno + 5)
@@ -2950,7 +2950,7 @@ triggerall = (p2bodydist x = [0, 60]) && (p2dist y = [ -50, 50]) && p2statetype 
 triggerall = (p2stateno != [120, 155]) && p2movetype != A && !(enemynear, hitfall)
 triggerall = (enemynear, const(size.head.pos.y) <= -40) || (enemynear, statetype = A)
 trigger1 = ctrl && random < (100 * (AIlevel ** 2 / 64.0))
-trigger2 = (stateno = 200 || stateno = 230 || stateno = 245) && time >= 8 && random < (50 * (AIlevel ** 2 / 64.0))
+trigger2 = ((stateno = 200 && animelemtime(2) >= 0) || ((stateno = 230 || stateno = 245) && time >= 8)) && random < (50 * (AIlevel ** 2 / 64.0))
 
 [State -1, AI SLK]
 type = changestate
@@ -3011,7 +3011,7 @@ triggerall = roundstate = 2 && statetype != A && !inguarddist && !(enemynear, hi
 triggerall = (p2bodydist x = [0, 50]) && (p2dist y = [ -50, 50]) && p2statetype = C
 triggerall = (p2stateno != [120, 155]) && p2movetype != A
 trigger1 = ctrl && random < (100 * (AIlevel ** 2 / 64.0))
-trigger2 = (stateno = 200 || stateno = 230 || stateno = 245) && time >= 8 && random < (50 * (AIlevel ** 2 / 64.0))
+trigger2 = ((stateno = 200 && animelemtime(2) >= 0) || ((stateno = 230 || stateno = 245) && time >= 8)) && random < (50 * (AIlevel ** 2 / 64.0))
 
 [State -1, AI CLK]
 type = changestate
@@ -3022,7 +3022,7 @@ triggerall = (p2bodydist x = [0, 36]) && (p2dist y = [ -50, 50]) && p2statetype 
 triggerall = ((p2stateno != [120, 155]) || p2stateno = 130 || p2stateno = 150 || p2stateno = 151) && p2movetype != A
 trigger1 = ctrl
 trigger1 = random < (100 * (AIlevel ** 2 / 64.0)) || (p2stateno = 130 || p2stateno = 150 || p2stateno = 151) || p2stateno = 5110
-trigger2 = (stateno = 200 || stateno = 230 || stateno = 245) && time >= 8 && random < (50 * (AIlevel ** 2 / 64.0))
+trigger2 = ((stateno = 200 && animelemtime(2) >= 0) || ((stateno = 230 || stateno = 245) && time >= 8)) && random < (50 * (AIlevel ** 2 / 64.0))
 
 [State -1, AI AHP]
 type = changestate

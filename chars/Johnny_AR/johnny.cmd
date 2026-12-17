@@ -558,7 +558,8 @@ time = 1
 [Command]
 name = "ar_burst"
 command = a+b+c
-time = 1
+time = 4
+buffer.time = 4
 
 [Statedef -1] ;←この行は絶対に消さないでね。必須項目です。
 ;Abstract Reordered: spin gauge bar (var(43); Golden Spin time left var(44)) and burst gauge (fvar(30)) HUD

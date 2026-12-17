@@ -568,7 +568,8 @@ command = ~F, B, DB, D, DF, F, c
 [Command]
 name = "ar_burst"
 command = a+b+c
-time = 1
+time = 4
+buffer.time = 4
 
 ;Abstract Reordered: Orihime assist = quarter circle back (214) + A / B / C
 [Command]

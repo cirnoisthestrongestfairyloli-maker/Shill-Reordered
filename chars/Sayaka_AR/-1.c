@@ -326,7 +326,8 @@ time = 1
 [command]
 name = "ar_burst"
 command = a+b+c
-time = 1
+time = 4
+buffer.time = 4
 
 [command]
 name = "ar_parry"

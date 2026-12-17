@@ -395,7 +395,8 @@ time = 1
 [Command]
 name = "ar_burst"
 command = a+b+c
-time = 1
+time = 4
+buffer.time = 4
 
 ;Abstract Reordered: Y = grab
 [Command]

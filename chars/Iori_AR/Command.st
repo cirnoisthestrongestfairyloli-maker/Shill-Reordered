@@ -338,7 +338,8 @@ time = 1
 [Command]
 name = "ar_burst"
 command = a+b+c
-time = 1
+time = 4
+buffer.time = 4
 
 [StateDef -1]
 ;Abstract Reordered: flame gauge bar (var(52); Riot of the Blood time left var(53)) and burst gauge (var(51)) HUD

@@ -769,7 +769,8 @@ time = 1
 [Command]
 name = "ar_burst"
 command = x+y+z
-time = 1
+time = 4
+buffer.time = 4
 
 ;Abstract Reordered: commands for jump / air dash / EX
 [Command]

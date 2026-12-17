@@ -1591,7 +1591,8 @@ time = 1
 [Command]
 name = "ar_burst"
 command = a+b+c
-time = 1
+time = 4
+buffer.time = 4
 [Command]
 name = "ar_236L"
 command = ~D, DF, F, a
@@ -1661,38 +1662,38 @@ command = ~F, B, DB, D, DF, F, c
 
 [Command]
 name = "ar_grabhcf_a"
-command = ~B, $D, $F, a
-time = 45
+command = ~B, D, DB, a
+time = 20
 buffer.time = 8
 
 [Command]
 name = "ar_grabhcf_a"
-command = ~B, $D, $F, ~a
-time = 45
+command = ~B, D, DB, ~a
+time = 20
 buffer.time = 8
 
 [Command]
 name = "ar_grabhcf_b"
-command = ~B, $D, $F, b
-time = 45
+command = ~B, D, DB, b
+time = 20
 buffer.time = 8
 
 [Command]
 name = "ar_grabhcf_b"
-command = ~B, $D, $F, ~b
-time = 45
+command = ~B, D, DB, ~b
+time = 20
 buffer.time = 8
 
 [Command]
 name = "ar_grabhcf_c"
-command = ~B, $D, $F, c
-time = 45
+command = ~B, D, DB, c
+time = 20
 buffer.time = 8
 
 [Command]
 name = "ar_grabhcf_c"
-command = ~B, $D, $F, ~c
-time = 45
+command = ~B, D, DB, ~c
+time = 20
 buffer.time = 8
 
 [Statedef -1]
@@ -1704,6 +1705,7 @@ value = 7770
 triggerall = !AIlevel
 triggerall = roundstate = 2 && statetype = S && ctrl
 triggerall = command = "ar_grabhcf_a" || command = "ar_grabhcf_b" || command = "ar_grabhcf_c"
+triggerall = !(power >= (3000-1000*(var(53)>0)) && (command = "ar_lv3AB" || command = "ar_lv3C"))   ;Lv3 motion also contains the grab sweep: Lv3 wins when he can afford it
 trigger1 = 1
 
 [State -1, AR Rampage Catch]

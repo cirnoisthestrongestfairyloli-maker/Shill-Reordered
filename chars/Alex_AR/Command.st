@@ -324,7 +324,8 @@ time = 1
 [Command]
 name = "ar_burst"
 command = a+b+c
-time = 1
+time = 4
+buffer.time = 4
 
 [StateDef -1]
 ;Abstract Reordered: grip gauge bar (var(43)/1000) and burst gauge (var(24)) HUD

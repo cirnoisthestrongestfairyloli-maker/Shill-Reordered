@@ -788,7 +788,8 @@ time = 1
 [Command]
 name = "ar_burst"
 command = a+b+c
-time = 1
+time = 4
+buffer.time = 4
 
 [Statedef -1]
 ;Abstract Reordered: burst HUD - Touma's BURST gauge, recoloured, just under the lifebar.

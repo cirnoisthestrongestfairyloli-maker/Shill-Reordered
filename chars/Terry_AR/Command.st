@@ -338,7 +338,8 @@ time = 1
 [Command]
 name = "ar_burst"
 command = a+b+c
-time = 1
+time = 4
+buffer.time = 4
 
 [StateDef -1]
 ;Abstract Reordered: hunger gauge bar (var(55); Wild Wolf time left var(56)) and burst gauge (var(24)) HUD

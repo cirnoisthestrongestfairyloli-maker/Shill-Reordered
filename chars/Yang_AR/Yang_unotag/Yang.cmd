@@ -366,7 +366,8 @@ Time = 2
 [Command]
 name = "BURST"
 command = a+b+c
-time = 1
+time = 4
+buffer.time = 4
 
 [Command]
 name = "ar_x"

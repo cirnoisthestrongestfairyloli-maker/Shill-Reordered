@@ -122,7 +122,7 @@ value = 0
 type = VelSet
 triggerall = !ishelper
 triggerall = statetype = A && movetype != H && pos y < -20 && vel y >= 0
-triggerall = command = "holdup" && map(ar_float) < 60
+triggerall = 0   ;floating removed: command = "holdup" && map(ar_float) < 60
 trigger1 = ctrl || stateno = 1101
 y = 0
 
@@ -130,7 +130,7 @@ y = 0
 type = MapAdd
 triggerall = !ishelper
 triggerall = statetype = A && movetype != H && pos y < -20 && vel y >= 0
-triggerall = command = "holdup" && map(ar_float) < 60
+triggerall = 0   ;floating removed: command = "holdup" && map(ar_float) < 60
 trigger1 = ctrl || stateno = 1101
 map = "ar_float"
 value = 1

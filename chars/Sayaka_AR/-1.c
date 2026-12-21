@@ -1236,6 +1236,7 @@ ignorehitpause = 1
 [State -1, AR burst]
 type = ChangeState
 value = ifelse(StateType = A, 7751, 7750)
+triggerall = map(_ar_hyperhit) = 0   ;not usable on supers
 triggerall = !ishelper
 triggerall = var(50) = 0
 triggerall = command = "ar_burst"
@@ -1243,9 +1244,11 @@ triggerall = map(_ar_burstused) = 0   ;once per round
 triggerall = var(32) = 0
 triggerall = RoundState = 2
 triggerall = Alive
-trigger1 = (stateno = 5000 || stateno = 5010 || stateno = 5020 || stateno = 5070) && Time > 0
+trigger1 = (stateno = 5000 || stateno = 5010 || stateno = 5020 || stateno = 5070)
 trigger2 = stateno = [5001, 5099]
 trigger2 = stateno != 5000 && stateno != 5010 && stateno != 5020 && stateno != 5070
+trigger3 = MoveType = H && StateType != L && !(StateNo = [5100, 5299])   ;any hit state (grabs, custom hit states)
+ignorehitpause = 1   ;works on the hit pause frame too
 
 ;Abstract Reordered: parry on Z
 [state -1, AR parry]

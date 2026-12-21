@@ -579,8 +579,8 @@ ignorehitpause if !isHelper {
 		}
 		map(_ar_bl1) := life;
 		# burst fired from here as well, so it works even if the character's own state -1 block never gets to run
-		if roundState = 2 && alive && map(_ar_burstUsed) = 0 && map(_ar_bt) <= 0 && command = "ar_burst" &&
-			(((stateNo = 5000 || stateNo = 5010 || stateNo = 5020 || stateNo = 5070) && time > 0) || (stateNo = [5001, 5099])) {
+		if roundState = 2 && alive && map(_ar_burstUsed) = 0 && map(_ar_bt) <= 0 && command = "ar_burst" && map(_ar_hyperhit) = 0 &&
+			((stateNo = 5000 || stateNo = 5010 || stateNo = 5020 || stateNo = 5070) || (stateNo = [5001, 5099]) || (moveType = H && stateType != L && !(stateNo = [5100, 5299]))) {
 			selfState{value: cond(stateType = A, 7751, 7750)}
 		}
 	}
@@ -600,4 +600,13 @@ ignorehitpause if !isHelper && map(_ar_cs) = 1 && numEnemy && map(_ar_bpush) = 1
 	map(_ar_bpush) := 0;
 	let vic = enemyNear, id;
 	velSet{x: -16; y: -4; redirectid: $vic}
+}
+
+# Abstract Reordered: 1 while the hit being taken is a super (hyper attack, throw or projectile): burst is not allowed then
+ignorehitpause if !isHelper {
+	if moveType = H && (getHitVar(attr) = SCA, HA || getHitVar(attr) = SCA, HT || getHitVar(attr) = SCA, HP) {
+		map(_ar_hyperhit) := 1;
+	} else {
+		map(_ar_hyperhit) := 0;
+	}
 }

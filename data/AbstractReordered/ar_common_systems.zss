@@ -585,3 +585,19 @@ ignorehitpause if !isHelper {
 		}
 	}
 }
+
+# Abstract Reordered: pushback fallback for the shared burst. If the burst's own blow-away hit did not land on the
+# opponent (still attacking when the burst hit window ends), they are thrown back from here so every character blasts.
+ignorehitpause if !isHelper && map(_ar_cs) = 1 && numEnemy && (stateNo = [7750, 7751]) && time = 10 {
+	if (enemyNear, moveType != H) && abs(p2dist x) < 320 && abs(p2dist y) < 220 {
+		let vic = enemyNear, id;
+		selfState{value: 5020; ctrl: 0; redirectid: $vic}
+		hitFallSet{value: 1; redirectid: $vic}
+		map(_ar_bpush) := 1;
+	}
+}
+ignorehitpause if !isHelper && map(_ar_cs) = 1 && numEnemy && map(_ar_bpush) = 1 {
+	map(_ar_bpush) := 0;
+	let vic = enemyNear, id;
+	velSet{x: -16; y: -4; redirectid: $vic}
+}

@@ -18,7 +18,19 @@ sprpriority = 1
 ctrl = 0
 facep2 = 1
 ;
-;[State 200, Snd]
+;[State 200, AR armor quickness]
+type = ChangeAnim
+triggerall = map(br_quick) > 0
+trigger1 = Time = 0
+value = 9200
+
+[State 200, AR armor quickness used]
+type = MapSet
+trigger1 = Time = 1
+map = "br_quick"
+value = 0
+
+[State 200, Snd]
 ;type = playsnd
 ;trigger1 = animelem = 3 && random < 200
 ;value = 3, ifelse(random < 500, 3, 6)
@@ -26,7 +38,7 @@ facep2 = 1
 
 [State 200, Snd]
 type = playsnd
-trigger1 = animelem = 2 && (anim=200)
+trigger1 = animelem = 2 && (anim=200 || anim=9200)
 value = 1, 1
 channel = 1
 
@@ -591,7 +603,19 @@ sprpriority = 1
 ctrl = 0
 facep2 = 1
 ;
-;[State 230, Snd]
+;[State 230, AR armor quickness]
+type = ChangeAnim
+triggerall = map(br_quick) > 0
+trigger1 = Time = 0
+value = 9230
+
+[State 230, AR armor quickness used]
+type = MapSet
+trigger1 = Time = 1
+map = "br_quick"
+value = 0
+
+[State 230, Snd]
 ;type = playsnd
 ;trigger1 = animelem = 3 && random < 200
 ;value = 3, ifelse(random < 500, 3, 6)

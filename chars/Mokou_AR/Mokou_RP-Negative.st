@@ -5,6 +5,16 @@
 
 ;---------------------------------------------------------------------------
 ; Abstract Reordered: own proration is off (the shared AR combo scaling does it)
+[State -2, AR ground bounce reset]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState != 2
+trigger2 = !NumEnemy
+trigger3 = EnemyNear, MoveType != H
+map = "mk_gb"
+value = 0
+ignorehitpause = 1
+
 [State -2, AR own proration off]
 type = VarSet
 triggerall = !IsHelper

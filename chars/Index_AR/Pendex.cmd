@@ -655,7 +655,7 @@ trigger2 = var(1)
 [State -1, Wings Lasers]
 type = ChangeState
 value = 2600
-triggerall = var(40) >= 500 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 350 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "UU_y"
 triggerall=stateno!=[3000,3299]
@@ -676,7 +676,7 @@ trigger2 = var(1)
 [State -1, Multiple Wings Super]
 type = ChangeState
 value = 2500
-triggerall = var(40) >= 400 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 280 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall=stateno!=[3000,3299]
 triggerall = command = "DD_y"
@@ -692,7 +692,7 @@ trigger2 = var(1)
 [State -1, Wings Deploying EX]
 type = ChangeState
 value = 2700
-triggerall = var(40) >= 400 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 280 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall=stateno!=[3000,3299]
 triggerall = command = "UU_y"
@@ -708,7 +708,7 @@ trigger2 = var(1)
 [State -1, Rooting EX]
 type = ChangeState
 value = 2400
-triggerall = var(40) >= 400 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 280 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall=stateno!=[3000,3299]
 triggerall = command = "DD_c"
@@ -723,7 +723,7 @@ trigger2 = var(1)
 [State -1, Rooting EX]
 type = ChangeState
 value = 2300
-triggerall = var(40) >= 400 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 280 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall=stateno!=[3000,3299]
 triggerall = command = "DD_c"
@@ -740,7 +740,7 @@ trigger2 = var(1)
 [State -1, Swords EX]
 type = ChangeState
 value = 2200
-triggerall = var(40) >= 500 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 350 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall=stateno!=[3000,3299]
 triggerall = command = "RDP_c"
@@ -754,7 +754,7 @@ trigger2 = var(1)
 [State -1, Pressure EX]
 type = ChangeState
 value = 2100
-triggerall = var(40) >= 440 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 310 && var(41) <= 0 ;AR: magic cost
 triggerall=stateno!=[3000,3299]
 triggerall = command = "DP_c"
 triggerall=stateno!=2900
@@ -769,7 +769,7 @@ trigger2 = var(1)
 [State -1, Beam EX]
 type = ChangeState
 value = 2000
-triggerall = var(40) >= 400 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 280 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall=stateno!=[3000,3299]
 triggerall = command = "QCF_c"
@@ -799,7 +799,7 @@ trigger2 = var(1)
 [State -1, Ground Pound A]
 type = ChangeState
 value = 1400
-triggerall = var(40) >= 160 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 110 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "DD_a"
 triggerall = statetype =A
@@ -811,7 +811,7 @@ trigger2 = var(1)
 [State -1, Ground Pound B]
 type = ChangeState
 value = 1450
-triggerall = var(40) >= 220 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 150 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "DD_b"
 triggerall = statetype =A
@@ -828,7 +828,7 @@ trigger2 = var(1)
 [State -1, Rooting A]
 type = ChangeState
 value = 1300
-triggerall = var(40) >= 180 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 130 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "DD_a"
 triggerall = statetype !=A
@@ -843,7 +843,7 @@ trigger1 = (stateno=1 && anim=0) || ctrl
 [State -1, Rooting B]
 type = ChangeState
 value = 1350
-triggerall = var(40) >= 260 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 180 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "DD_b"
 triggerall=numhelper(1301)=0
@@ -861,7 +861,7 @@ trigger1 = (stateno=1 && anim=0) || ctrl
 [State -1, Swords A]
 type = ChangeState
 value = 1200
-triggerall = var(40) >= 240 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 170 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "RDP_a"
 triggerall=var(5)=0
@@ -874,7 +874,7 @@ trigger2 = var(1)
 [State -1, Swords B]
 type = ChangeState
 value = 1250
-triggerall = var(40) >= 360 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 250 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "RDP_b"
 triggerall=var(5)=0
@@ -890,7 +890,7 @@ trigger2 = var(1)
 [State -1, Pressure A]
 type = ChangeState
 value = 1100
-triggerall = var(40) >= 200 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 140 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "DP_a"
 triggerall = statetype !=A
@@ -902,7 +902,7 @@ trigger2 = var(1)
 [State -1, Pressure B]
 type = ChangeState
 value = 1150
-triggerall = var(40) >= 280 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 200 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "DP_b"
 triggerall = statetype !=A
@@ -919,7 +919,7 @@ trigger2 = var(1)
 [State -1, Rune Trap A]
 type = ChangeState
 value = 3500
-triggerall = var(40) >= 200 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 140 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "QCB_a"
 triggerall = statetype != A
@@ -930,7 +930,7 @@ trigger2 = var(1)
 [State -1, Rune Trap B]
 type = ChangeState
 value = 3501
-triggerall = var(40) >= 280 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 200 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "QCB_b"
 triggerall = statetype != A
@@ -941,7 +941,7 @@ trigger2 = var(1)
 [State -1, Rune Trap C]
 type = ChangeState
 value = 3502
-triggerall = var(40) >= 400 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 280 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "QCB_c"
 triggerall = statetype != A
@@ -952,7 +952,7 @@ trigger2 = var(1)
 [State -1, Beam A]
 type = ChangeState
 value = 1000
-triggerall = var(40) >= 160 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 110 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "QCF_a"
 ;triggerall = statetype !=A
@@ -964,7 +964,7 @@ trigger2 = var(1)
 [State -1, Beam B]
 type = ChangeState
 value = 1050
-triggerall = var(40) >= 240 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 170 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = command = "QCF_b"
 ;triggerall = statetype !=A
@@ -1009,7 +1009,7 @@ trigger1=(stateno=1 && anim=0)
 type = ChangeState
 value = 790
 triggerall = command != "holdup"
-triggerall = var(40) >= 300 && var(41) <= 0 ;AR: magic cost ;AR: Up + X is the flight stance
+triggerall = var(40) >= 210 && var(41) <= 0 ;AR: magic cost ;AR: Up + X is the flight stance
 triggerall = (var(15)>30)
 ;triggerall=statetype!=A
 triggerall=numhelper(795)=0
@@ -1114,7 +1114,7 @@ trigger2 = var(1)
 [State -1, Ground Pound Descent]
 type = ChangeState
 value = 1400
-triggerall = var(40) >= 160 && var(41) <= 0 ;AR: magic cost
+triggerall = var(40) >= 110 && var(41) <= 0 ;AR: magic cost
 triggerall = (var(15)>30)
 triggerall = (command ="hold_y" && command="holddown")
 triggerall=  command!="holdback"

@@ -1782,6 +1782,7 @@ ignorehitpause = 1
 
 [State 625, Hard knockdown]
 type = TargetState
+triggerall = map(mk_gb) = 1
 trigger1 = vel y > 0
 trigger1 = pos y >= -(vel y)
 trigger1 = numtarget(555)
@@ -1789,6 +1790,27 @@ trigger1 = target(555), MoveType = H
 trigger1 = target(555), StateType = A
 id = 555
 value = 6020
+ignorehitpause = 1
+
+[State 625, AR ground bounce, once per combo]
+type = TargetState
+triggerall = map(mk_gb) = 0
+trigger1 = vel y > 0
+trigger1 = pos y >= -(vel y)
+trigger1 = numtarget(555)
+trigger1 = target(555), MoveType = H
+trigger1 = target(555), StateType = A
+id = 555
+value = 6025
+ignorehitpause = 1
+
+[State 625, AR ground bounce used]
+type = MapSet
+trigger1 = vel y > 0
+trigger1 = pos y >= -(vel y)
+trigger1 = numtarget(555)
+map = "mk_gb"
+value = 1
 ignorehitpause = 1
 
 [State 625, Knockdown fall]

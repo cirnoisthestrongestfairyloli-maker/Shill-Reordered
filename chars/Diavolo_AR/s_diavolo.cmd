@@ -3840,7 +3840,7 @@ triggerall = !AIlevel
 triggerall = (ifElse(P2dist x<0&&StateType!=A,Facing=-1,Facing=1)&&NumExplod(90030016))||(ifElse(P2dist x<0&&StateType!=A,Facing=1,Facing=-1)&&NumExplod(90030114))
 triggerall = numexplod(90000200)||numexplod(90000205)||numexplod(90000210)||numexplod(90000215)||numexplod(90000220)||numexplod(90000225)
 triggerall = !ishelper
-triggerall = power >= 1000
+triggerall = power >= 1500
 triggerall = var(26) = 0
 triggerall = statetype != A
 triggerall = stateno != 1401
@@ -3862,7 +3862,7 @@ triggerall = !AIlevel
 triggerall = (ifElse(P2dist x<0&&StateType!=A,Facing=-1,Facing=1)&&NumExplod(90030016))||(ifElse(P2dist x<0&&StateType!=A,Facing=1,Facing=-1)&&NumExplod(90030114))
 triggerall = numexplod(90000200)||numexplod(90000205)||numexplod(90000210)||numexplod(90000215)||numexplod(90000220)||numexplod(90000225)
 triggerall = !ishelper
-triggerall = power >= 1000
+triggerall = power >= 1500
 triggerall = var(26)
 triggerall = statetype != A
 trigger1 = ctrl
@@ -4847,6 +4847,34 @@ ignorehitpause = 0
 
 
 ;Abstract Reordered: X = TIME ERASE (1 bar, state 7790 in Diavolo_AR.cns)
+[State -1, AR OTG reset]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState != 2
+trigger2 = !NumEnemy
+trigger3 = EnemyNear, MoveType != H && EnemyNear, StateType != L
+map = "dv_otg"
+value = 0
+ignorehitpause = 1
+
+[State -1, AR Time Erase cancel count]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = StateNo = [7790, 7791] && Time = 0
+trigger1 = PrevStateNo = [200, 629]
+map = "dv_te_cancel"
+value = map(dv_te_cancel) + 1
+ignorehitpause = 1
+
+[State -1, AR Time Erase cancel reset]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState != 2
+trigger2 = !NumEnemy || EnemyNear, MoveType != H
+map = "dv_te_cancel"
+value = 0
+ignorehitpause = 1
+
 [State -1, AR Time Erase]
 type = ChangeState
 value = ifelse(StateType = A, 7791, 7790)
@@ -4856,11 +4884,11 @@ triggerall = RoundState = 2
 triggerall = !var(49)
 triggerall = command = "x"
 triggerall = command != "holdfwd"
-triggerall = power >= 1000
+triggerall = power >= 500   ;Abstract Reordered: half bar
 triggerall = var(56) = 0
 trigger1 = ctrl && StateType != A
 ;every normal (ground, crouching, air, dash versions) cancels into it on hit or block
-trigger2 = (StateNo = [200, 259] || StateNo = [400, 459] || StateNo = [600, 629]) && MoveContact
+trigger2 = (StateNo = [200, 259] || StateNo = [400, 459] || StateNo = [600, 629]) && MoveContact && map(dv_te_cancel) < 2   ;twice per combo
 
 [State -1, AI Command]
 Type = VarSet

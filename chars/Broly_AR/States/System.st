@@ -4205,6 +4205,19 @@ time = 6
 movetime = 6
 ignorehitpause = 1
 
+[State -2, AR armor quickness timer]
+type = MapAdd
+trigger1 = map(br_quick) > 0
+map = "br_quick"
+value = -1
+
+[State -2, AR armor quickness]
+type = MapSet
+trigger1 = HitOverridden
+map = "br_quick"
+value = 90
+ignorehitpause = 1
+
 [State -2, AR armor spent]
 type = VarSet
 trigger1 = HitOverridden

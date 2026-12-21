@@ -1370,3 +1370,43 @@ type = selfstate
 trigger1 = alive
 trigger1 = time >= 11
 value = 5120
+
+
+; Abstract Reordered: j.2C ground bounce (the target of Mokou's divekick), juggleable until they land
+[Statedef 6025]
+type = A
+movetype = H
+physics = N
+velset = 0,0
+ctrl = 0
+
+[State 6025, Anim]
+type = ChangeAnim
+trigger1 = Time = 0
+value = 5030
+
+[State 6025, Lift]
+type = VelSet
+trigger1 = Time = 2
+x = -1.5
+y = -7
+
+[State 6025, Off the floor]
+type = PosSet
+trigger1 = Time = 2
+y = -5
+
+[State 6025, Gravity]
+type = VelAdd
+trigger1 = Time > 2
+y = .45
+
+[State 6025, Fall anim]
+type = ChangeAnim
+trigger1 = Vel Y > 0 && Anim != 5050 && SelfAnimExist(5050)
+value = 5050
+
+[State 6025, Land]
+type = SelfState
+trigger1 = Time > 4 && Vel Y > 0 && Pos Y >= 0
+value = 5100

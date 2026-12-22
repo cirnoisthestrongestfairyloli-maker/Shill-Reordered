@@ -1612,6 +1612,7 @@ trigger11 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2  
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "Super Hammer"
+triggerall = command != "Hammer Mario"   ;the B+C version wins when both buttons are pressed
 triggerall = statetype != A
 trigger1 = ctrl
 trigger2 = stateno = 200 && movecontact && time >=2
@@ -1632,6 +1633,7 @@ trigger11 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2  
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "SMBZ-Styled Combo(?)"
+triggerall = command != "Hammer Mario"   ;the B+C version wins when both buttons are pressed
 triggerall = statetype != A
 trigger1 = ctrl
 trigger2 = stateno = 200 && movecontact && time >=2
@@ -1651,6 +1653,7 @@ value = 3110
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "SMBZ-Styled Combo(?)"
+triggerall = command != "Hammer Mario"   ;the B+C version wins when both buttons are pressed
 triggerall = statetype = A
 trigger1 = ctrl
 trigger2 = (stateno = [600,699]) && MoveType = A && movecontact && time >= 2
@@ -1662,6 +1665,7 @@ trigger2 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "F.L.U.D.D Overdrive"
+triggerall = command != "Mario Finale"   ;the B+C version wins when both buttons are pressed
 triggerall = statetype != A
 triggerall = NumHelper(3701) = 0
 trigger1 = ctrl
@@ -1673,6 +1677,7 @@ value = 3700
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "F.L.U.D.D Overdrive"
+triggerall = command != "Mario Finale"   ;the B+C version wins when both buttons are pressed
 triggerall = statetype = A
 triggerall = NumHelper(3701) = 0
 trigger1 = ctrl
@@ -1685,6 +1690,7 @@ trigger2 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "Boomerang Cappy"
+triggerall = command != "Mario Finale"   ;the B+C version wins when both buttons are pressed
 triggerall = statetype != A
 triggerall = NumHelper(3801) = 0
 trigger1 = ctrl
@@ -1710,6 +1716,7 @@ trigger2 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   
 Triggerall = var(59) <= 0
 triggerall = power>=1500
 triggerall = command = "Heavy Thunderstorm"
+triggerall = command != "Hammer Mario"   ;the B+C version wins when both buttons are pressed
 triggerall = statetype != A
 triggerall = NumHelper(3301) = 0
 triggerall = NumHelper(3302) = 0
@@ -1726,6 +1733,7 @@ triggerall = !var(13)
 Triggerall = var(59) <= 0
 triggerall = power>=3000
 triggerall = command = "Rainbow Star"
+triggerall = command != "Mario Finale"   ;the B+C version wins when both buttons are pressed
 triggerall = statetype != A
 triggerall = NumHelper(3401) = 0
 trigger1 = ctrl

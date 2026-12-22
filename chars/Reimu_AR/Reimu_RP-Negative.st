@@ -122,15 +122,15 @@ value = 0
 type = VelSet
 triggerall = !ishelper
 triggerall = statetype = A && movetype != H && pos y < -20 && vel y >= 0
-triggerall = 0   ;floating removed: command = "holdup" && map(ar_float) < 60
+triggerall = command = "holdup" && map(ar_float) < 90   ;slow fall while up is held, up to 1.5 s per jump
 trigger1 = ctrl || stateno = 1101
-y = 0
+y = 1.1   ;slowed fall instead of hanging in the air
 
 [State -2, AR float time]
 type = MapAdd
 triggerall = !ishelper
 triggerall = statetype = A && movetype != H && pos y < -20 && vel y >= 0
-triggerall = 0   ;floating removed: command = "holdup" && map(ar_float) < 60
+triggerall = command = "holdup" && map(ar_float) < 90   ;slow fall while up is held, up to 1.5 s per jump
 trigger1 = ctrl || stateno = 1101
 map = "ar_float"
 value = 1

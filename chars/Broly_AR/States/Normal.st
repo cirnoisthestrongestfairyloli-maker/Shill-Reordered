@@ -18,7 +18,7 @@ sprpriority = 1
 ctrl = 0
 facep2 = 1
 ;
-;[State 200, AR armor quickness]
+[State 200, AR armor quickness]
 type = ChangeAnim
 triggerall = map(br_quick) > 0
 trigger1 = Time = 0
@@ -603,7 +603,7 @@ sprpriority = 1
 ctrl = 0
 facep2 = 1
 ;
-;[State 230, AR armor quickness]
+[State 230, AR armor quickness]
 type = ChangeAnim
 triggerall = map(br_quick) > 0
 trigger1 = Time = 0

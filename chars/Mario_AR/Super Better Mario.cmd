@@ -212,7 +212,12 @@ time = 40
 [command]
 name = "Mario Finale"
 command = D,DB,B,D,DB,B, x
-time = 40
+time = 60
+
+[command]
+name = "Mario Finale"
+command = D,DB,B,D,DB,B, ~x
+time = 60
 
 [command]
 name = "Super Hammer"

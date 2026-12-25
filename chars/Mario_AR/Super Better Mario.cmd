@@ -201,8 +201,14 @@ command = D,D,D,F,F,F,x+x+y+z+a+b+c+s,x+y+z+a+b+c+s,a,b,c
 time = 1
 ;-| FATAL Motions |--------------------------------------------------------
 [command]
+name = "Rainbow Star"
+command = D,DB,B,D,DB,B, b+c
+time = 40
+
+[command]
 name = "SUPERSTAR MARIO"
-command = x+y+z+a+b+c+s
+command = D,DB,B,D,DB,B, c
+time = 40
 ;-| Super Motions |--------------------------------------------------------
 [command]
 name = "Hammer Mario"
@@ -244,10 +250,6 @@ name = "Boomerang Cappy"
 command = D,DB,B,D,DB,B, b
 time = 40
 
-[command]
-name = "Rainbow Star"
-command = D,DB,B,D,DB,B, c
-time = 40
 
 [Command]
 name = "GuardCancel"
@@ -792,7 +794,7 @@ type = MapSet
 triggerall = !IsHelper
 trigger1 = 1
 map = "_ar_lv3"
-value = 3400
+value = 3600
 ignorehitpause = 1
 
 [State -1, AR lifebar _ar_c3]
@@ -811,19 +813,20 @@ var(24) = map(_ar_bshare) - 1
 ignorehitpause = 1
 
 [State -1, AR burst]
-type = ChangeState
+type = SelfState   ;always this character's own burst, even while held in one of the opponent's states
 value = ifelse(StateType = A, 7751, 7750)
-triggerall = !(HitDefAttr = SCA, HA, HT, HP) && !(StateNo = [3000, 4999]) && map(_ar_hyperhit) = 0   ;no burst during or against supers
-triggerall = !ishelper
-triggerall = command = "ar_burst"
-triggerall = map(_ar_burstused) = 0   ;once per round
-triggerall = var(24) = 0
+triggerall = !IsHelper
+triggerall = command = "ar_burst" || (InputTime(y) = [1, 4] && InputTime(z) = [1, 4]) || (InputTime(a) = [1, 4] && InputTime(b) = [1, 4] && InputTime(c) = [1, 4])   ;all pressed within 4 frames of each other
+triggerall = map(_ar_rcT) = 0 || GameTime - map(_ar_rcT) > 8   ;the same press just did a rapid cancel
+triggerall = AILevel = 0 || MoveType = H
 triggerall = RoundState = 2
 triggerall = Alive
+triggerall = map(_ar_burstused) = 0   ;once per round
+triggerall = StateNo != 7751 && StateNo != 7750
+triggerall = !(HitDefAttr = SCA, HA, HT, HP) && !(StateNo = [3000, 4999])   ;not during supers
+triggerall = !(MoveType = H && (GetHitVar(attr) = SCA, HA || GetHitVar(attr) = SCA, HT || GetHitVar(attr) = SCA, HP))   ;not out of supers
 trigger1 = 1   ;burst can be used at any time
 ignorehitpause = 1   ;works on the hit pause frame too
-
-;Abstract Reordered: parry on Z
 [State -1, AR Parry]
 type = ChangeState
 value = 7740
@@ -1598,12 +1601,14 @@ trigger3 = p2movetype != H
 [State -1, SUPERSTAR MARIO]
 type = ChangeState
 value = 3600
-triggerall = Life <= 250
+Triggerall = var(59) <= 0
 triggerall = Power >= 3000
 triggerall = numhelper(3607) = 0
 triggerall = command = "SUPERSTAR MARIO"
+triggerall = command != "Rainbow Star"   ;the B+C version wins when both buttons are pressed
 triggerall = statetype = S
 trigger1 = ctrl
+trigger2 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   ;super off any attack that connected
 ;===========================================================================
 ;HYPERS
 ;Super Hammer
@@ -1692,7 +1697,7 @@ trigger2 = (stateno = [200,2999]) && MoveType = A && movecontact && time >= 2   
 Triggerall = var(59) <= 0
 triggerall = power>=1000
 triggerall = command = "Boomerang Cappy"
-triggerall = command != "Mario Finale"   ;the B+C version wins when both buttons are pressed
+triggerall = command != "Rainbow Star"   ;the B+C version wins when both buttons are pressed
 triggerall = statetype != A
 triggerall = NumHelper(3801) = 0
 trigger1 = ctrl
@@ -1735,7 +1740,6 @@ triggerall = !var(13)
 Triggerall = var(59) <= 0
 triggerall = power>=3000
 triggerall = command = "Rainbow Star"
-triggerall = command != "Mario Finale"   ;the B+C version wins when both buttons are pressed
 triggerall = statetype != A
 triggerall = NumHelper(3401) = 0
 trigger1 = ctrl

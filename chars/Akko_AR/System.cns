@@ -1,0 +1,802 @@
+; Atsuko Kagari, programmed by Ghost Killer/Sir Ghostler, sprited by Shimmering Brony
+; System
+
+;=========================================================================
+;=========================================================================
+; Initialize
+;=========================================================================
+;=========================================================================
+[StateDef 5900]
+type = S
+
+[State 5900, Set Variables]
+type = VarRangeSet
+trigger1 = roundsexisted = 0 && matchno = 1
+value = 0
+fvalue = 0
+
+[State 5900, Change Palette]
+type = RemapPal
+trigger1 = 1
+source = 1, 1
+dest = 1, palno
+
+[State 5900, Change State]
+type = ChangeState
+trigger1 = roundno = 1
+value = 190
+[State 5900, Change State]
+type = ChangeState
+trigger1 = !time && teammode = turns
+trigger1 = roundsexisted = 0 && roundno >= 2
+value = 190
+[State 5900, Change State]
+type = ChangeState
+trigger1 = 1
+value = 0
+
+;=========================================================================
+;=========================================================================
+; StateDef -2
+;=========================================================================
+;=========================================================================
+[StateDef -2] ; -2 states are always active outside of pauses
+[State -2, AR colour slot]
+type = RemapPal
+trigger1 = !IsHelper
+source = 1, 1
+dest = 1, palno
+ignorehitpause = 1
+
+;Abstract Reordered: var(31) = friend gauge 0-105, shown on the lifebar tab
+[State -2, AR lifebar label]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 41
+ignorehitpause = 1
+
+[State -2, AR lifebar meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = var(31) * 1000 / 105
+ignorehitpause = 1
+
+
+
+
+[State -2, Display Info To Clip Board]
+type = DisplayToClipBoard
+trigger1 = 0
+text = "Target: %d, Airbourne + Hurt: %d | Juggle Timer: %d | Launch Count: %d"
+params = var(13), var(12), var(11), var(14)
+ignorehitpause = 1
+[State -2, Append Info To Clip Board]
+type = AppendToClipBoard
+trigger1 = 0
+text = "\nAttack: %f | Cornerpush: %f | Ex Finish Indication: %d"
+params = fvar(1), fvar(2), var(25)
+ignorehitpause = 1
+
+
+
+;=========================================================================
+; CUSTOM STATE EFFECTS
+;=========================================================================
+[State -2, Custom State Effects: Sound] ; Create sound and visual effects for ground bounce
+type = PlaySnd
+trigger1 = cond((numtarget), (target, stateno = 716 && target, time = 1 && numtarget(710)), 0)
+trigger2 = stateno = 5950 && animelem = 14
+value = 5100, 1
+volumescale = 100
+channel = -1
+[State -2, Custom State Effects: Screen Shake]
+type = EnvShake
+trigger1 = cond((numtarget), (target, stateno = 716 && target, time = 1 && numtarget(710)), 0)
+trigger2 = stateno = 5950 && animelem = 14
+time = 8
+ampl = 2
+freq = 128
+[State -2, Custom State Effects: Shockwave Explod]
+type = Explod
+trigger1 = cond((numtarget), (target, stateno = 716 && target, time = 1 && numtarget(710)), 0)
+anim = 10050
+pos = 0, 0
+postype = p2
+sprpriority = -1
+ownpal = 1
+[State -2, Custom State Effects: Shockwave Explod]
+type = Explod
+trigger1 = stateno = 5950 && animelem = 14
+anim = 10050
+pos = 0, 0
+postype = p1
+sprpriority = -1
+ownpal = 1
+[State -2, Custom State Effects: Sound] ; Create sound and visual effects for wall bounce
+type = PlaySnd
+trigger1 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(720)), 0)
+trigger2 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(1201)), 0)
+trigger3 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(1203)), 0)
+trigger4 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(2201)), 0)
+trigger5 = cond((numhelper(4015)), helper(4015), cond((numtarget), target, stateno = 1211 && target, time = 1, 0), 0)
+trigger6 = cond((numhelper(6200)), helper(6200), cond((numtarget), target, stateno = 1211 && target, time = 1, 0), 0)
+value = 5100, 1
+volumescale = 100
+channel = -1
+[State -2, Custom State Effects: Screen Shake]
+type = EnvShake
+trigger1 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(720)), 0)
+trigger2 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(1201)), 0)
+trigger3 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(1203)), 0)
+trigger4 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(2201)), 0)
+trigger5 = cond((numhelper(4015)), helper(4015), cond((numtarget), target, stateno = 1211 && target, time = 1, 0), 0)
+trigger6 = cond((numhelper(6200)), helper(6200), cond((numtarget), target, stateno = 1211 && target, time = 1, 0), 0)
+time = 8
+ampl = 2
+freq = 128
+[State -2, Custom State Effects: Shockwave Explod]
+type = Explod
+trigger1 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(720)), 0)
+trigger2 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(1201)), 0)
+trigger3 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(1203)), 0)
+trigger4 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(2201)), 0)
+trigger5 = cond((numhelper(4015)), helper(4015), cond((numtarget), target, stateno = 1211 && target, time = 1, 0), 0)
+trigger6 = cond((numhelper(6200)), helper(6200), cond((numtarget), target, stateno = 1211 && target, time = 1, 0), 0)
+anim = 10060
+pos = -5, -50
+postype = p2
+sprpriority = -1
+ownpal = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; NO POST ROUND WALKING
+;=========================================================================
+; Disable post round walking with this AssertSpecial
+[State -2, No Post Round Walking: Assert Special]
+type = AssertSpecial
+trigger1 = roundstate = 3
+flag = nowalk
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; VICTORY QUOTES
+;=========================================================================
+[State -2, Victory Quotes: Generic Quotes]
+type = VictoryQuote
+trigger1 = 1
+value = random % 4
+[State -2, Victory Quotes: Against Diana Quote]
+type = VictoryQuote
+trigger1 = enemy, name = "Diana Cavendish" || enemy, authorname = "Ghost Killer & Shimmering Brony"
+value = 10
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; MOVE HIT LIMITERS
+;=========================================================================
+; Explods will be used in order to limit the amount of hits a move is
+; able to perform, or to impose some other kind of limitation
+[State -2, Move Hit Limiters: Explod] ; Impose limiter for Uppercut
+type = Explod
+trigger1 = cond((numtarget), (movecontact = 1 && target, time = 0 && numtarget(1101)), 0)
+trigger2 = cond((numtarget), (movecontact = 1 && target, time = 0 && numtarget(1103)), 0)
+id = 1100
+anim = 9999
+removetime = -1
+ignorehitpause = 1
+[State -2, Move Hit Limiters: Destroy Explod] ; Reset limiter for Uppercut
+type = RemoveExplod
+trigger1 = stateno != 1100
+id = 1100
+ignorehitpause = 1
+[State -2, Move Hit Limiters: Explod] ; Impose limiter for Ex Uppercut
+type = Explod
+trigger1 = cond((numtarget), (movecontact = 1 && target, time = 0 && numtarget(2101)), 0)
+trigger2 = cond((numtarget), (movecontact = 1 && target, time = 0 && numtarget(2103)), 0)
+id = 2100
+anim = 9999
+removetime = -1
+ignorehitpause = 1
+[State -2, Move Hit Limiters: Destroy Explod] ; Reset limiter for Ex Uppercut
+type = RemoveExplod
+trigger1 = stateno != [2100, 2101]
+id = 2100
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; CHEAP KO --- Credit to Warusaki3 as this is based on his method
+;=========================================================================
+; Assign variable value based on what guard state the player is in. This
+; is so the character is sent to the correct animation when the initially
+; enter the cheap KO state
+[State -2, Cheap KO: Set Variable]
+type = Null
+trigger1 = stateno = 130 || (stateno = [150, 151])
+trigger1 = var(1) := 0
+trigger2 = stateno = 131 || (stateno = [152, 153])
+trigger2 = var(1) := 1
+ignorehitpause = 1
+; Send the player to the cheap KO state
+[State -2, Cheap KO: Change State]
+type = ChangeState
+trigger1 = !alive && ((prevstateno = [130, 131]) || (prevstateno = [150, 153])) && (stateno = [5000, 5050])
+value = 5950
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; HURT VOICES --- Credit to Websta as this is partly based on the same method he used for his Chaos
+;=========================================================================
+; Assign variable value based on hit time. This variable is also used to
+; play differing voices in attack states
+[State -2, Hurt Voices: Set Variable]
+type = Null
+triggerall = alive && !time && movetype = H
+trigger1 = gethitvar(animtype) = 0
+trigger1 = var(2) := 1
+trigger2 = gethitvar(animtype) = 1
+trigger2 = var(2) := 2
+trigger3 = gethitvar(animtype) = [2, 5]
+trigger3 = var(2) := 3
+; Play hurt voices
+[State -2, Hurt Voices: Voice]
+type = PlaySnd
+triggerall = alive && time = 1 && random % 4
+trigger1 = stateno = 5000 || stateno = 5010 || stateno = 5020 || stateno = 5070 || (stateno = 5100 && ((prevstateno = [815, 819]) || (prevstateno = [825, 829]) || (prevstateno = [865, 869]) || (prevstateno = [875, 879])))
+value = 55000, 0 + (var(2) - 1)
+volumescale = 100
+channel = 0
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; KO VOICES
+;=========================================================================
+; Set the variable to null when the player is alive
+[State -2, KO Voices: Set Variable]
+type = Null
+trigger1 = alive
+trigger1 = var(3) := 0
+ignorehitpause = 1
+; Play knockout cry when the player is not alive while the variable is still null
+[State -2, KO Voices: Voice]
+type = PlaySnd
+trigger1 = !alive && !var(3) && stateno != 5950
+value = 55150, 0
+volumescale = 100
+channel = -1
+ignorehitpause = 1
+; Set the variable to 1 when the player is not alive to only allow the cry to play once
+[State -2, KO Voices: Set Variable]
+type = Null
+trigger1 = !alive
+trigger1 = var(3) := 1
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; THROWS ALLOWED/DISALLOWED --- Credit to Phantom.Of.The.Server as this is taken/edited from
+; him
+;=========================================================================
+; Set the variable to null to allow throws
+[State -2, Throws Allowed/Disallowed: Set Variable]
+type = VarSet
+trigger1 = 1
+var(4) = 0
+; Set the variable to 1 to disallow throws
+[State -2, Throws Allowed/Disallowed: Set Variable]
+type = VarSet
+triggerall = cond((numenemy), 1, 0)
+trigger1 = (enemynear, stateno = [150, 155])
+trigger2 = (enemynear, movetype = H && enemynear, statetype != A)
+trigger3 = (enemynear, stateno = [5020, 5040]) && !(enemynear, hitfall)
+trigger4 = ((enemynear, stateno = 0) || (enemynear, stateno = 52)) && (enemynear, prevstateno = [5000, 5040]) && ((enemynear, time <= 0) || !(enemynear, ctrl))
+trigger5 = (enemynear, stateno = 0) && (enemynear, prevstateno = 52) && ((enemynear, time <= 0) || !(enemynear, ctrl))
+trigger6 = (enemynear, stateno = 40) && (enemynear, time >= 1 || enemynear, prevstateno = 0 || enemynear, prevstateno = 52)
+var(4) = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; KOF JUGGLING --- based on Bastard Mami's method here: http://mugenguild.com/forum/msg.791508
+; thanks to Niitris and Kamekaze for giving me advice
+;=========================================================================
+; Set this variable to a value during super pause to prevent the juggle timer
+; counting down while the characters are frozen, then decrement it here
+[State -2, KOF Juggling: Set Variable]
+type = VarSet
+trigger1 = var(10) > 0
+var(10) = var(10) - 1
+; Decrement the juggle timer variable, var(11), by 1 each tick when
+; var(10) isn't above 0
+[State -2, KOF Juggling: Set Variable]
+type = VarSet
+trigger1 = !var(10) && var(11) > 0
+var(11) = var(11) - 1
+ignorehitpause = 0
+; Obtain the ID of the target
+[State -2, KOF Juggling: Set Variable]
+type = VarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0), 0)
+var(13) = target, id
+ignorehitpause = 1
+; Set this variable to 1 when the opponent is hurt while being airbourne
+[State -2, KOF Juggling: Set Variable]
+type = VarSet
+trigger1 = cond((playeridexist(var(13))), playerid(var(13)), movetype = H, 0) && cond((playeridexist(var(13))), playerid(var(13)), statetype = A, 0)
+var(12) = 1
+ignorehitpause = 1
+; Set this variable to 0 when the opponent is not hurt or is not airbourne
+[State -2, KOF Juggling: Set Variable]
+type = VarSet
+trigger1 = cond((playeridexist(var(13))), playerid(var(13)), movetype != H, 0) || cond((playeridexist(var(13))), playerid(var(13)), statetype != A, 0)
+var(12) = 0
+ignorehitpause = 1
+;=====================================================================
+; This sets the juggle timer variable to a certain value depending
+; on the move
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for normals
+type = VarSet
+trigger1 = cond((numtarget), (movehit = 1 && (stateno = [200, 699]) && target, time = 0), 0)
+var(11) = 16
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for uniques
+type = VarSet
+trigger1 = cond((numtarget), (movehit = 1 && (stateno = [700, 799]) && target, time = 0), 0)
+var(11) = 16
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for 2C
+type = VarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(420)), 0)
+var(11) = 40
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for j.2C
+type = VarSet
+trigger1 = cond((numtarget), (target, stateno = 716 && target, time = 1 && numtarget(710)), 0)
+var(11) = 40
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for 66C
+type = VarSet
+trigger1 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(720)), 0)
+var(11) = 40
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for Uppercut
+type = VarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1100)), 0)
+trigger2 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1101)), 0)
+trigger3 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1102)), 0)
+trigger4 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1103)), 0)
+var(11) = 16
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for Tackle
+type = VarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1200)), 0)
+trigger2 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1201)), 0)
+trigger3 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1202)), 0)
+trigger4 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1203)), 0)
+var(11) = cond((numtarget(1202)), 44, 20)
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for Tackle
+type = VarSet
+trigger1 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(1201)), 0)
+trigger2 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(1203)), 0)
+var(11) = 40
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for Ex Uppercut
+type = VarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(2100)), 0)
+trigger2 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(2101)), 0)
+trigger3 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(2102)), 0)
+trigger4 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(2103)), 0)
+var(11) = cond((numtarget(2101)), 40, 16)
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for Ex Tackle
+type = VarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(2200)), 0)
+trigger2 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(2201)), 0)
+var(11) = 16
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for Ex Tackle
+type = VarSet
+trigger1 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(2201)), 0)
+var(11) = 40
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for Stampede
+type = VarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(3000)), 0)
+trigger2 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(3001)), 0)
+var(11) = 16
+ignorehitpause = 1
+[State -2, KOF Juggling: Set Variable] ; Apply juggle timing for Anger
+type = VarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(3100)), 0)
+trigger2 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(3101)), 0)
+var(11) = cond((numtarget(3101)), 44, 22)
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; LAUNCH COUNT
+;=========================================================================
+; Reset the launch count variable back to 0 once the opponent is no longer in a hurt state
+[State -2, Launch Count: Increment Variable]
+type = VarSet
+trigger1 = cond((playeridexist(var(13))), playerid(var(13)), movetype != H, 0) || cond((playeridexist(var(13))), (playerid(var(13)), stateno = [5200, 5299]), 0)
+var(14) = 0
+ignorehitpause = 1
+;=====================================================================
+; This increments the launch count variable, when it reaches/surpasses a certain amount,
+; the move will no longer connect
+[State -2, Launch Count: Increment Variable] ; Increment count for 2C
+type = VarAdd
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(420)), 0)
+var(14) = 1
+ignorehitpause = 1
+[State -2, Launch Count: Increment Variable] ; Increment count for j.2C
+type = VarAdd
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(710)), 0)
+var(14) = 1
+ignorehitpause = 1
+[State -2, Launch Count: Increment Variable] ; Increment count for 66C
+type = VarAdd
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(720)), 0)
+var(14) = 1
+ignorehitpause = 1
+[State -2, Launch Count: Increment Variable] ; Increment count for Tackle
+type = VarAdd
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1201)), 0)
+trigger2 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1203)), 0)
+var(14) = 1
+ignorehitpause = 1
+[State -2, Launch Count: Increment Variable] ; Increment count for Ex Tackle
+type = VarAdd
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(2201)), 0)
+var(14) = 1
+ignorehitpause = 1
+[State -2, Launch Count: Increment Variable] ; Increment count for Anger
+type = VarAdd
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(3101)), 0)
+var(14) = 1
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; DAMAGE DAMPENER
+;=========================================================================
+; This variable controls damage dampening. Each hit decrements the
+; variable. The more hits, the lower the variable, the stronger the dampening
+[State -2, Damage Dampener: Increment Variable] ; Apply dampening for normals
+type = VarAdd
+trigger1 = cond((numtarget), (movehit = 1 && hitcount < 2 && (stateno = [200, 699]) && target, time = 0), 0)
+fvar(1) = -0.075
+ignorehitpause = 1
+[State -2, Damage Dampener: Increment Variable] ; Apply dampening for uniques
+type = VarAdd
+trigger1 = cond((numtarget), (movehit = 1 && hitcount < 2 && (stateno = [700, 799]) && target, time = 0), 0)
+fvar(1) = -0.075
+ignorehitpause = 1
+[State -2, Damage Dampener: Increment Variable] ; Apply dampening for specials
+type = VarAdd
+trigger1 = cond((numtarget), (movehit = 1 && hitcount < 2 && (stateno = [1000, 1999]) && target, time = 0), 0)
+fvar(1) = -0.075
+ignorehitpause = 1
+[State -2, Damage Dampener: Increment Variable] ; Apply dampening for ex specials
+type = VarAdd
+trigger1 = cond((numtarget), (movehit = 1 && hitcount < 2 && (stateno = [2000, 2999]) && target, time = 0), 0)
+fvar(1) = -0.075
+ignorehitpause = 1
+[State -2, Damage Dampener: Increment Variable] ; Apply dampening for supers
+type = VarAdd
+trigger1 = cond((numtarget), (movehit = 1 && hitcount < 2 && (stateno = [3000, 3999]) && target, time = 0), 0)
+fvar(1) = -0.075
+ignorehitpause = 1
+; Reset the dampener when the opponent has recovered and is no
+; longer in a hurt state
+[State -2, Damage Dampener: Set Variable]
+type = VarSet
+trigger1 = 1   ;Abstract Reordered: own damage scaling off (shared ar_combo_scaling.zss does it)
+fvar(1) = 1
+ignorehitpause = 1
+; Clamp the dampening value
+[State -2, Damage Dampener: Set Variable]
+type = VarSet
+trigger1 = fvar(1) < 0.1
+fvar(1) = 0.1
+ignorehitpause = 1
+[State -2, Damage Dampener: Set Variable]
+type = VarSet
+trigger1 = fvar(1) > 1
+fvar(1) = 1
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; HIT SPARKS/HIT SOUNDS --- Credit to Phantom.Of.The.Server as this is based on/modified from his
+; hitspark/guardspark system
+;=========================================================================
+; This variable gets set upon movecontact to that of the hitpausetime
+[State -2, Hit Sparks and Hit Sounds: Set Variable]
+type = VarSet
+trigger1 = numtarget && movecontact = 1 && var(22) < 0
+var(22) = hitpausetime
+ignorehitpause = 1
+; PlaySnd sctrl for the hit and guard sounds. var(18) and var(19) are assigned
+; in each HitDef and are the indexes for the sound that is played
+[State -2, Hit Sparks and Hit Sounds: Sound]
+type = PlaySnd
+trigger1 = var(22) = hitpausetime && cond((numtarget), ((movehit = 1 || moveguarded = 1) && !(target, movereversed = 1)), 0)
+value = cond((movehit = 1), 200, 120), cond((movehit = 1), var(18), var(19))
+volumescale = 100
+channel = cond((movehit = 1), 2, 3)
+ignorehitpause = 1
+; Helper sctrl for the hit and guard sparks. var(20) and var(21) assigned in
+; each HitDef and are the stateno and id for the spark that is displayed
+[State -2, Hit Sparks and Hit Sounds: Spark Helper]
+type = Helper
+trigger1 = var(22) = hitpausetime && cond((numtarget), ((movehit = 1 || moveguarded = 1) && !(target, movereversed = 1)), 0) && ((var(20) = [12000, 12499]) || (var(21) = [12500, 12999]))
+name = "Hit/Guard Spark"
+id = cond((movehit = 1), var(20), var(21))
+stateno = cond((movehit = 1), var(20), var(21))
+pos = cond((p2dist x < 0), 0, cond((p2dist x < var(23)), ceil(p2dist x), var(23))), var(24)
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+; Helper sctrl for the burn sparks
+[State -2, Hit Sparks and Hit Sounds: Spark Helper]
+type = Helper
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1100)), 0)
+trigger2 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1101)), 0)
+trigger3 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1102)), 0)
+trigger4 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1103)), 0)
+trigger5 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(2100)), 0)
+trigger6 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(2101)), 0)
+trigger7 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(2102)), 0)
+trigger8 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(2103)), 0)
+trigger9 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(3100)), 0)
+trigger10 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(3101)), 0)
+name = "Burn Spark"
+id = 12300
+stateno = 12300
+postype = p2
+ownpal = 1
+ignorehitpause = 1
+; Reset all the variables used here
+[State -2, Hit Sparks and Hit Sounds: Set Variable]
+type = VarSet
+trigger1 = 1
+var(22) = -1
+[State -2, Hit Sparks and Hit Sounds: Set Variables]
+type = VarRangeSet
+trigger1 = movetype = I 
+trigger2 = movetype = H && time
+first = 20
+last = 24
+value = -1
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; EX FINISH INDICATION
+;=========================================================================
+; Set variable depending if the player is in an ex special or super state
+[State -2, Ex Finish Indication: Set Variable]
+type = VarSet
+trigger1 = roundstate < 3
+var(25) = stateno = [2000, 4999]
+; Set the variable if any regular special projectiles or assist attack or
+; projectiles hit the opponent
+[State -2, Ex Finish Indication: Set Variable]
+type = VarSet
+trigger1 = cond((numhelper(1015)), helper(1015), cond((numtarget), movehit = 1 && target, time = 0, 0), 0)
+trigger2 = cond((numhelper(6015)), helper(6015), cond((numtarget), movehit = 1 && target, time = 0, 0), 0)
+trigger3 = cond((numhelper(6115)), helper(6115), cond((numtarget), movehit = 1 && target, time = 0, 0), 0)
+trigger4 = cond((numhelper(6116)), helper(6116), cond((numtarget), movehit = 1 && target, time = 0, 0), 0)
+trigger5 = cond((numhelper(6117)), helper(6117), cond((numtarget), movehit = 1 && target, time = 0, 0), 0)
+trigger6 = cond((numhelper(6200)), helper(6200), cond((numtarget), movehit = 1 && target, time = 0, 0), 0)
+var(25) = 0
+; Helper sctrl for the Ex Finish Indication background
+[State -2, Ex Finish Indication: Background Helper]
+type = Helper
+triggerall = !numhelper(10600) && winko && var(25) && roundstate = 3
+trigger1 = cond((numhelper(2015)), helper(2015), cond((numtarget), movehit < 4 && target, time < 2, 0), 0)
+trigger2 = cond((numtarget), (movehit < 4 && (stateno = [2100, 2101]) && target, time < 2), 0)
+trigger3 = cond((numtarget), (movehit < 4 && stateno = 2200 && target, time < 2), 0)
+trigger4 = cond((numtarget), (movehit < 4 && stateno = 3000 && target, time < 2), 0)
+trigger5 = cond((numtarget), (movehit < 4 && (stateno = [3100, 3101]) && target, time < 2), 0)
+trigger6 = cond((numhelper(4015)), helper(4015), cond((numtarget), movehit < 4 && target, time < 2, 0), 0)
+name = "Ex Finish Background"
+id = 10600
+stateno = 10600
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; ASSIST GAUGE
+;=========================================================================
+[State -2, Assist Gauge: Assist Guage Helper]
+type = Helper
+trigger1 = 0   ;Abstract Reordered: gauge moved to the lifebar tab
+name = "Assist Gauge"
+id = 20000
+stateno = 20000
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;=====================================================================
+; Roundstate = 2 && Ctrl = 1 detection, prevent the assist guage from charging
+; when it's not supposed to
+[State -2, Assist Gauge: Set Variable]
+type = VarSet
+trigger1 = roundstate = 2 && ctrl = 1 && !var(32)
+var(32) = 1
+ignorehitpause = 1
+; Roundstate = 2 && Ctrl = 1 detection, reset this once the roundstate changes
+[State -2, Assist Gauge: Set Variable]
+type = VarSet
+trigger1 = roundstate != 2 && var(32)
+var(32) = 0
+ignorehitpause = 1
+;=====================================================================
+; Set the assist gauge value at the start of the round
+[State -2, Assist Gauge: Set Variable]
+type = VarSet
+trigger1 = roundstate < 2
+var(31) = 105
+ignorehitpause = 1
+; Regenerate the assist gauge when it's depleted
+[State -2, Assist Gauge: Set Variable]
+type = VarAdd
+trigger1 = stateno != 910 && var(31) < 105 && !var(10) && var(32) && gametime % 4 = 0
+trigger1 = cond((numhelper(6000)), cond((helper(6000), stateno >= 6005), 1, 0), 1)
+trigger1 = cond((numhelper(6015)), cond((helper(6015), stateno > 6016), 1, 0), 1)
+trigger1 = cond((numhelper(6020)), cond((helper(6020), stateno != 6020), 1, 0), 1)
+trigger1 = cond((numhelper(6100)), cond((helper(6100), stateno >= 6105), 1, 0), 1)
+trigger1 = cond((numhelper(6115)), cond((helper(6115), stateno > 6116), 1, 0), 1)
+trigger1 = cond((numhelper(6120)), cond((helper(6120), stateno != 6120), 1, 0), 1)
+trigger1 = cond((numhelper(6200)), cond((helper(6200), stateno >= 6205), 1, 0), 1)
+trigger1 = cond((numhelper(6220)), cond((helper(6220), stateno != 6220), 1, 0), 1)
+var(31) = 1
+ignorehitpause = 1
+; Clamp the assist gauge value
+[State -2, Assist Gauge: Set Variable]
+type = VarSet
+trigger1 = var(31) < 0
+var(31) = 0
+ignorehitpause = 1
+[State -2, Assist Gauge: Set Variable]
+type = VarSet
+trigger1 = var(31) > 105
+var(31) = 105
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+; INPUT
+;=========================================================================
+[State -2, Input: Input Helper]
+type = Helper
+trigger1 = !numhelper(30000)
+name = "Input"
+id = 30000
+stateno = 30000
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+
+
+;=========================================================================
+;=========================================================================
+; StateDef -3
+;=========================================================================
+;=========================================================================
+[StateDef -3] ; -3 states are always active outside of pauses and custom states applied by the opponent
+
+
+
+;=========================================================================
+; CORNER PUSH --- Credit to Phantom.Of.The.Server as this is taken/edited from him
+;=========================================================================
+[State -3, Corner Push: Set Variable]
+type = VarSet
+triggerall = fvar(2)
+trigger1 = abs(fvar(2)) <= (1 / 0.85)
+trigger2 = numtarget
+trigger2 = target, gethitvar(hittime) <= 0 || (target, gethitvar(hitshaketime) > 0 && target, time <= 0)
+fvar(2) = 0
+[State -3, Corner Push: Set Variable]
+type = VarSet
+trigger1 = numtarget
+trigger1 = target, gethitvar(hitshaketime) <= 0
+fvar(2) = fvar(2) * 0.85
+[State -3, Corner Push: Set Variable]
+type = VarSet
+triggerall = movetype != H
+trigger1 = movecontact = 1 && numtarget
+fvar(2) = target, gethitvar(xvel)
+ignorehitpause = 1
+[State -3, Corner Push: Increment Position]
+type = PosAdd
+triggerall = fvar(2)
+triggerall = (statetype = S || statetype = C || statetype = A) && numtarget
+triggerall = !hitpausetime && target, gethitvar(hitshaketime) <= 1
+triggerall = (target, statetype = S || target, statetype = C || target, statetype = A) && !(target, gethitvar(yvel)) && !(target, hitfall)
+trigger1 = target, frontedgebodydist <= 0 && (target, gethitvar(xvel) * target, facing) > 0
+trigger2 = target, backedgebodydist <= 0 && (target, gethitvar(xvel) * target, facing) < 0
+x = cond(target, frontedgebodydist <= 0, -1, 1) * (target, facing) * fvar(2)
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================

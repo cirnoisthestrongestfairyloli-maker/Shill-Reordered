@@ -224,7 +224,7 @@ channel = 3
 [State 0, TargetLifeAdd]
 type = TargetLifeAdd
 trigger1 = animelemtime(3)=0
-value = -ceil(30.0*fvar(11))
+value = ceil((-ceil(30.0*fvar(11)))*0.91)
 ID = 2000
 kill = 0
 
@@ -305,7 +305,7 @@ ignorehitpause = 1
 [State 2002, TLA]
 type = targetlifeadd
 trigger1 = time = 0
-value = -ceil(290.0*fvar(11))+0*floor(var(4):=1)
+value = ceil((-ceil(290.0*fvar(11))+0*floor(var(4):=1))*0.91)
 id = 2000
 ignorehitpause = 1
 
@@ -1052,7 +1052,7 @@ value = 1,10
 [State 0, TargetLifeAdd]
 type = TargetLifeAdd
 trigger1 = animelemtime(3)=0
-value = -ceil(20.0*fvar(20))
+value = ceil((-ceil(20.0*fvar(20)))*0.91)
 ID = 4000
 kill = 0
 
@@ -1311,7 +1311,7 @@ type = targetlifeadd
 trigger1 = time<=300
 persistent = 5
 id = 4000
-value = -ceil(10.0*fvar(20));-10
+value = ceil((-ceil(10.0*fvar(20)))*0.91);-10
 kill=ifelse(time=300,1,0)
 
 [State 4003, HitAdd]
@@ -2139,7 +2139,7 @@ type = TargetLifeAdd
 trigger1 = !ishelper
 trigger1 = time>=60
 persistent=6
-value = -8-8*(time>=120)
+value = ceil((-8-8*(time>=120))*0.91)
 ID = 4100
 kill = 1
 

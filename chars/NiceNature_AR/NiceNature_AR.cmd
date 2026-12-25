@@ -78,7 +78,34 @@ name = "qcf_c"
 command = ~D, DF, F, c
 time = 15
 
+[Command]
+name = "ar_burst"
+command = y+z
+time = 4
+buffer.time = 4
+
+[Command]
+name = "ar_burst"
+command = a+b+c
+time = 4
+buffer.time = 4
+
 [Statedef -1]
+
+[State -1, AR burst]
+type = SelfState   ;always this character's own burst, even while held in one of the opponent's states
+value = ifelse(StateType = A, 7751, 7750)
+triggerall = !IsHelper
+triggerall = command = "ar_burst"
+triggerall = AILevel = 0 || MoveType = H
+triggerall = RoundState = 2
+triggerall = Alive
+triggerall = map(_ar_burstused) = 0   ;once per round
+triggerall = StateNo != 7751 && StateNo != 7750
+triggerall = !(HitDefAttr = SCA, HA, HT, HP) && !(StateNo = [3000, 4999])   ;not during supers
+triggerall = !(MoveType = H && (GetHitVar(attr) = SCA, HA || GetHitVar(attr) = SCA, HT || GetHitVar(attr) = SCA, HP))   ;not out of supers
+trigger1 = 1   ;burst can be used at any time
+ignorehitpause = 1   ;works on the hit pause frame too
 
 [State -1, 236 Dismantle H (EX)]
 type = ChangeState

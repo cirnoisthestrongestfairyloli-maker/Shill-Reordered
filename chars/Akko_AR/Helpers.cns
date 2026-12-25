@@ -1,0 +1,1422 @@
+; Atsuko Kagari, programmed by Ghost Killer/Sir Ghostler, sprited by Shimmering Brony
+; Helpers
+
+;=========================================================================
+; Power Charge Effect
+;=========================================================================
+[StateDef 10100]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 5
+
+[State 10100, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 10100
+[State 10100, Change Animation]
+type = ChangeAnim
+trigger1 = (root, movetype = H || root, anim != 900) && anim = 10100
+value = cond((root, power >= powermax), 10120, 10110)
+
+[State 10100, Bind To Parent]
+type = BindToParent
+trigger1 = anim = 10100
+pos = 0, 0
+
+[State 10100, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 10100, Destroy Helper]
+type = DestroySelf
+trigger1 = (anim = 10110 || anim = 10120) && !animtime
+
+;=========================================================================
+; Ex Background
+;=========================================================================
+[StateDef 10500]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+
+[State 10500, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+[State 10500, Background]
+type = Explod
+trigger1 = !time
+anim = 10500
+id = 10500
+pos = 0, 0
+postype = back
+scale = gamewidth/384, gameheight/224
+sprpriority = -65536
+bindtime = -1
+removetime = -1
+supermovetime = 9999
+pausemovetime = 9999
+
+[State 10500, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+[State 10500, No Foreground]
+type = AssertSpecial
+trigger1 = 1
+flag = nofg
+
+[State 10500, Destroy Explod]
+type = RemoveExplod
+trigger1 = ((root, stateno != [2000, 2999]) && (root, stateno != [3000, 3999]) && (root, stateno != [4000, 4999]) && cond((numhelper(2015)), cond((helper(2015), stateno > 2017), 1, 0), 1) && cond((numhelper(4015)), cond((helper(4015), stateno > 4017), 1, 0), 1)) || numhelper(10500) > 1 || numhelper(10600)
+[State 10500, Destroy Helper]
+type = DestroySelf
+trigger1 = ((root, stateno != [2000, 2999]) && (root, stateno != [3000, 3999]) && (root, stateno != [4000, 4999]) && cond((numhelper(2015)), cond((helper(2015), stateno > 2017), 1, 0), 1) && cond((numhelper(4015)), cond((helper(4015), stateno > 4017), 1, 0), 1)) || numhelper(10500) > 1 || numhelper(10600)
+
+;=========================================================================
+; Ex Portrait
+;=========================================================================
+[StateDef 10510]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+
+[State 10510, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+[State 10510, Portrait]
+type = Explod
+trigger1 = !time
+anim = 10510
+id = 10510
+pos = cond((facing = 1), -20, ceil(gamewidth - 340)), gameheight
+postype = back
+sprpriority = -65535
+bindtime = -1
+removetime = -1
+supermovetime = 9999
+pausemovetime = 9999
+
+[State 10510, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+[State 10510, No Foreground]
+type = AssertSpecial
+trigger1 = 1
+flag = nofg
+
+[State 10510, Destroy Explod]
+type = RemoveExplod
+trigger1 = time >= 22
+[State 10510, Destroy Helper]
+type = DestroySelf
+trigger1 = time >= 22
+
+;=========================================================================
+; Ex Finish
+;=========================================================================
+[StateDef 10600]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+
+[State 10600, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+[State 10600, Background]
+type = Explod
+trigger1 = !time
+anim = 10600
+id = 10600
+pos = 0, 0
+postype = back
+scale = gamewidth/384, gameheight/224
+sprpriority = -65536
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+
+[State 10600, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+[State 10600, No Foreground]
+type = AssertSpecial
+trigger1 = 1
+flag = nofg
+
+[State 10600, Destroy Explod]
+type = RemoveExplod
+trigger1 = !numexplod(10600)
+[State 10600, Destroy Helper]
+type = DestroySelf
+trigger1 = !numexplod(10600)
+
+;=========================================================================
+; Win Pose 2 Effect
+;=========================================================================
+[StateDef 11000]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+
+[State 11000, Set Variables]
+type = Null
+trigger1 = root, animelemtime(5) >= 0 && root, animelemtime(6) < 0
+trigger1 = var(1) := -22 && var(2) := -42
+trigger2 = root, animelemtime(6) >= 0 && root, animelemtime(7) < 0
+trigger2 = var(1) := -30 && var(2) := -46
+trigger3 = root, animelemtime(7) >= 0 && root, animelemtime(8) < 0
+trigger3 = var(1) := -16 && var(2) := -76
+trigger4 = root, animelemtime(8) >= 0 && root, animelemtime(9) < 0
+trigger4 = var(1) := 28 && var(2) := -106
+trigger5 = root, animelemtime(9) >= 0 && root, animelemtime(10) < 0
+trigger5 = var(1) := 60 && var(2) := -72
+trigger6 = root, animelemtime(10) >= 0 && root, animelemtime(11) < 0
+trigger6 = var(1) := 22 && var(2) := -34
+trigger7 = root, animelemtime(11) >= 0 && root, animelemtime(12) < 0
+trigger7 = var(1) := 8 && var(2) := -34
+trigger8 = root, animelemtime(12) >= 0 && root, animelemtime(13) < 0
+trigger8 = var(1) := -18 && var(2) := -22
+trigger9 = root, animelemtime(13) >= 0
+trigger9 = var(1) := -2 && var(2) := -112
+
+[State 11000, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+[State 11000, Particle Effect]
+type = Explod
+trigger1 = root, animelemtime(5) >= 0 && root, animelemtime(15) < 0 && timemod = 4, 1
+anim = 11000 + (10 * (random % 2))
+pos = -15 + random % 30, 0
+vel = 0, 1.25
+postype = p1
+sprpriority = 5
+
+[State 11000, Bind To Parent]
+type = BindToParent
+trigger1 = 1
+pos = var(1), var(2)
+
+[State 11000, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 11000, Destroy Helper]
+type = DestroySelf
+trigger1 = root, movetype = H || root, anim != 182
+
+;=========================================================================
+; Win Pose 2 Effect
+;=========================================================================
+[StateDef 11020]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 5
+
+[State 11020, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11020
+[State 11020, Change Animation]
+type = ChangeAnim
+trigger1 = anim = 11020 && !animtime
+value = 11030
+
+[State 11020, Bind To Parent]
+type = BindToParent
+trigger1 = anim = 11020
+pos = 16, 0
+
+[State 11020, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 11020, Destroy Helper]
+type = DestroySelf
+trigger1 = anim = 11030 && !animtime
+
+;=========================================================================
+; Win Pose w/ Ursula Effect
+;=========================================================================
+[StateDef 11040]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 2
+
+[State 11040, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11040
+[State 11040, Change Animation Frame]
+type = ChangeAnim
+trigger1 = pos y + vel y > 0 && animelemtime(2) < 0
+value = 11040
+elem = 2
+
+[State 11040, Increment Velocity]
+type = VelAdd
+trigger1 = animelemtime(1) > 0 && animelemtime(2) < 0
+y = 0.54296875
+[State 11040, Set Velocity]
+type = VelSet
+trigger1 = animelem = 2
+y = 0
+[State 11040, Set Position]
+type = PosSet
+trigger1 = animelem = 2
+y = 0
+
+;=========================================================================
+; Intro Pose Effect
+;=========================================================================
+[StateDef 11050]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -1
+
+[State 11050, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11050
+
+[State 11050, Set Velocity]
+type = VelSet
+trigger1 = !time
+x = 2.5
+y = -8
+[State 11050, Increment Velocity]
+type = VelAdd
+trigger1 = time
+x = -0.05
+y = 0.54296875
+[State 11050, Angle Draw]
+type = AngleDraw
+trigger1 = time
+value = 1 + (time * 16)
+
+[State 11050, Transparency]
+type = Trans
+trigger1 = time = [20, 23]
+trans = addalpha
+alpha = 208 - (52 * (time - 20)), 256
+
+[State 11050, Destroy Helper]
+type = DestroySelf
+trigger1 = time >= 24
+
+;=========================================================================
+; Uppercut Effect
+;=========================================================================
+[StateDef 11080]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 2
+
+[State 11080, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11080
+[State 11080, Change Animation Frame]
+type = ChangeAnim
+trigger1 = (root, anim = [1100, 1101]) && (root, animelemtime(1) >= 0 && root, animelemtime(5) < 0)
+value = 11080
+elem = 1
+[State 11080, Change Animation Frame]
+type = ChangeAnim
+trigger1 = (root, anim = [1100, 1101]) && (root, animelemtime(5) >= 0 && root, animelemtime(7) < 0)
+value = 11080
+elem = 2
+[State 11080, Change Animation Frame]
+type = ChangeAnim
+trigger1 = ((root, anim = [1100, 1101]) && root, animelemtime(7) = 0) || ((root, anim != [1100, 1101]) && animelemtime(2) >= 0 && animelemtime(3) < 0)
+value = 11080
+elem = 3
+
+[State 11080, Bind To Parent]
+type = BindToParent
+trigger1 = animelemtime(3) < 0
+pos = 0, 0
+
+[State 11080, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 11080, Destroy Helper]
+type = DestroySelf
+trigger1 = (animelemtime(2) < 0 && (root, movetype = H || root, stateno != 1100)) || !animtime
+
+;=========================================================================
+; Ex Uppercut Effect
+;=========================================================================
+[StateDef 11110]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 2
+
+[State 11110, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11110
+[State 11110, Change Animation Frame]
+type = ChangeAnim
+trigger1 = (root, anim = [2100, 2101]) && (root, animelemtime(1) >= 0 && root, animelemtime(5) < 0)
+value = 11110
+elem = 1
+[State 11110, Change Animation Frame]
+type = ChangeAnim
+trigger1 = (root, anim = [2100, 2101]) && (root, animelemtime(5) >= 0 && root, animelemtime(7) < 0)
+value = 11110
+elem = 2
+[State 11110, Change Animation Frame]
+type = ChangeAnim
+trigger1 = ((root, anim = [2100, 2101]) && root, animelemtime(7) = 0) || ((root, anim != [2100, 2101]) && animelemtime(2) >= 0 && animelemtime(3) < 0)
+value = 11110
+elem = 3
+
+[State 11110, Bind To Parent]
+type = BindToParent
+trigger1 = animelemtime(3) < 0
+pos = 0, 0
+
+[State 11110, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 11110, Destroy Helper]
+type = DestroySelf
+trigger1 = (animelemtime(2) < 0 && (root, movetype = H || (root, stateno != [2100, 2101]))) || !animtime
+
+;=========================================================================
+; Stampede Effect
+;=========================================================================
+[StateDef 11130]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 11130, Change Palette]
+type = RemapPal
+trigger1 = anim = 11130
+source = 11130, 1
+dest = 11130, ifelse(palno <= 6, palno, 1 + (palno - 1) % 6)
+ignorehitpause = 1
+[State 11130, Change Palette]
+type = RemapPal
+trigger1 = anim = 11140
+source = 11140, 1
+dest = 11140, ifelse(palno <= 6, palno, 1 + (palno - 1) % 6)
+ignorehitpause = 1
+
+[State 11130, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11130 + (random % 5 * 10)
+
+[State 11130, Destroy Helper]
+type = DestroySelf
+trigger1 = time >= 42
+
+;=========================================================================
+; Anger Effect
+;=========================================================================
+[StateDef 11180]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -1
+
+[State 11180, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11180
+[State 11180, Change Animation]
+type = ChangeAnim
+trigger1 = anim = 11180 && (root, movetype = H || root, stateno != 3100)
+value = 11190
+
+[State 11180, Bind To Parent]
+type = BindToParent
+trigger1 = anim = 11180
+pos = 0, 0
+
+[State 11180, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 11180, Destroy Helper]
+type = DestroySelf
+trigger1 = anim = 11190 && !animtime
+
+;=========================================================================
+; Shiny Arc Effect
+;=========================================================================
+[StateDef 11200]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 2
+
+[State 11200, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11200
+
+[State 11200, Bind To Parent]
+type = BindToParent
+trigger1 = root, animelemtime(4) >= 0 && root, animelemtime(11) < 0
+pos = -32, -32
+[State 11200, Bind To Parent]
+type = BindToParent
+trigger1 = root, animelemtime(11) >= 0 && root, animelemtime(12) < 0
+pos = 24, -44
+[State 11200, Bind To Parent]
+type = BindToParent
+trigger1 = root, animelemtime(12) >= 0 && root, animelemtime(13) < 0
+pos = 22, -62
+[State 11200, Bind To Parent]
+type = BindToParent
+trigger1 = root, animelemtime(13) >= 0 && root, animelemtime(15) < 0
+pos = 0, -60
+[State 11200, Bind To Parent]
+type = BindToParent
+trigger1 = root, animelemtime(15) >= 0
+pos = -4, -60
+
+[State 11200, Destroy Helper]
+type = DestroySelf
+trigger1 = root, animelemtime(16) >= 0 || (root, movetype = H || (root, anim != 4000))
+
+;=========================================================================
+; Shiny Arc Effect
+;=========================================================================
+[StateDef 11240]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -1
+
+[State 11240, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11240
+[State 11240, Change Animation]
+type = ChangeAnim
+trigger1 = cond((numhelper(4015)), cond((helper(4015), stateno > 4016), 1, 0), 1) && anim != 11250
+value = 11250
+
+[State 11240, Particle Effect]
+type = Explod
+trigger1 = anim = 11240 && timemod = 2, 1
+anim = 11000 + (10 * (random % 2))
+pos = random % 300, -50 + random % 100
+postype = p1
+sprpriority = cond((random % 2), -2, 15)
+[State 11240, Particle Effect]
+type = Explod
+trigger1 = anim = 11240 && timemod = 2, 1
+anim = 11000 + (10 * (random % 2))
+pos = random % 300, -50 + random % 100
+postype = p1
+sprpriority = cond((random % 2), -2, 15)
+[State 11240, Particle Effect]
+type = Explod
+trigger1 = anim = 11240 && timemod = 2, 1
+anim = 11000 + (10 * (random % 2))
+pos = random % 300, -50 + random % 100
+postype = p1
+sprpriority = cond((random % 2), -2, 15)
+
+[State 11240, Bind To Parent]
+type = BindToParent
+trigger1 = anim = 11240
+pos = 65, -58
+
+[State 11240, Destroy Helper]
+type = DestroySelf
+trigger1 = anim = 11250 && !animtime
+
+;=========================================================================
+; Sucy Shiny Arc Assist Effect
+;=========================================================================
+[StateDef 11280]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 12
+
+[State 11280, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11280
+
+[State 11280, Bind To Parent]
+type = BindToParent
+trigger1 = 1
+pos = 65, -37
+
+[State 11280, Destroy Helper]
+type = DestroySelf
+trigger1 = root, animelemtime(16) >= 0 || (root, movetype = H || (root, anim != 4000))
+
+;=========================================================================
+; Lotte Shiny Arc Assist Effect
+;=========================================================================
+[StateDef 11310]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 12
+
+[State 11310, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11310
+
+[State 11310, Bind To Parent]
+type = BindToParent
+trigger1 = 1
+pos = 65, -37
+
+[State 11310, Destroy Helper]
+type = DestroySelf
+trigger1 = root, animelemtime(16) >= 0 || (root, movetype = H || (root, anim != 4000))
+
+;=========================================================================
+; Ursula Assist Effect
+;=========================================================================
+[StateDef 11320]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 12
+
+[State 11320, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11320
+[State 11320, Change Animation Frame]
+type = ChangeAnim
+trigger1 = parent, animelemtime(2) >= 0 && parent, animelemtime(3) < 0
+value = 11320
+elem = 1
+[State 11320, Change Animation Frame]
+type = ChangeAnim
+trigger1 = parent, animelemtime(3) = 0
+value = 11320
+elem = 2
+
+[State 11320, Bind To Parent]
+type = BindToParent
+trigger1 = animelemtime(2) < 0
+pos = 0, 0
+
+[State 11320, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 11320, Destroy Helper]
+type = DestroySelf
+trigger1 = (animelemtime(2) < 0 && (parent, stateno != 6200)) || !animtime
+
+;=========================================================================
+; Ursula Assist Effect
+;=========================================================================
+[StateDef 11330]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 12
+
+[State 11330, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11330
+[State 11330, Change Animation Frame]
+type = ChangeAnim
+trigger1 = parent, animelemtime(11) >= 0 && parent, animelemtime(12) < 0
+value = 11330
+elem = 1
+[State 11330, Change Animation Frame]
+type = ChangeAnim
+trigger1 = parent, animelemtime(12) = 0
+value = 11330
+elem = 2
+
+[State 11330, Bind To Parent]
+type = BindToParent
+trigger1 = animelemtime(2) < 0
+pos = 0, 0
+
+[State 11330, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 11330, Destroy Helper]
+type = DestroySelf
+trigger1 = (animelemtime(2) < 0 && (parent, stateno != 6200)) || !animtime
+
+;=========================================================================
+; Ursula Assist Effect
+;=========================================================================
+[StateDef 11340]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 12
+
+[State 11340, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11340
+[State 11340, Change Animation Frame]
+type = ChangeAnim
+trigger1 = parent, animelemtime(15) >= 0 && parent, animelemtime(16) < 0
+value = 11340
+elem = 1
+[State 11340, Change Animation Frame]
+type = ChangeAnim
+trigger1 = parent, animelemtime(16) >= 0 && parent, animelemtime(17) < 0
+value = 11340
+elem = 2
+[State 11340, Change Animation Frame]
+type = ChangeAnim
+trigger1 = parent, animelemtime(17) >= 0 && parent, animelemtime(18) < 0
+value = 11340
+elem = 3
+[State 11340, Change Animation Frame]
+type = ChangeAnim
+trigger1 = parent, animelemtime(18) >= 0 && parent, animelemtime(19) < 0
+value = 11340
+elem = 4
+[State 11340, Change Animation Frame]
+type = ChangeAnim
+trigger1 = parent, animelemtime(19) = 0
+value = 11340
+elem = 5
+
+[State 11340, Bind To Parent]
+type = BindToParent
+trigger1 = animelemtime(5) < 0
+pos = 0, 0
+
+[State 11340, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 11340, Destroy Helper]
+type = DestroySelf
+trigger1 = (animelemtime(5) < 0 && (parent, stateno != 6200)) || !animtime
+
+;=========================================================================
+; Ursula Shiny Arc Assist Effect
+;=========================================================================
+[StateDef 11350]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 12
+
+[State 11350, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11350
+
+[State 11350, Bind To Parent]
+type = BindToParent
+trigger1 = 1
+pos = 70, -83
+
+[State 11350, Destroy Helper]
+type = DestroySelf
+trigger1 = root, animelemtime(16) >= 0 || (root, movetype = H || (root, anim != 4000))
+
+;=========================================================================
+; Hit Spark (Normal, Light)
+;=========================================================================
+[StateDef 12000]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 50
+
+[State 12000, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 12000
+
+[State 12000, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 12000, Destroy Helper]
+type = DestroySelf
+trigger1 = !animtime
+
+;=========================================================================
+; Hit Spark (Normal, Med)
+;=========================================================================
+[StateDef 12001]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 50
+
+[State 12001, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 12001
+
+[State 12001, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 12001, Destroy Helper]
+type = DestroySelf
+trigger1 = !animtime
+
+;=========================================================================
+; Hit Spark (Normal, Hard)
+;=========================================================================
+[StateDef 12002]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 50
+
+[State 12002, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 12002
+
+[State 12002, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 12002, Destroy Helper]
+type = DestroySelf
+trigger1 = !animtime
+
+;=========================================================================
+; Hit Spark (Launcher, Groundbounce, Wallbounce)
+;=========================================================================
+[StateDef 12010]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 50
+
+[State 12010, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 12010
+
+[State 12010, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 12010, Destroy Helper]
+type = DestroySelf
+trigger1 = !animtime
+
+;=========================================================================
+; Grab Spark (All, All)
+;=========================================================================
+[StateDef 12100]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 50
+
+[State 12100, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 12100
+
+[State 12100, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 12100, Destroy Helper]
+type = DestroySelf
+trigger1 = !animtime
+
+;=========================================================================
+; Burn Spark (All, All)
+;=========================================================================
+[StateDef 12300]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 2
+
+[State 12300, Set Variable]
+type = VarSet
+trigger1 = !time
+var(1) = parent, var(13)
+
+[State 12300, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 12300
+
+[State 12300, Set Position]
+type = PosSet
+trigger1 = playeridexist(var(1))
+x = playerid(var(1)), pos x
+y = playerid(var(1)), pos y
+[State 12300, Turn]
+type = Turn
+trigger1 = playeridexist(var(1)) && facing != playerid(var(1)), facing
+
+[State 12300, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 12300, Destroy Helper]
+type = DestroySelf
+trigger1 = !animtime || !playeridexist(var(1))
+
+;=========================================================================
+; Shock Spark (All, All)
+;=========================================================================
+[StateDef 12310]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+
+[State 12310, Set Variable]
+type = VarSet
+trigger1 = !time
+var(1) = parent, var(13)
+
+[State 12310, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+[State 12310, Set Position]
+type = PosSet
+trigger1 = playeridexist(var(1))
+x = playerid(var(1)), pos x
+y = playerid(var(1)), pos y + ceil(playerid(var(1)), const(size.mid.pos.y) / 1.15)
+[State 12310, Turn]
+type = Turn
+trigger1 = playeridexist(var(1)) && facing != playerid(var(1)), facing
+
+[State 12310, Particle Effect]
+type = Explod
+trigger1 = playeridexist(var(1)) && !time
+id = 12310
+anim = 12310 + random % 3
+random = 50, 80
+postype = p1
+sprpriority = 2
+bindtime = -1
+[State 12310, Particle Effect]
+type = Explod
+trigger1 = playeridexist(var(1)) && !time
+id = 12310
+anim = 12310 + random % 3
+random = 50, 80
+postype = p1
+sprpriority = 2
+bindtime = -1
+
+[State 12310, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 12310, Destroy Helper]
+type = DestroySelf
+trigger1 = !numexplod(12310) || !playeridexist(var(1))
+
+;=========================================================================
+; Guard Spark (All, All)
+;=========================================================================
+[StateDef 12500]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 50
+
+[State 12500, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 12500
+
+[State 12500, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 12500, Destroy Helper]
+type = DestroySelf
+trigger1 = !animtime
+
+;=========================================================================
+; Assist Gauge
+;=========================================================================
+[StateDef 20000]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+
+;========================< Variable List >========================
+; Var(1) = Helper State
+; Var(2) = Button Timer
+
+; FVar(1) = Assist Gauge Charge
+
+[State 20000, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+[State 20000, Bind To Parent]
+type = BindToParent
+trigger1 = playeridexist(root, id)
+pos = 0, 4
+
+;=====================================================================
+; Display some relevant variables to debug text
+[State 20000, Assist Gauge: Display Info To Clip Board]
+type = DisplayToClipBoard
+trigger1 = 0
+text = "Assist: %d | Assist Gauge: %d | Helper State: %d | Button Timer: %d"
+params = root, var(30), root, var(31), var(1), var(2)
+;=====================================================================
+; Set the state variable of the Helper. This variable determines when the
+; player can change their assists
+[State 20000, Assist Gauge: Set Variable]
+type = VarSet
+trigger1 = 1
+var(1) = cond((roundno = 1 && roundstate < 2), 1, 2)
+; Obtain var(31) from the root, this will be used to scale the assist gauge
+; fill sprite
+[State 20000, Assist Gauge: Set Variable]
+type = VarSet
+trigger1 = 1
+fvar(0) = root, var(31)
+; Set up necesarry variables for detecting when the assist gauge is full
+[State 20000, Assist Gauge: Sound]
+type = PlaySnd
+trigger1 = var(1) = 2 && !var(3) && time > 1 && root, var(31) = 105
+value = 60000, 2
+volumescale = 100
+channel = -1
+[State 20000, Assist Gauge: Increment Set]
+type = VarSet
+trigger1 = 1
+var(3) = root, var(31) = 105
+;=====================================================================
+; Create the necesarry user-interface elements for selecting the assist character
+[State 20000, Assist Gauge: Selection Text]
+type = Explod
+trigger1 = var(1) = 1 && !numexplod(20000)
+anim = 20000
+id = 20000
+pos = cond((teamside = 1), 83, ceil(gamewidth - 237)), ceil(gameheight - 175)
+postype = back
+facing = cond((facing = 1), 1, -1)
+ownpal = 1
+ontop = 1
+bindtime = -1
+[State 20000, Assist Gauge: Destroy Explod]
+type = RemoveExplod
+trigger1 = var(1) = 2 && numexplod(20000)
+id = 20000
+; Set up the necesarry variables for button presses while selecting the assist character
+[State 20000, Assist Gauge: Increment Variable]
+type = VarAdd
+trigger1 = var(2) > 0
+var(2) = -1
+[State 20000, Assist Gauge: Increment Variable]
+type = ParentVarAdd
+trigger1 = var(1) = 1 && !var(2) && (root, command = "holdfwd" || root, command = "holdback")
+var(30) = cond((root, command = "holdfwd"), cond((root, var(30) = 2), -2, 1), cond((root, var(30) = 0), 2, -1))
+[State 20000, Assist Gauge: Sound]
+type = PlaySnd
+trigger1 = var(1) = 1 && !var(2) && (root, command = "holdfwd" || root, command = "holdback")
+value = 60000, 0
+volumescale = 100
+channel = -1
+[State 20000, Assist Gauge: Set Variable]
+type = VarSet
+trigger1 = var(1) = 1 && !var(2) && (root, command = "holdfwd" || root, command = "holdback")
+var(2) = 15
+;=====================================================================
+; Create the necesarry user-interface elements for the assist character
+[State 20000, Assist Gauge: Selection Pointers]
+type = Explod
+trigger1 = var(1) = 1 && !numexplod(20001)
+anim = 20001
+id = 20001
+pos = cond((teamside = 1), 83, ceil(gamewidth - 237)), ceil(gameheight - 140)
+postype = back
+ownpal = 1
+ontop = 1
+bindtime = -1
+[State 20000, Assist Gauge: Destroy Explod]
+type = RemoveExplod
+trigger1 = var(1) = 2 && numexplod(20001)
+id = 20001
+[State 20000, Assist Gauge: Portrait Frame]
+type = Explod
+trigger1 = var(1) = 1 && !numexplod(20006)
+anim = 20010
+id = 20006
+pos = cond((teamside = 1), 83, ceil(gamewidth - 237)), ceil(gameheight - 140)
+postype = back
+ownpal = 1
+ontop = 1
+bindtime = -1
+[State 20000, Assist Gauge: Destroy Explod]
+type = RemoveExplod
+trigger1 = var(1) = 2 && numexplod(20006)
+id = 20006
+[State 20000, Assist Gauge: Destroy Explod]
+type = RemoveExplod
+trigger1 = numexplod(20007)
+id = 20007
+[State 20000, Assist Gauge: Portrait Portrait]
+type = Explod
+trigger1 = var(1) = 1 && !numexplod(20007)
+anim = 26001 + ceil(root, var(30) * 100) + cond((root, var(30) < 2), palno - 1, 0)
+id = 20007
+pos = cond((teamside = 1), 83, ceil(gamewidth - 237)), ceil(gameheight - 140)
+postype = back
+ontop = 1
+bindtime = -1
+;=====================================================================
+; Create the necesarry user-interface elements for the assist character
+[State 20000, Assist Gauge: Portrait Frame]
+type = Explod
+trigger1 = var(1) = 2 && !numexplod(20010)
+anim = 20010
+id = 20010
+pos = cond((teamside = 1), 21, ceil(gamewidth - 299)), ceil(gameheight - 26)
+postype = back
+ownpal = 1
+ontop = 1
+bindtime = -1
+[State 20000, Assist Gauge: Portrait Portrait]
+type = Explod
+trigger1 = var(1) = 2 && !numexplod(20011)
+anim = 26001 + ceil(root, var(30) * 100) + cond((root, var(30) < 2), palno - 1, 0)
+id = 20011
+pos = cond((teamside = 1), 21, ceil(gamewidth - 299)), ceil(gameheight - 26)
+postype = back
+ontop = 1
+bindtime = -1
+[State 20000, Assist Gauge: Palette FX]
+type = PalFX
+trigger1 = var(1) = 2 && root, var(31) < 105
+time = 1
+add = -60, -60, -60
+;=====================================================================
+; Create the necesarry user-interface elements for the assist gauge
+[State 20000, Assist Gauge: Gauge Frame]
+type = Explod
+trigger1 = var(1) = 2 && !numexplod(20020)
+anim = 20020
+id = 20020
+pos = cond((teamside = 1), 5, ceil(gamewidth - 315)), ceil(gameheight - 6)
+postype = back
+ownpal = 1
+ontop = 1
+bindtime = -1
+[State 20000, Assist Gauge: Gauge Fill]
+type = Explod
+trigger1 = var(1) = 2 && !numexplod(20021)
+anim = 20021
+id = 20021
+pos = cond((teamside = 1), 5, ceil(gamewidth - 315)), ceil(gameheight - 6)
+postype = back
+ontop = 1
+bindtime = -1
+; Scale the assist gauge fill sprite
+[State 20000, Assist Gauge: Modify Effect]
+type = ModifyExplod
+trigger1 = var(1) = 2 && numexplod(20021)
+id = 20021
+scale = fvar(0) / 105, 1
+ignorehitpause = 1
+;=====================================================================
+[State 20000, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+[State 20000, Invisible]
+type = AssertSpecial
+trigger1 = !playeridexist(root, id)
+flag = invisible
+[State 20000, Destroy Explod]
+type = RemoveExplod
+trigger1 = !playeridexist(root, id)
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+;=========================================================================
+; Player Icon
+;=========================================================================
+[StateDef 20050]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+
+[State 20050, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+;=====================================================================
+; Create the necesarry user-interface elements for the player icon
+[State 20050, Player Icon: Player Icon]
+type = Explod
+trigger1 = !time
+anim = cond((teamside = 1), 20050, 20051)
+id = 20050
+postype = p1
+facing = cond((facing = 1), 1, -1)
+ownpal = 1
+ontop = 1
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+;=====================================================================
+; Set the positioning for the player icon based on the parent's state
+[State 20050, Player Icon: Bind To Parent]
+type = BindToParent
+trigger1 = root, cond(numhelper(6000), helper(6000), cond(1, (stateno = [6000, 6005]), 0), 0) || root, cond(numhelper(6020), helper(6020), cond(1, (stateno = [6005, 6020]), 0), 0)
+pos = -8, -68
+[State 20050, Player Icon: Bind To Parent]
+type = BindToParent
+trigger1 = root, cond(numhelper(6100), helper(6100), cond(1, (stateno = [6100, 6105]), 0), 0) || root, cond(numhelper(6120), helper(6120), cond(1, (stateno = [6105, 6120]), 0), 0)
+pos = -8, -68
+[State 20050, Player Icon: Bind To Parent]
+type = BindToParent
+trigger1 = root, cond(numhelper(6200), helper(6200), cond(1, (stateno = 6200), 0), 0)
+pos = 2, cond((parent, animelemtime(16) < 0), -82, -110)
+[State 20050, Player Icon: Bind To Parent]
+type = BindToParent
+trigger1 = root, cond(numhelper(6200), helper(6200), cond(1, stateno = 6205, 0), 0) || root, cond(numhelper(6220), helper(6220), cond(1, (stateno = [6205, 6220]), 0), 0)
+pos = 2, -110
+; Create the bobbing offset velocity for the player icon
+[State 20050, Player Icon: Offset]
+type = Offset
+trigger1 = 1
+y = sin(time / 5.0) * 3.5
+;=====================================================================
+[State 20050, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+[State 20050, Destroy Explod]
+type = RemoveExplod
+trigger1 = (root, cond(!numhelper(6000), 1, 0) && root, cond(!numhelper(6020), 1, 0) && root, cond(!numhelper(6100), 1, 0) && root, cond(!numhelper(6120), 1, 0) && root, cond(!numhelper(6200), 1, 0) && root, cond(!numhelper(6220), 1, 0))
+trigger2 = root, cond(numhelper(6200), helper(6200), cond(1, (stateno = 6206), 0), 0)
+[State 20050, Destroy Helper]
+type = DestroySelf
+trigger1 = (root, cond(!numhelper(6000), 1, 0) && root, cond(!numhelper(6020), 1, 0) && root, cond(!numhelper(6100), 1, 0) && root, cond(!numhelper(6120), 1, 0) && root, cond(!numhelper(6200), 1, 0) && root, cond(!numhelper(6220), 1, 0))
+trigger2 = root, cond(numhelper(6200), helper(6200), cond(1, (stateno = 6206), 0), 0)
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+;=========================================================================
+; Input System
+;=========================================================================
+[StateDef 30000]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+
+;========================< Variable List >========================
+; Var(1) = 5A
+; Var(2) = 5B
+; Var(3) = 5C
+; Var(4) = 2A
+; Var(5) = 2B
+; Var(6) = 2C
+; Var(7) = j.5A
+; Var(8) = j.5A
+; Var(9) = j.5C
+; Var(10) = 3C
+; Var(11) = j.2C
+
+; Var(20) = Jump Cancel
+
+[State 30000, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+[State 30000, Bind To Parent]
+type = BindToParent
+trigger1 = playeridexist(root, id)
+pos = 0, 8
+;=====================================================================
+; Display some relevant variables to debug text
+[State 30000, Input System: Display Info To Clip Board]
+type = DisplayToClipBoard
+trigger1 = 0
+text = "j.5A: %d, j.5B: %d, j.5C: %d, j.2C: %d"
+params = var(7), var(8), var(9), var(11)
+;=====================================================================
+; Set variables for 5A, 5B, 5C, 2A, 2B, 2C, and 3C
+[State 30000, Input System: Set Variables]
+type = Null
+trigger1 = root, stateno = 200 && root, movecontact = 1
+trigger1 = var(1) := 1
+trigger2 = root, stateno = 210 && root, movecontact = 1
+trigger2 = var(2) := 1
+trigger3 = root, stateno = 220 && root, movecontact = 1
+trigger3 = var(3) := 1
+trigger4 = root, stateno = 400 && root, movecontact = 1
+trigger4 = var(4) := 1
+trigger5 = root, stateno = 410 && root, movecontact = 1
+trigger5 = var(5) := 1
+trigger6 = root, stateno = 420 && root, movecontact = 1
+trigger6 = var(6) := 1
+trigger7 = root, stateno = 700 && root, movecontact = 1
+trigger7 = var(10) := 1
+; Reset variables for 5A, 5B, 5C, 2A, 2B, 2C, and 3C
+[State 30000, Input System: Set Variables]
+type = Null
+trigger1 = (root, stateno != [200, 499]) && (root, stateno != [700, 799])
+trigger1 = var(1) := 0 && var(2) := 0 && var(3) := 0 && var(4) := 0 && var(5) := 0 && var(6) := 0 && var(10) := 0
+;=====================================================================
+; Set variables for j.5A, j.5B, j.5C, and j.2C
+[State 30000, Input System: Set Variables]
+type = Null
+trigger1 = root, stateno = 600 && root, movecontact = 1
+trigger1 = var(7) := 1
+trigger2 = root, stateno = 610 && root, movecontact = 1
+trigger2 = var(8) := 1
+trigger3 = root, stateno = 620 && root, movecontact = 1
+trigger3 = var(9) := 1
+trigger4 = root, stateno = 710 && root, movecontact = 1
+trigger4 = var(11) := 1
+; Reset variables for j.5A, j.5B, j.5C, and j.2C
+[State 30000, Input System: Set Variables]
+type = Null
+trigger1 = root, statetype != A
+trigger1 = var(7) := 0 && var(8) := 0 && var(9) := 0 && var(11) := 0
+;=====================================================================
+; Set variable for the jump cancel. Unlike the previous variables, this only gets reset
+; once the opponent recovers
+[State 30000, Input System: Set Variable]
+type = VarSet
+trigger1 = root, stateno = 40 && root, prevstateno = [200, 2999]
+var(20) = 1
+; Reset variable for the jump cancel
+[State 30000, Input System: Set Variable]
+type = VarSet
+trigger1 = (enemynear, movetype != H) || (enemynear, stateno = [5200, 5299])
+var(20) = 0
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================

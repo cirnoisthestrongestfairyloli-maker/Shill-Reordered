@@ -86,6 +86,12 @@ AR.data = {
 	['rohan_ar'] = {n = 71, plate_w = 192, bio_w = 1324, q = 3, vphd = true},
 	['mario_ar'] = {n = 72, plate_w = 146, bio_w = 1302, q = 3, vphd = true},
 	['osaka_ar'] = {n = 73, plate_w = 276, bio_w = 1464, q = 3, vphd = true},
+	['luigi_ar'] = {n = 74, plate_w = 192, bio_w = 1420, q = 3, vphd = true},
+	['sonic_ar'] = {n = 75, plate_w = 192, bio_w = 1105, q = 3, vphd = true},
+	['shadow_ar'] = {n = 76, plate_w = 192, bio_w = 1074, q = 3, vphd = true},
+	['emi_ar'] = {n = 77, plate_w = 192, bio_w = 1381, q = 3, vphd = true},
+	['kirino_ar'] = {n = 78, plate_w = 192, bio_w = 1473, q = 3, vphd = true},
+	['akko_ar'] = {n = 79, plate_w = 330, bio_w = 1439, q = 3, vphd = true},
 }
 AR.random = {n = 99, plate_w = 185, bio_w = 758}
 AR.timeW = 169
@@ -187,7 +193,7 @@ function AR.addComingSoon(list)
 				bg.y = motif.select_info.pos[2] + t.y
 				por.anim = AR.comingSoonAnim or anim(7400, 98)
 				AR.comingSoonAnim = por.anim
-				por.scale = {0.785, 0.787}
+				por.scale = {0.735, 0.787}
 				por.x = bg.x + motif.select_info.portrait.offset[1]
 				por.y = bg.y + motif.select_info.portrait.offset[2]
 				table.insert(list, bg)
@@ -206,7 +212,7 @@ local function swapPortraits()
 			local list = orig(...)
 			for _, item in ipairs(list) do
 				if portraitAnims[item.anim] then
-					item.scale = {0.785, 0.787}   -- same as cell.bg, so the white frame shows on all four sides
+					item.scale = {0.735, 0.787}   -- same as cell.bg, so the white frame shows on all four sides
 				end
 			end
 			pcall(AR.addComingSoon, list)
@@ -1489,7 +1495,7 @@ AR.movelistChars = {['remilia_ar'] = true, ['sanae_ar'] = true, ['sumireko_ar'] 
 	['meisaku_ar'] = true, ['stocking_ar'] = true, ['sailor_mercury_ar'] = true, ['cureblack_ar'] = true, ['aoko_ar'] = true,
 	['jotaro_ar'] = true, ['ippo_ar'] = true, ['kamijo_ar'] = true, ['gokublack_ar'] = true, ['vegeta_ar'] = true,
 	['madoka_ar'] = true, ['sayaka_ar'] = true, ['sol_ar'] = true, ['kumagawa_ar'] = true, ['shiki_ar'] = true, ['taiga_ar'] = true, ['panty_ar'] = true,
-	['saitama_ar'] = true, ['dio_ar'] = true, ['ryuko_ar'] = true, ['satsuki_ar'] = true, ['sailor_moon_ar'] = true, ['lilith_ar'] = true, ['mitsuru_ar'] = true, ['giorno_ar'] = true, ['weiss_ar'] = true, ['shana_ar'] = true, ['rentaro_ar'] = true, ['batman_ar'] = true, ['yang_ar'] = true, ['johnny_ar'] = true, ['alucard_ar'] = true, ['youmu_ar'] = true, ['iori_ar'] = true, ['rose_ar'] = true, ['kuroyukihime_ar'] = true, ['mokou_ar'] = true, ['yuuka_ar'] = true, ['eri_ar'] = true, ['avdol_ar'] = true, ['gohan_ar'] = true, ['goku_ar'] = true, ['index_ar'] = true, ['ragna_ar'] = true, ['hazama_ar'] = true, ['bullet_ar'] = true, ['izayoi_ar'] = true, ['celica_ar'] = true, ['diavolo_ar'] = true, ['rohan_ar'] = true, ['mario_ar'] = true, ['osaka_ar'] = true}
+	['saitama_ar'] = true, ['dio_ar'] = true, ['ryuko_ar'] = true, ['satsuki_ar'] = true, ['sailor_moon_ar'] = true, ['lilith_ar'] = true, ['mitsuru_ar'] = true, ['giorno_ar'] = true, ['weiss_ar'] = true, ['shana_ar'] = true, ['rentaro_ar'] = true, ['batman_ar'] = true, ['yang_ar'] = true, ['johnny_ar'] = true, ['alucard_ar'] = true, ['youmu_ar'] = true, ['iori_ar'] = true, ['rose_ar'] = true, ['kuroyukihime_ar'] = true, ['mokou_ar'] = true, ['yuuka_ar'] = true, ['eri_ar'] = true, ['avdol_ar'] = true, ['gohan_ar'] = true, ['goku_ar'] = true, ['index_ar'] = true, ['ragna_ar'] = true, ['hazama_ar'] = true, ['bullet_ar'] = true, ['izayoi_ar'] = true, ['celica_ar'] = true, ['diavolo_ar'] = true, ['rohan_ar'] = true, ['mario_ar'] = true, ['osaka_ar'] = true, ['luigi_ar'] = true, ['sonic_ar'] = true, ['shadow_ar'] = true, ['emi_ar'] = true, ['kirino_ar'] = true, ['akko_ar'] = true}
 AR.movelistArtX = 1040
 AR.movelistArtY = 712
 AR.movelistArtScale = 1.0

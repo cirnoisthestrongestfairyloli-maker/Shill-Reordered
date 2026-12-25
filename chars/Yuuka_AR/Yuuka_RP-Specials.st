@@ -195,7 +195,7 @@ ampl = -4
 type = targetlifeadd
 trigger1 = animelemtime(2)=0
 id = 1000
-value = -20
+value = -18
 kill = 0
 
 [State 1001, TargetLifeAdd]
@@ -203,7 +203,7 @@ type = targetlifeadd
 trigger1 = animelemtime(7)=0||animelemtime(10)=0||animelemtime(12)=0
 trigger2 = animelemtime(15)=0||animelemtime(17)=0
 id = 1000
-value = -ceil(5.0*fvar(11))
+value = ceil((-ceil(5.0*fvar(11)))*0.91)
 kill = 0
 
 [State 0, Explod]
@@ -245,7 +245,7 @@ ignorehitpause = 1
 type = targetlifeadd
 trigger1 = animelemtime(20)=0
 id = 1000
-value = -ceil((155+20*(var(10)=2)+40*(var(10)>=3))*fvar(11))+0*floor(var(4):=1)
+value = ceil((-ceil((155+20*(var(10)=2)+40*(var(10)>=3))*fvar(11))+0*floor(var(4):=1))*0.91)
 kill = 1
 
 [State 1001, HitAdd]
@@ -368,7 +368,7 @@ ampl = -4
 type = targetlifeadd
 trigger1 = animelemtime(2)=0
 id = 1600
-value = -20
+value = -18
 kill = 0
 
 [State 1001, TargetLifeAdd]
@@ -376,7 +376,7 @@ type = targetlifeadd
 trigger1 = animelemtime(7)=0||animelemtime(10)=0||animelemtime(12)=0
 trigger2 = animelemtime(15)=0||animelemtime(17)=0
 id = 1600
-value = -ceil(5.0*fvar(11))
+value = ceil((-ceil(5.0*fvar(11)))*0.91)
 kill = 0
 
 [State 0, Explod]
@@ -418,7 +418,7 @@ ignorehitpause = 1
 type = targetlifeadd
 trigger1 = animelemtime(20)=0
 id = 1600
-value = -ceil((155+20*(var(10)=2)+40*(var(10)>=3))*fvar(11))+0*floor(var(4):=1)
+value = ceil((-ceil((155+20*(var(10)=2)+40*(var(10)>=3))*fvar(11))+0*floor(var(4):=1))*0.91)
 kill = 1
 
 [State 1001, HitAdd]
@@ -573,7 +573,7 @@ value = 0,2
 type = targetlifeadd
 trigger1 = animelemtime(3)=0
 id = 1000
-value = -ceil((35.0)*fvar(11))+0*floor(var(4):=1)
+value = ceil((-ceil((35.0)*fvar(11))+0*floor(var(4):=1))*0.91)
 kill = 1
 
 [State 1001, HitAdd]
@@ -1375,7 +1375,7 @@ value = 1
 type = targetlifeadd
 trigger1 = animelemtime(7)=0
 id = 1200
-value = -ceil(ifelse(var(13),40.0,70.0)*fvar(11))
+value = ceil((-ceil(ifelse(var(13),40.0,70.0)*fvar(11)))*0.91)
 
 [State 1201, TLA]
 type = poweradd
@@ -1997,7 +1997,7 @@ value = 80
 type = targetlifeadd
 trigger1 = animelemtime(1)=0
 id = 1400
-value = -ceil((160+25*(var(10)=2)+50*(var(10)>=3))*fvar(11))+0*floor(var(4):=1)
+value = ceil((-ceil((160+25*(var(10)=2)+50*(var(10)>=3))*fvar(11))+0*floor(var(4):=1))*0.91)
 
 [State 2000, PSND]
 type = playsnd
@@ -2665,7 +2665,7 @@ value = 80
 type = targetlifeadd
 trigger1 = animelemtime(1)=0
 id = 1600
-value = -ceil((170+25*(var(10)=2)+50*(var(10)>=3))*fvar(11))+0*floor(var(4):=1)
+value = ceil((-ceil((170+25*(var(10)=2)+50*(var(10)>=3))*fvar(11))+0*floor(var(4):=1))*0.91)
 
 [State 2000, PSND]
 type = playsnd

@@ -488,20 +488,20 @@ var(30) = map(_ar_bshare) - 1
 ignorehitpause = 1
 
 [State -1, AR burst]
-type = ChangeState
+type = SelfState   ;always this character's own burst, even while held in one of the opponent's states
 value = ifelse(StateType = A, 721, 720)
-triggerall = !(HitDefAttr = SCA, HA, HT, HP) && !(StateNo = [3000, 4999]) && map(_ar_hyperhit) = 0   ;no burst during or against supers
-triggerall = !ishelper
-triggerall = var(59) = 0
-triggerall = command = "ar_burst"
-triggerall = map(_ar_burstused) = 0   ;once per round
-triggerall = var(30) = 0
+triggerall = !IsHelper
+triggerall = command = "ar_burst" || (InputTime(y) = [1, 4] && InputTime(z) = [1, 4]) || (InputTime(a) = [1, 4] && InputTime(b) = [1, 4] && InputTime(c) = [1, 4])   ;all pressed within 4 frames of each other
+triggerall = map(_ar_rcT) = 0 || GameTime - map(_ar_rcT) > 8   ;the same press just did a rapid cancel
+triggerall = AILevel = 0
 triggerall = RoundState = 2
 triggerall = Alive
+triggerall = map(_ar_burstused) = 0   ;once per round
+triggerall = StateNo != 721 && StateNo != 720
+triggerall = !(HitDefAttr = SCA, HA, HT, HP) && !(StateNo = [3000, 4999])   ;not during supers
+triggerall = !(MoveType = H && (GetHitVar(attr) = SCA, HA || GetHitVar(attr) = SCA, HT || GetHitVar(attr) = SCA, HP))   ;not out of supers
 trigger1 = 1   ;burst can be used at any time
 ignorehitpause = 1   ;works on the hit pause frame too
-
-;Abstract Reordered: charged j.B extras
 [State -1, AR charged jB reset]
 type = VarSet
 triggerall = var(35)

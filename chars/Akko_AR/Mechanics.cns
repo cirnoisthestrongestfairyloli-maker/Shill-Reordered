@@ -1,0 +1,683 @@
+; Atsuko Kagari, programmed by Ghost Killer/Sir Ghostler, sprited by Shimmering Brony
+; Mechanics
+
+;=========================================================================
+; Standing
+;=========================================================================
+[StateDef 0]
+type = S
+movetype = I
+physics = S
+;ctrl = 1
+;facep2 = 0
+velset = 0, 0
+sprpriority = 0
+
+[State 0, Change State] ; Guard ctrl fix, thanks Kame
+type = ChangeState
+triggerall = cond((numenemy), 1, 0) && ctrl
+trigger1 = inguarddist && command = "holdback"
+trigger2 = enemy, numproj > 0 && command = "holdback"
+value = 120
+
+[State 0, Set Variable]
+type = Null
+trigger1 = anim = 0 && var(1) := var(1) + 1
+trigger2 = anim != 0 && var(1) := 0
+
+[State 0, Change Animation]
+type = ChangeAnim
+trigger1 = anim != 0 && anim != 1 && anim != 5 && anim != [25, 26]
+trigger2 = anim != 0 && !animtime
+value = 0
+[State 0, Change Animation]
+type = ChangeAnim
+trigger1 = anim = 0 && var(1) >= 800
+value = 1
+
+[State 0, Voice]
+type = PlaySnd
+trigger1 = anim = 1 && animelem = 14
+value = 50001, 0
+volumescale = 100
+channel = 0
+
+[State 0, Change State]
+type = ChangeState
+trigger1 = !alive
+value = 5050
+
+;=========================================================================
+; Crouching
+;=========================================================================
+[StateDef 11]
+type = C
+movetype = I
+physics = C
+;ctrl = 1
+;facep2 = 1
+velset = 0, 0
+sprpriority = 0
+
+[State 11, Change State] ; Guard ctrl fix, thanks Kame
+type = ChangeState
+triggerall = cond((numenemy), 1, 0) && ctrl
+trigger1 = inguarddist && command = "holdback"
+trigger2 = enemy, numproj > 0 && command = "holdback"
+value = 120
+
+[State 11, Change Animation]
+type = ChangeAnim
+trigger1 = !time || (anim = 6 && !animtime)
+value = 11
+
+;=========================================================================
+; Walking
+;=========================================================================
+[StateDef 20]
+type = S
+movetype = I
+physics = S
+;ctrl = 1
+;facep2 = 1
+velset = 0, 0
+sprpriority = 0
+
+[State 20, Set Velocity]
+type = VelSet
+trigger1 = command = "holdfwd" || command = "holdback"
+x = cond((command = "holdfwd"), const(velocity.walk.fwd.x), const(velocity.walk.back.x))
+
+[State 20, Change Animation]
+type = ChangeAnim
+trigger1 = (command = "holdfwd" && anim != 20) || (command = "holdback" && anim != 21)
+value = cond((command = "holdfwd" && anim != 20), 20, 21)
+
+;=========================================================================
+; Jump Start
+;=========================================================================
+[StateDef 40]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+facep2 = 1
+velset = 0, 0
+sprpriority = 1
+
+[State 40, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 40
+
+[State 40, Set Variable]
+type = VarSet
+trigger1 = !time && !vel x
+sysvar(1) = 0
+[State 40, Set Variable]
+type = VarSet
+trigger1 = command = "holdfwd"
+sysvar(1) = 1
+[State 40, Set Variable]
+type = VarSet
+trigger1 = command = "holdback"
+sysvar(1) = -1
+[State 40, Set Variable]
+type = VarSet
+trigger1 = !time
+var(6) = cond((command = "highjump" || prevstateno = 100), 1, 0)
+
+[State 40, Sound]
+type = PlaySnd
+trigger1 = !animtime && var(6)
+value = 40, 0
+volumescale = 100
+channel = 5
+
+[State 40, Set Velocity]
+type = VelSet
+trigger1 = !animtime
+x = cond((!sysvar(1)), const(velocity.jump.neu.x), cond((sysvar(1) = 1), const(velocity.jump.fwd.x), const(velocity.jump.back.x)))
+y = const(velocity.jump.y)
+[State 40, Set Velocity]
+type = VelSet
+trigger1 = !animtime && var(6)
+x = cond((!sysvar(1)), 0, cond((sysvar(1) = 1), const(velocity.runjump.fwd.x), const(velocity.runjump.back.x)))
+y = const(velocity.jump.y) + cond((prevstateno = 100), 0, -0.25)
+
+[State 40, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 50
+ctrl = 1
+
+;=========================================================================
+; Jumping Upwards
+;=========================================================================
+[StateDef 50]
+type = A
+movetype = I
+physics = A
+;ctrl = 0
+;facep2 = 0
+;velset = 0, 0
+sprpriority = 1
+
+[State 50, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = cond((vel x) = 0, 41, cond((vel x > 0), 42, 43))
+
+[State 50, Particle Effect]
+type = Explod
+trigger1 = time < 12 && timemod = 4, 1
+anim = 10000
+pos = 0, 0
+postype = p1
+sprpriority = 0
+ownpal = 1
+
+[State 50, Change State]
+type = ChangeState
+trigger1 = pos y < -90 && vel y > 0 && command = "holdup"
+value = 60
+
+;=========================================================================
+; Jump Land
+;=========================================================================
+[StateDef 52]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 0
+
+[State 52, Change State] ; Guard ctrl fix, thanks Kame
+type = ChangeState
+triggerall = cond((numenemy), 1, 0) && ctrl
+trigger1 = inguarddist && command = "holdback"
+trigger2 = enemy, numproj > 0 && command = "holdback"
+value = 120
+
+[State 52, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 47
+
+[State 52, Sound]
+type = PlaySnd
+trigger1 = !time
+value = 52, 0
+volumescale = 100
+channel = 4
+
+[State 52, Set Position]
+type = PosSet
+trigger1 = !time
+y = 0
+[State 52, Set Control]
+type = CtrlSet
+trigger1 = time = 2
+value = 1
+
+[State 52, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Slow Fall
+;=========================================================================
+[StateDef 60]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = vel x, 0
+sprpriority = 1
+
+[State 60, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 60
+
+[State 60, Set Velocity]
+type = VelSet
+trigger1 = !time
+y = 0
+[State 60, Multiply Velocity]
+type = VelMul
+trigger1 = time && vel x != 0
+x = 0.98
+[State 60, Increment Velocity]
+type = VelAdd
+trigger1 = time
+x = cond((command = "holdfwd"), 0.065, cond((command = "holdback"), -0.065, 0))
+y = cond((time > 20 || command != "holdup"), 0.54296875, 0.025)
+
+[State 60, Change State]
+type = ChangeState
+trigger1 = pos y + vel y > 0
+value = 52
+
+;=========================================================================
+; Dashing Forwards
+;=========================================================================
+[StateDef 100]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 1
+velset = 0, 0
+sprpriority = 1
+
+[State 100, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 100
+
+[State 100, Sound]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 100, 0
+volumescale = 100
+channel = 5
+
+[State 100, Particle Effect]
+type = Explod
+trigger1 = animelem = 3 || animelem = 7
+anim = 10010
+pos = -24, -4
+vel = -2.5, ((-0.5 - random % 2) + (0.001 * random))
+postype = p1
+sprpriority = 0
+ownpal = 1
+
+[State 100, Set Velocity]
+type = VelSet
+trigger1 = animelem = 2
+x = const(velocity.run.fwd.x)
+
+[State 100, Change State]
+type = ChangeState
+trigger1 = command = "holdup" && time >= 8
+value = 40
+[State 100, Change State]
+type = ChangeState
+trigger1 = (command != "holdfwd" && time >= 12) || roundstate = 3
+value = 101
+
+;=========================================================================
+; Dashing Forwards Stop
+;=========================================================================
+[StateDef 101]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = vel x, 0
+sprpriority = 1
+
+[State 101, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 101
+
+[State 101, Sound]
+type = PlaySnd
+trigger1 = !time
+value = 100, 1
+volumescale = 100
+channel = 4
+
+[State 101, Particle Effect]
+type = Explod
+trigger1 = time < 10
+anim = 10000
+pos = 18, -4
+vel = -2.5, ((-0.5 - random % 2) + (0.001 * random))
+postype = p1
+sprpriority = 0
+ownpal = 1
+
+[State 101, Multiply Velocity]
+type = VelMul
+trigger1 = time
+x = 0.88
+
+[State 101, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Dashing Backwards
+;=========================================================================
+[StateDef 105]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 1
+velset = 0, 0
+sprpriority = 1
+
+[State 105, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 105
+
+[State 105, Sound]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 100, 0
+volumescale = 100
+channel = 5
+
+[State 105, Particle Effect]
+type = Explod
+trigger1 = animelemtime(3) > 0 && animelemtime(3) < 20 && timemod = 4, 1
+anim = 10000
+pos = 24, -22
+postype = p1
+sprpriority = 0
+ownpal = 1
+
+[State 105, Set State Type]
+type = StateTypeSet
+trigger1 = animelem = 3
+statetype = A
+[State 105, Set Velocity]
+type = VelSet
+trigger1 = animelem = 3
+x = const(velocity.run.back.x)
+y = const(velocity.run.back.y)
+[State 105, Multiply Velocity]
+type = VelMul
+trigger1 = animelemtime(3) > 0
+x = 0.92
+[State 105, Increment Velocity]
+type = VelAdd
+trigger1 = animelemtime(3) > 0
+y = 0.54296875
+
+[State 105, Change State]
+type = ChangeState
+trigger1 = pos y + vel y > 0
+value = cond((command = "holdback"), 110, 106)
+
+;=========================================================================
+; Dashing Backwards Stop
+;=========================================================================
+[StateDef 106]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 106, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 106
+
+[State 106, Sound]
+type = PlaySnd
+trigger1 = !time
+value = 52, 0
+volumescale = 100
+channel = 4
+
+[State 106, Set Position]
+type = PosSet
+trigger1 = !time
+y = 0
+
+[State 106, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Pogo Bounce
+;=========================================================================
+[StateDef 110]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 110, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 110
+
+[State 110, Sound]
+type = PlaySnd
+trigger1 = !time
+value = 52, 0
+volumescale = 100
+channel = 4
+[State 110, Sound]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 20110, 0
+volumescale = 100
+channel = -1
+
+[State 110, Particle Effect]
+type = Explod
+trigger1 = animelemtime(3) > 0 && animelemtime(3) < 20 && timemod = 4, 1
+anim = 10000
+pos = 24, -22
+postype = p1
+sprpriority = 0
+ownpal = 1
+
+[State 110, Set Position]
+type = PosSet
+trigger1 = !time
+y = 0
+[State 110, Set State Type]
+type = StateTypeSet
+trigger1 = animelem = 3
+statetype = A
+[State 110, Set Velocity]
+type = VelSet
+trigger1 = animelem = 3
+x = const(velocity.run.back.x)
+y = const(velocity.run.back.y)
+[State 110, Multiply Velocity]
+type = VelMul
+trigger1 = animelemtime(3) > 0
+x = 0.92
+[State 110, Increment Velocity]
+type = VelAdd
+trigger1 = animelemtime(3) > 0
+y = 0.54296875
+
+[State 110, Change State]
+type = ChangeState
+trigger1 = pos y + vel y > 0
+value = 106
+
+;=========================================================================
+; Power Charge
+;=========================================================================
+[StateDef 900]
+type = S
+movetype = A
+physics = S
+ctrl = 0
+facep2 = 1
+velset = 0, 0
+sprpriority = 1
+
+[State 900, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 900
+[State 900, Change Animation]
+type = ChangeAnim
+trigger1 = (command != "hold_y" || power >= powermax) && time >= 20 && anim != 901
+value = 901
+
+[State 900, Voice]
+type = PlaySnd
+trigger1 = anim = 900 && animelem = 2
+value = 50900, 0
+volumescale = 100
+channel = 0
+[State 900, Sound]
+type = PlaySnd
+trigger1 = anim = 900 && animelem = 2
+value = 900, 0
+volumescale = 100
+channel = -1
+
+[State 900, Power Charge Effect]
+type = Helper
+trigger1 = anim = 900 && animelem = 2
+name = "Power Charge Effect"
+id = 10100
+stateno = 10100
+postype = p1
+ownpal = 1
+persistent = 0
+
+[State 900, Increment Power]
+Type = PowerAdd
+trigger1 = anim = 900 && animelemtime(2) > 0
+value = 2 + (statetime / 4)
+
+[State 900, Change State]
+type = ChangeState
+trigger1 = anim = 901 && !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Assist Call
+;=========================================================================
+[StateDef 910]
+type = S
+movetype = A
+physics = S
+ctrl = 0
+facep2 = 1 + 0 * (var(31) := 0) + 0 * ceil(fvar(2) := 0) + 0 * (var(30) := cond(command = "holddown", 2, cond(command = "holdfwd", 0, 1)))
+velset = 0, 0
+sprpriority = 0
+
+;=========================================================================
+; ASSIST CALL INDICATION
+;=========================================================================
+; Set the super pause detection variable so the juggle timer
+; isn't counting down while gameplay is frozen
+[State 910, Assist Call Indication: Set Variable]
+type = VarSet
+trigger1 = 0   ;Abstract Reordered: no pause and no extra cost out of attacks
+var(10) = 18
+; SuperPause sctrl that freezes gameplay and plays the Assist Call Indication
+; sound and deducts the required power for the move
+[State 910, Assist Call Indication: Super Pause]
+type = SuperPause
+trigger1 = 0   ;Abstract Reordered: no pause and no extra cost out of attacks
+time = 18
+movetime = 18
+anim = -1
+sound = S2000, 0
+darken = 0
+p2defmul = 1
+poweradd = -500
+; EnvColor sctrl that sets the background color to white
+[State 910, Assist Call Indication: Background Color]
+type = EnvColor
+trigger1 = 0   ;Abstract Reordered: no pause and no extra cost out of attacks
+value = 255, 255, 255
+time = 2
+under = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+[State 910, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 910
+
+[State 910, Attack Distance]
+type = AttackDist
+trigger1 = 1
+value = 0
+
+[State 910, Assist]
+type = Helper
+trigger1 = animelem = 2
+name = "Assist"
+id = 6000 + (var(30) * 100)
+stateno = 6000 + (var(30) * 100)
+postype = p1
+ownpal = 1
+persistent = 0
+
+[State 910, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; GH: Tripped, Falling
+;=========================================================================
+[StateDef 5950]
+type = S
+movetype = H
+physics = S
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 0
+
+[State 5950, Change Animation]
+type = ChangeAnim
+trigger1 = time < 20
+value = cond((!var(1)), 5010, 5020)
+[State 5950, Change Animation]
+type = ChangeAnim
+trigger1 = time >= 20 && anim != 5950
+value = 5950
+
+[State 5950, Set State Type]
+type = StateTypeSet
+trigger1 = !var(1)
+statetype = S
+[State 5950, Set State Type]
+type = StateTypeSet
+trigger1 = var(1)
+statetype = C
+[State 5950, Set Velocity]
+type = VelSet
+trigger1 = !time || time >= 20
+x = cond((!time), facing * gethitvar(xvel), 0)
+[State 5950, Increment Position]
+type = PosAdd
+trigger1 = animelem = 12 || animelem = 13 || animelem = 14
+x = cond((animelem = 13), 26, 12)
+
+[State 5950, Change State]
+type = ChangeState
+trigger1 = anim = 5950 && animelem = 16
+value = 5150

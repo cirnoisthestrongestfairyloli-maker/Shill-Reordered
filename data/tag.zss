@@ -275,6 +275,10 @@ ignoreHitPause if !const(Default.Enable.Tag) || isHelper || teamSide = 0 {
 			map(_ar_bshare) := 0;
 			map(_ar_gshare) := 0;
 			if roundState = 2 {
+				# one burst per team per round: once the active fighter has used it, it is gone for the partner too
+				if map(_ar_burstUsed) = 1 {
+					mapSet{map: "_ar_burstUsed"; value: 1; redirectid: partner, id}
+				}
 				mapSet{map: "_ar_bshare"; value: max(0, ceil(map(ar_bcd))) + 1; redirectid: partner, id}
 				mapSet{map: "_ar_gshare"; value: cond(map(ar_mlabel) > 0, max(0, min(1000, map(ar_meter))) + 1, 0); redirectid: partner, id}
 			}
@@ -655,6 +659,9 @@ if !isHelper && map(_ar_m1) = 0 && numPartner > 0 {
 	} else if name = "Ash Crimson" { map(_ar_m1) := 1000461; map(_ar_m2) := 1000281; map(_ar_m3) := 2141;
 	} else if name = "Angel" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 632141;
 	} else if name = "Kuroyukihime_K" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Emi_K" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Kirino_K" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
+	} else if name = "Atsuko Kagari" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;
 	} else if name = "Mokou_RP" { map(_ar_m1) := 2361; map(_ar_m2) := 2141; map(_ar_m3) := 4211;
 	} else if name = "Yuuka_RP" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 221;
 	} else if name = "Eri Hasumi" { map(_ar_m1) := 2361; map(_ar_m2) := 6231; map(_ar_m3) := 2141;

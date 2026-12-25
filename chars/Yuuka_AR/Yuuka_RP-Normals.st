@@ -1555,7 +1555,7 @@ ignorehitpause = 1
 type = targetlifeadd
 trigger1 = animelemtime(5)=0
 id = 800
-value = -ceil(130.0*fvar(11))
+value = ceil((-ceil(130.0*fvar(11)))*0.91)
 
 [State 801, IKEMEN Safeguard] ;I Really didn't want to implement this but the alternative would be much messier
 type = ChangeState
@@ -1785,7 +1785,7 @@ value = 40
 type = targetlifeadd
 trigger1 = animelemtime(1)=0
 id = 820
-value = -140
+value = -127
 
 [State 810, Prorate]
 type = varset

@@ -4443,8 +4443,8 @@ value = S3600,1
 [State 0, SuperPause]
 type = SuperPause
 trigger1 = animelem = 2
-time = 450
-movetime = 450
+time = 490   ;Abstract Reordered: holds the opponent until the beam fires (was 450)
+movetime = 490
 anim = -1
 sound = S3600,0
 pos = 7,-16
@@ -4977,6 +4977,8 @@ name = "Dark"
 postype = left
 pos = 0,0
 stateno = 3605
+supermovetime = 9999
+pausemovetime = 9999
 ownpal = 1
 
 [State 0, PlaySnd]
@@ -5133,12 +5135,14 @@ type = AssertSpecial
 trigger1 = 1
 flag = noshadow
 flag2 = nokoslow
+flag3 = unguardable
 
 [State 0, HitDef]
 type = HitDef
 trigger1 = time%3= 0
 attr = S, HP
-damage = 999,99
+damage = 0,0   ;Abstract Reordered: the fixed damage below replaces the instant kill
+id = 3607
 animtype = Hard
 pausetime = 0,9
 sparkxy = 9999, -9999
@@ -5162,6 +5166,33 @@ Palfx.color = 0
 palfx.invertall = 1
 p1sprpriority = 15
 getpower = 0,0
+
+[State 3607, AR hold in the beam]
+type = TargetBind
+trigger1 = NumTarget(3607) = 1 && Time < 186
+time = 1
+id = 3607
+pos = (Target(3607), Pos X - Pos X) * Facing, 24
+ignorehitpause = 1
+
+[State 3607, AR beam damage]
+type = TargetLifeAdd
+trigger1 = NumTarget(3607) && Time = [4,183]
+value = -1   ;180 over the whole beam, same as Luigi
+absolute = 1
+kill = 0
+id = 3607
+ignorehitpause = 1
+
+[State 3607, AR finishing hit]
+type = TargetLifeAdd
+trigger1 = NumTarget(3607) && Time = 186
+value = -240
+absolute = 1
+kill = 1
+id = 3607
+persistent = 0
+ignorehitpause = 1
 
 [State 0, ChangeAnim]
 type = ChangeAnim
@@ -5206,6 +5237,7 @@ channel = 0
 [State 2050, End]
 type = ChangeState
 trigger1 = Time = 150
+trigger2 = Time >= 64 && NumEnemy && (EnemyNear, Alive)   ;the fight goes on: no long pose
 value = 0
 ctrl = 1
 ;--------------------------------------------------------------------------

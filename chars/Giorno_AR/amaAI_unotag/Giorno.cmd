@@ -29,8 +29,8 @@ time = 20
 
 [Command]
 name = "dx3"
-command = ~F, B, DB, D, DF, F
-time = 30
+command = ~D, D, D   ;Abstract Reordered: Requiem = 222 + B+C
+time = 35
 
 [command]
 name = "dp"
@@ -1414,20 +1414,20 @@ var(52) = map(_ar_bshare) - 1
 ignorehitpause = 1
 
 [State -1, AR burst]
-type = ChangeState
+type = SelfState   ;always this character's own burst, even while held in one of the opponent's states
 value = ifelse(StateType = A, 7751, 7750)
-triggerall = !(HitDefAttr = SCA, HA, HT, HP) && !(StateNo = [3000, 4999]) && map(_ar_hyperhit) = 0   ;no burst during or against supers
-triggerall = !ishelper
-triggerall = var(59) <= 0
-triggerall = command = "ar_burst"
-triggerall = map(_ar_burstused) = 0   ;once per round
-triggerall = var(52) = 0
+triggerall = !IsHelper
+triggerall = command = "ar_burst" || (InputTime(y) = [1, 4] && InputTime(z) = [1, 4]) || (InputTime(a) = [1, 4] && InputTime(b) = [1, 4] && InputTime(c) = [1, 4])   ;all pressed within 4 frames of each other
+triggerall = map(_ar_rcT) = 0 || GameTime - map(_ar_rcT) > 8   ;the same press just did a rapid cancel
+triggerall = AILevel = 0
 triggerall = RoundState = 2
 triggerall = Alive
+triggerall = map(_ar_burstused) = 0   ;once per round
+triggerall = StateNo != 7751 && StateNo != 7750
+triggerall = !(HitDefAttr = SCA, HA, HT, HP) && !(StateNo = [3000, 4999])   ;not during supers
+triggerall = !(MoveType = H && (GetHitVar(attr) = SCA, HA || GetHitVar(attr) = SCA, HT || GetHitVar(attr) = SCA, HP))   ;not out of supers
 trigger1 = 1   ;burst can be used at any time
 ignorehitpause = 1   ;works on the hit pause frame too
-
-;Abstract Reordered: Requiem (var(51), persistent from IntPersistIndex 51) lasts one round, not the whole match
 [State -1, AR Requiem round reset]
 type = VarSet
 trigger1 = !IsHelper
@@ -1638,7 +1638,7 @@ triggerall = power >= 3000
 triggerall = !var(51)
 triggerall = numhelper(10371)
 triggerall = helper(10371),var(42)
-triggerall = (helper(10371),var(14) = [1,3]) || (helper(10371),var(15) = [1,3]) || (helper(10371),var(16) = [1,3])
+triggerall = helper(10371),var(15) = [1,3]   ;Abstract Reordered: B+C only
 triggerall = !Ishelper
 triggerall = statetype != A
 trigger1 = ctrl

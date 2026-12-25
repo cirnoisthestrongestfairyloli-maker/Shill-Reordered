@@ -94,7 +94,7 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 		}
 		# MARIO harsh scaling: from hit 6 each hit loses 6% (floor 45%), and a combo that took 15% of life is cut to 80%
 		if numenemy {
-			if enemyNear, name = "Mario" {
+			if (enemyNear, name = "Mario") || (enemyNear, name = "Luigi") {
 				if getHitVar(hitcount) > 5 {
 					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.06 * (getHitVar(hitcount) - 5) < 0.45, 0.45, 1 - 0.06 * (getHitVar(hitcount) - 5));
 				}
@@ -231,6 +231,14 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 				if (enemyNear, stateno) >= 2000 && (enemyNear, stateno) <= 3999 {
 					map(_ar_scale) := map(_ar_scale) * 0.75;
+				}
+			}
+		}
+		# RENTARO EX into EX: after one cancel the rest of the combo does 55%, after two 40%, after three or more 30%
+		if numenemy {
+			if enemyNear, name = "Rentaro_K" {
+				if (enemyNear, map(re_exchain)) > 0 {
+					map(_ar_scale) := map(_ar_scale) * cond((enemyNear, map(re_exchain)) = 1, 0.55, cond((enemyNear, map(re_exchain)) = 2, 0.4, 0.3));
 				}
 			}
 		}

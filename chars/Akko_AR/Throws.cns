@@ -1,0 +1,398 @@
+; Atsuko Kagari, programmed by Ghost Killer/Sir Ghostler, sprited by Shimmering Brony
+; Throws
+
+;=========================================================================
+; Throw Attempt
+;=========================================================================
+[StateDef 800]
+type = S
+movetype = A
+physics = S
+ctrl = 0
+facep2 = 1
+velset = cond((prevstateno = [100, 101]), vel x, 0), 0
+sprpriority = 1
+
+[State 800, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 800
+
+[State 800, Voice]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 50800, 0
+volumescale = 100
+channel = 0
+[State 800, Sound]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 1, 200
+volumescale = 100
+channel = 1
+
+[State 800, Attack Distance]
+type = AttackDist
+trigger1 = 1
+value = 0
+
+[State 800, Forwards Throw]
+type = HitDef
+triggerall = command != "holdback"
+trigger1 = !var(4) && (p2dist x >= 0 && p2bodydist x <= 15)
+;--------------------------------------------
+attr =		S, NT
+hitflag =		M-
+id =		800
+priority =		1, miss
+numhits =		0
+;--------------------------------------------
+damage =		0, 0
+getpower =		0
+givepower =		0
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 200)
+guardsound =	-1 + 0 * (var(19) := 120)
+sparkno =		-1 + 0 * (var(20) := 12100)
+guard.sparkno =	-1 + 0 * (var(21) := -1)
+sparkxy =		0 * (var(23) := 16), 0 * (var(24) := -44)
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 0
+forcenofall = 0
+;--------------------------------------------
+p1stateno = 810 + 0 * ceil(var(1) := 1)
+p1facing = 1
+p2stateno = 815
+p2facing = 1
+
+[State 800, Backwards Throw]
+type = HitDef
+triggerall = command = "holdback"
+trigger1 = !var(4) && (p2dist x >= 0 && p2bodydist x <= 15)
+;--------------------------------------------
+attr =		S, NT
+hitflag =		M-
+id =		800
+priority =		1, miss
+numhits =		0
+;--------------------------------------------
+damage =		0, 0
+getpower =		0
+givepower =		0
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 200)
+guardsound =	-1 + 0 * (var(19) := 120)
+sparkno =		-1 + 0 * (var(20) := 12100)
+guard.sparkno =	-1 + 0 * (var(21) := -1)
+sparkxy =		0 * (var(23) := 16), 0 * (var(24) := -44)
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 0
+forcenofall = 0
+;--------------------------------------------
+p1stateno = 810 + 0 * ceil(var(1) := 2)
+p1facing = 1
+p2stateno = 815
+p2facing = 1
+
+[State 800, Set Move Type]
+type = StateTypeSet
+trigger1 = animelem = 3
+movetype = I
+
+[State 800, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Throw Failure
+;=========================================================================
+[StateDef 805]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+facep2 = 1
+velset = 0, 0
+sprpriority = 1
+
+; Target State the opponent to the Throw Break state
+[State 805, Target State]
+type = TargetState
+trigger1 = !time
+value = 806
+
+[State 805, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 805
+
+[State 805, Voice]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 50805, 0
+volumescale = 100
+channel = 0
+[State 805, Sound]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 100, 1
+volumescale = 100
+channel = 4
+
+[State 805, Dust Effect]
+type = Explod
+trigger1 = animelem = 2
+anim = 10020
+pos = -20, 0
+postype = p1
+sprpriority = 0
+[State 805, Particle Effect]
+type = Explod
+trigger1 = vel x != 0
+anim = 10010
+pos = -18, -4
+vel = 4, ((-0.5 - random % 2) + (0.001 * random))
+postype = p1
+sprpriority = 2
+
+[State 805, Offset]
+type = Offset
+trigger1 = animelemtime(2) >= 0 && animelemtime(4) < 0
+x = -2 + random % 4
+[State 805, Set Velocity]
+type = VelSet
+trigger1 = animelem = 2
+x = -8
+
+[State 805, Change State]
+type = ChangeState
+trigger1 = time >= 34
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Target (806)
+;=========================================================================
+[StateDef 806]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+facep2 = 1
+velset = 0, 0
+sprpriority = 1
+
+[State 806, Change Animation]
+type = ChangeAnim2
+trigger1 = time < 4
+value = 815
+[State 806, Change Animation]
+type = ChangeAnim
+trigger1 = anim = 815 && statetime >= 4
+value = 120
+[State 806, Change Animation]
+type = ChangeAnim
+trigger1 = anim = 120 && !animtime
+value = 130
+[State 806, Change Animation]
+type = ChangeAnim
+trigger1 = anim = 130 && statetime >= 30
+value = 140
+
+[State 806, Set Velocity]
+type = VelSet
+trigger1 = time = 4
+x = -8
+
+[State 806, Change State]
+type = SelfState
+trigger1 = time >= 34
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Throw Forwards
+;=========================================================================
+[StateDef 810]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 1
+
+; Switch to Throw Broken state if the opponent techs
+[State 810, Change State]
+type = ChangeState
+trigger1 = animelemtime(2) < 0 && target, command = "ar_grab"
+value = 805
+
+[State 810, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 810
+
+[State 810, Voice]
+type = PlaySnd
+trigger1 = animelem = 10 && random % 3
+value = 55000, 0
+volumescale = 100
+channel = 0
+[State 810, Sound]
+type = PlaySnd
+trigger1 = animelem = 6
+value = 200, 220
+volumescale = 100
+channel = 2
+[State 810, Sound]
+type = PlaySnd
+trigger1 = animelem = 10
+value = 5100, 0
+volumescale = 100
+channel = 4
+
+[State 810, Screen Shake]
+type = EnvShake
+trigger1 = animelem = 6
+time = 5
+ampl = 2
+freq = 128
+
+[State 810, Shockwave Effect]
+type = Explod
+trigger1 = animelem = 10
+anim = 10050
+pos = 0, 0
+postype = p1
+sprpriority = -1
+[State 810, Throw Forwards Effect]
+type = Helper
+trigger1 = animelem = 6
+name = "Throw Forwards Effect"
+id = 12002
+stateno = 12002
+pos = 60, -60
+postype = p1
+ownpal = 1
+persistent = 0
+[State 810, Throw Forwards Effect]
+type = Helper
+trigger1 = animelem = 7
+name = "Throw Forwards Effect"
+id = 11050
+stateno = 11050
+pos = -20, -30
+postype = p1
+ownpal = 1
+persistent = 0
+
+[State 810, Player Push]
+type = PlayerPush
+trigger1 = 1
+value = 0
+[State 810, Player Width]
+type = Width
+trigger1 = 1
+edge = 50, 0
+
+[State 810, Bind Target]
+type = TargetBind
+trigger1 = animelemtime(1) >= 0 && animelemtime(6) < 0
+pos = 35, 0
+[State 810, Face Target]
+type = TargetFacing
+trigger1 = var(1) = 2 && animelem = 2
+value = 1
+[State 810, Increment Hits]
+type = HitAdd
+trigger1 = animelem = 5
+value = 1
+[State 810, Increment Target Life]
+type = TargetLifeAdd
+trigger1 = animelemtime(6) = 0
+value = ceil(cond((var(1) = 2), -140, -120) * fvar(1))
+kill = 1
+[State 810, Custom State Target]
+type = TargetState
+trigger1 = animelemtime(6) = 0
+value = 816
+
+[State 810, Turn]
+type = Turn
+trigger1 = var(1) = 2 && animelem = 2
+[State 810, Set Velocity]
+type = VelSet
+trigger1 = animelem = 7 || animelem = 10
+x = cond((animelem = 7), 3.5, 0)
+
+[State 810, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Target (815)
+;=========================================================================
+[StateDef 815]
+type = S
+movetype = H
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -1
+
+[State 815, Change Animation]
+type = ChangeAnim2
+trigger1 = !time
+value = 815
+
+[State 815, Screen Bound]
+type = ScreenBound
+trigger1 = 1
+movecamera = 1, 0
+
+;=========================================================================
+; Target (816)
+;=========================================================================
+[StateDef 816]
+type = A
+movetype = H
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 0
+
+[State 816, Change Animation]
+type = ChangeAnim2
+trigger1 = !time
+value = 816
+
+[State 816, Vunerability]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+[State 816, Set Velocity]
+type = VelSet
+trigger1 = time = 6
+x = -7.25
+y = -5
+[State 816, Increment Velocity]
+type = VelAdd
+trigger1 = time > 6
+y = 0.54296875
+
+[State 816, Change State]
+type = SelfState
+trigger1 = pos y + vel y > 0
+value = 5100

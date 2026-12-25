@@ -1,0 +1,1623 @@
+; Atsuko Kagari, programmed by Ghost Killer/Sir Ghostler, sprited by Shimmering Brony
+; Assists
+
+;=========================================================================
+; Sucy Assist
+;=========================================================================
+[StateDef 6000]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 11
+
+[State 6000, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6000
+
+[State 6000, Vulnerability]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = -1
+ignorehitpause = 1
+[State 6000, Change Palette]
+type = RemapPal
+trigger1 = 1
+source = 6000, 1
+dest = 6000, ifelse(palno <= 6, palno, 1 + (palno - 1) % 6)
+ignorehitpause = 1
+[State 6000, Assist Gauge: Player Icon Helper]
+type = Helper
+trigger1 = !time
+name = "Player Icon"
+id = 20050
+stateno = 20050
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+
+;========================< Sucy Assist >========================
+
+[State 6000, Transparency]
+type = Trans
+trigger1 = time = [0, 3]
+trans = addalpha
+alpha = 52 * time, 256
+
+[State 6000, Voice]
+type = PlaySnd
+trigger1 = animelem = 8
+value = 56000, 0
+volumescale = 100
+channel = 0
+
+[State 6000, Sucy Assist]
+type = Helper
+trigger1 = animelem = 8
+name = "Sucy Assist"
+id = 6015
+stateno = 6015
+postype = p1
+ownpal = 1
+persistent = 0
+
+[State 6000, Set Position]
+type = PosSet
+trigger1 = !time
+x = root, pos x - (50 * facing)
+y = -45
+[State 6000, Set Velocity]
+type = VelSet
+trigger1 = !time
+x = 3.5
+[State 6000, Multiply Velocity]
+type = VelMul
+trigger1 = time && vel x > 0.5
+x = 0.85
+
+;========================< Sucy Assist End >========================
+
+[State 6000, Change State]
+type = ChangeState
+trigger1 = !animtime || (time >= 4 && root, movetype = H)
+value = 6005
+[State 6000, Destroy Helper]
+type = DestroySelf
+trigger1 = frontedgedist < -70 || backedgedist < -70
+
+;=========================================================================
+; Sucy Assist Depart
+;=========================================================================
+[StateDef 6005]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = cond((prevstateno = 6020), 0.85, vel x), 0
+sprpriority = 11
+
+[State 6005, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6005
+
+[State 6005, Transparency]
+type = Trans
+trigger1 = time = [24, 27]
+trans = addalpha
+alpha = 208 - (52 * (time - 24)), 256
+
+[State 6005, Particle Effect]
+type = Explod
+trigger1 = timemod = 6, 1
+anim = 10000
+pos = -50, -8
+vel = -2.5, 0
+postype = p1
+sprpriority = 10
+
+[State 6005, Multiply Velocity]
+type = VelMul
+trigger1 = time
+x = 1.115
+
+[State 6005, Destroy Helper]
+type = DestroySelf
+trigger1 = time >= 28
+
+;=========================================================================
+; Fireball Start
+;=========================================================================
+[StateDef 6015]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 14
+
+;=========================================================================
+; KOF JUGGLING --- based on Bastard Mami's method here: http://mugenguild.com/forum/msg.791508
+; thanks to Niitris and Kamekaze for giving me advice
+;=========================================================================
+; Obtain the ID of the target
+[State 6015, KOF Juggling: Set Variable]
+type = Null
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0), 0)
+trigger1 = root, cond(1, var(13) := helper(6015), cond(1, target, id, 0), 0)
+ignorehitpause = 1
+;=====================================================================
+; This sets the juggle timer variable to a certain value depending on the
+; move. The value may be changed if the move is a counter hit
+[State 6015, KOF Juggling: Set Variable] ; Apply juggle timing for Fireball
+type = Null
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(6015)), 0)
+trigger1 = root, cond(1, var(11) := helper(6015), cond(1, 40, 0), 0)
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+;=========================================================================
+; DAMAGE DAMPENER
+;=========================================================================
+; Decrement the dampener variable when the move makes contact
+[State 6015, Damage Dampener: Increment Variable]
+type = Null
+trigger1 = cond((numtarget), (movehit = 1 && !prevstateno && target, time = 0), 0)
+trigger1 = root, cond(1, fvar(1) := fvar(1) - 0.075, 0)
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+;=========================================================================
+; HIT SPARKS/HIT SOUNDS --- Credit to Phantom.Of.The.Server as this is based on/modified from his
+; hitspark/guardspark system
+;=========================================================================
+; This variable gets set upon movecontact to that of the hitpausetime
+[State 6015, Hit Sparks and Hit Sounds: Set Variable]
+type = VarSet
+trigger1 = numtarget && movecontact = 1 && var(22) < 0
+var(22) = hitpausetime
+ignorehitpause = 1
+; PlaySnd sctrl for the hit and guard sounds. Var(18) and var(19) are assigned
+; in each HitDef and are the indexes for the sound that is played
+[State 6015, Hit Sparks and Hit Sounds: Sound]
+type = PlaySnd
+trigger1 = var(22) = hitpausetime && cond((numtarget), ((movehit = 1 || moveguarded = 1) && !(target, movereversed = 1)), 0)
+value = cond((movehit = 1), 200, 120), cond((movehit = 1), var(18), var(19))
+volumescale = 100
+channel = cond((movehit = 1), 2, 3)
+ignorehitpause = 1
+; Helper sctrl for the hit and guard sparks. Var(20) and var(21) assigned in
+; each HitDef and are the stateno and id for the spark that is displayed
+[State 6015, Hit Sparks and Hit Sounds: Spark Helper]
+type = Helper
+trigger1 = var(22) = hitpausetime && cond((numtarget), ((movehit = 1 || moveguarded = 1) && !(target, movereversed = 1)), 0) && ((var(20) = [12000, 12499]) || (var(21) = [12500, 12999]))
+name = "Hit/Guard Spark"
+id = cond((movehit = 1), var(20), var(21))
+stateno = cond((movehit = 1), var(20), var(21))
+pos = var(23), var(24)
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+; Reset all the variables used here
+[State 6015, Hit Sparks and Hit Sounds: Set Variable]
+type = VarSet
+trigger1 = 1
+var(22) = -1
+[State 6015, Hit Sparks and Hit Sounds: Set Variables]
+type = VarRangeSet
+trigger1 = movetype = I 
+trigger2 = movetype = H && time
+first = 20
+last = 24
+value = -1
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+[State 6015, Change Animation]
+type = ChangeAnim
+trigger1 = !prevstateno && !time
+value = 11260
+
+[State 6015, Vulnerability]
+type = HitBy
+trigger1 = 1
+value = SCA, AP
+time = -1
+ignorehitpause = 1
+[State 6015, Hit Override]
+type = HitOverride
+trigger1 = 1
+attr = SCA, AP
+stateno = 6016
+time = -1
+ignorehitpause = 1
+
+[State 6015, Bind To Parent]
+type = BindToParent
+trigger1 = !prevstateno && !time
+pos = 68, -32
+[State 6015, Set Velocity]
+type = VelSet
+trigger1 = !time
+x = 1.75
+
+[State 6015, Hit 1]
+type = HitDef
+triggerall = cond((!root, var(12)), 1, cond((root, var(11)), 1, 0))
+trigger1 = !movecontact
+;--------------------------------------------
+attr =		S, SP
+hitflag =		MAF
+guardflag =		MA
+id =		6015
+;--------------------------------------------
+damage =		floor(25 * root, fvar(1)), 0
+getpower =		25, 25
+givepower =		6, 6
+;--------------------------------------------
+pausetime =		0, 11
+guard.pausetime =	0, 11
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 0), 0 * (var(24) := 0)
+;--------------------------------------------
+animtype =		up
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	20
+ground.slidetime =	20
+air.hittime =		20
+guard.hittime =	12
+guard.slidetime =	12
+;--------------------------------------------
+ground.velocity =	-1.5, -8.75
+guard.velocity =	-11.15
+air.velocity =	-1.5, -8.75
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2facing = 1
+guard.kill = 1
+sprpriority = 14
+
+;========================< Fireball End >========================
+
+[State 6015, Change State] ; If the fireball makes contact
+type = ChangeState
+trigger1 = movecontact
+value = 6016
+ignorehitpause = 1
+[State 6015, Change State] ; If the fireball expires
+type = ChangeState
+trigger1 = root, movetype = H
+value = 6017
+ignorehitpause = 1
+[State 6015, Change State] ; If the fireball hits a wall
+type = ChangeState
+trigger1 = frontedgedist < -70 || backedgedist < -70
+value = 6018
+ignorehitpause = 1
+
+;=========================================================================
+; Fireball Hitpause
+;=========================================================================
+[StateDef 6016]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 14
+movehitpersist = 1
+
+[State 6016, Increment Variable]
+type = VarAdd
+trigger1 = !time
+var(1) = 1
+
+[State 6016, Freeze Position]
+type = PosFreeze
+trigger1 = 1
+value = 1
+
+[State 6016, Change State]
+type = ChangeState
+trigger1 = time >= 0
+trigger1 = time >= cond((var(1) < 4), 4, 0)
+value = cond((var(1) < 4), 6015, 6017)
+
+;=========================================================================
+; Fireball Disappear
+;=========================================================================
+[StateDef 6017]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 14
+movehitpersist = 1
+
+[State 6017, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11270
+
+[State 6017, Freeze Position]
+type = PosFreeze
+trigger1 = 1
+value = 1
+
+[State 6017, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 6018
+
+;=========================================================================
+; Fireball Linger
+;=========================================================================
+[StateDef 6018]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+movehitpersist = 1
+
+[State 6018, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+[State 6018, Destroy Helper]
+type = DestroySelf
+trigger1 = !numtarget
+trigger2 = cond((numtarget), (target, time <= 1 && !(target, hitshakeover)), 0)
+
+;=========================================================================
+; Sucy Shiny Arc Assist
+;=========================================================================
+[StateDef 6020]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 11
+
+[State 6020, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6020
+
+[State 6020, Vulnerability]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = -1
+ignorehitpause = 1
+[State 6020, Change Palette]
+type = RemapPal
+trigger1 = 1
+source = 6000, 1
+dest = 6000, ifelse(palno <= 6, palno, 1 + (palno - 1) % 6)
+ignorehitpause = 1
+[State 6020, Assist Gauge: Player Icon Helper]
+type = Helper
+trigger1 = !time
+name = "Player Icon"
+id = 20050
+stateno = 20050
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+
+;========================< Sucy Shiny Arc Assist >========================
+
+[State 6020, Transparency]
+type = Trans
+trigger1 = time = [0, 3]
+trans = addalpha
+alpha = 52 * time, 256
+
+[State 6020, Sucy Shiny Arc Assist Effect]
+type = Helper
+trigger1 = !time
+name = "Sucy Shiny Arc Assist Effect"
+id = 11280
+stateno = 11280
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+persistent = 0
+
+[State 6020, Set Position]
+type = PosSet
+trigger1 = !time
+x = root, pos x - (35 * facing)
+y = -25
+
+;========================< Sucy Shiny Arc Assist End >========================
+
+[State 6020, Change State]
+type = ChangeState
+trigger1 = root, stateno != 4000
+value = 6005
+
+;=========================================================================
+; Sucy Win Pose
+;=========================================================================
+[StateDef 6050]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 11
+
+[State 6050, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6050
+
+[State 6050, Change Palette]
+type = RemapPal
+trigger1 = 1
+source = 6000, 1
+dest = 6000, ifelse(palno <= 6, palno, 1 + (palno - 1) % 6)
+ignorehitpause = 1
+
+[State 6050, Transparency]
+type = Trans
+trigger1 = time = [0, 3]
+trans = addalpha
+alpha = 52 * time, 256
+
+[State 6050, Voice]
+type = PlaySnd
+trigger1 = !time
+value = 56050, 0
+volumescale = 100
+channel = 0
+
+[State 6050, Set Position]
+type = PosSet
+trigger1 = !time
+x = enemynear, pos x - (35 * facing)
+y = -100
+[State 6050, Set Velocity]
+type = VelSet
+trigger1 = !time
+x = 3.5
+[State 6050, Multiply Velocity]
+type = VelMul
+trigger1 = time
+x = 0.85
+
+;=========================================================================
+; Lotte Assist
+;=========================================================================
+[StateDef 6100]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+facep2 = 0
+velset = vel x, 0
+sprpriority = 11
+
+[State 6100, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6100
+
+[State 6100, Vulnerability]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = -1
+ignorehitpause = 1
+[State 6100, Change Palette]
+type = RemapPal
+trigger1 = 1
+source = 6100, 1
+dest = 6100, ifelse(palno <= 6, palno, 1 + (palno - 1) % 6)
+ignorehitpause = 1
+[State 6100, Assist Gauge: Player Icon Helper]
+type = Helper
+trigger1 = !time
+name = "Player Icon"
+id = 20050
+stateno = 20050
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+
+;========================< Lotte Assist >========================
+
+[State 6100, Transparency]
+type = Trans
+trigger1 = time = [0, 3]
+trans = addalpha
+alpha = 52 * time, 256
+
+[State 6100, Voice]
+type = PlaySnd
+trigger1 = time = 10
+value = 56100, 0
+volumescale = 100
+channel = 0
+
+[State 6100, Increment Variable]
+type = VarAdd
+trigger1 = time = 10 || time = 22 || time = 34
+var(1) = 1
+[State 6100, Lotte Assist]
+type = Helper
+trigger1 = time = 10 || time = 22 || time = 34
+name = "Lotte Assist"
+id = 6115 + var(1) - 1
+stateno = 6115
+postype = p1
+ownpal = 1
+persistent = 1
+
+[State 6100, Set Position]
+type = PosSet
+trigger1 = !time
+x = root, pos x - (50 * facing)
+y = -45
+[State 6100, Set Velocity]
+type = VelSet
+trigger1 = !time
+x = 3.5
+[State 6100, Multiply Velocity]
+type = VelMul
+trigger1 = time && vel x > 0.5
+x = 0.85
+
+;========================< Lotte Assist End >========================
+
+[State 6100, Change State]
+type = ChangeState
+trigger1 = !animtime || (time >= 4 && root, movetype = H)
+value = 6105
+[State 6100, Destroy Helper]
+type = DestroySelf
+trigger1 = frontedgedist < -70 || backedgedist < -70
+
+;=========================================================================
+; Lotte Assist Depart
+;=========================================================================
+[StateDef 6105]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = cond((prevstateno = 6120), 0.85, vel x), 0
+sprpriority = 11
+
+[State 6105, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6105
+
+[State 6105, Transparency]
+type = Trans
+trigger1 = time = [24, 27]
+trans = addalpha
+alpha = 208 - (52 * (time - 24)), 256
+
+[State 6105, Particle Effect]
+type = Explod
+trigger1 = timemod = 6, 1
+anim = 10000
+pos = -50, -8
+vel = -2.5, 0
+postype = p1
+sprpriority = 10
+
+[State 6105, Multiply Velocity]
+type = VelMul
+trigger1 = time
+x = 1.115
+
+[State 6105, Destroy Helper]
+type = DestroySelf
+trigger1 = time >= 28
+
+;=========================================================================
+; Fireball Start
+;=========================================================================
+[StateDef 6115]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 14
+
+;=========================================================================
+; KOF JUGGLING --- based on Bastard Mami's method here: http://mugenguild.com/forum/msg.791508
+; thanks to Niitris and Kamekaze for giving me advice
+;=========================================================================
+; Obtain the ID of the target
+[State 6115, KOF Juggling: Set Variable]
+type = Null
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(6115)), 0)
+trigger1 = root, cond(1, var(13) := helper(6115), cond(1, target, id, 0), 0)
+trigger2 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(6116)), 0)
+trigger2 = root, cond(1, var(13) := helper(6116), cond(1, target, id, 0), 0)
+trigger3 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(6117)), 0)
+trigger3 = root, cond(1, var(13) := helper(6117), cond(1, target, id, 0), 0)
+ignorehitpause = 1
+;=====================================================================
+; This sets the juggle timer variable to a certain value depending on the
+; move. The value may be changed if the move is a counter hit
+[State 6115, KOF Juggling: Set Variable] ; Apply juggle timing for Fireball
+type = Null
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(6115)), 0)
+trigger1 = root, cond(1, var(11) := helper(6115), cond(1, 20, 0), 0)
+trigger2 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(6116)), 0)
+trigger2 = root, cond(1, var(11) := helper(6116), cond(1, 20, 0), 0)
+trigger3 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(6117)), 0)
+trigger3 = root, cond(1, var(11) := helper(6117), cond(1, 40, 0), 0)
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+;=========================================================================
+; DAMAGE DAMPENER
+;=========================================================================
+; Decrement the dampener variable when the move makes contact
+[State 6115, Damage Dampener: Increment Variable]
+type = Null
+trigger1 = cond((numtarget), (movehit = 1 && !prevstateno && target, time = 0), 0)
+trigger1 = root, cond(1, fvar(1) := fvar(1) - 0.025, 0)
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+;=========================================================================
+; HIT SPARKS/HIT SOUNDS --- Credit to Phantom.Of.The.Server as this is based on/modified from his
+; hitspark/guardspark system
+;=========================================================================
+; This variable gets set upon movecontact to that of the hitpausetime
+[State 6115, Hit Sparks and Hit Sounds: Set Variable]
+type = VarSet
+trigger1 = numtarget && movecontact = 1 && var(22) < 0
+var(22) = hitpausetime
+ignorehitpause = 1
+; PlaySnd sctrl for the hit and guard sounds. Var(18) and var(19) are assigned
+; in each HitDef and are the indexes for the sound that is played
+[State 6115, Hit Sparks and Hit Sounds: Sound]
+type = PlaySnd
+trigger1 = var(22) = hitpausetime && cond((numtarget), ((movehit = 1 || moveguarded = 1) && !(target, movereversed = 1)), 0)
+value = cond((movehit = 1), 200, 120), cond((movehit = 1), var(18), var(19))
+volumescale = 100
+channel = cond((movehit = 1), 2, 3)
+ignorehitpause = 1
+; Helper sctrl for the hit and guard sparks. Var(20) and var(21) assigned in
+; each HitDef and are the stateno and id for the spark that is displayed
+[State 6115, Hit Sparks and Hit Sounds: Spark Helper]
+type = Helper
+trigger1 = var(22) = hitpausetime && cond((numtarget), ((movehit = 1 || moveguarded = 1) && !(target, movereversed = 1)), 0) && ((var(20) = [12000, 12499]) || (var(21) = [12500, 12999]))
+name = "Hit/Guard Spark"
+id = cond((movehit = 1), var(20), var(21))
+stateno = cond((movehit = 1), var(20), var(21))
+pos = var(23), var(24)
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+; Reset all the variables used here
+[State 6115, Hit Sparks and Hit Sounds: Set Variable]
+type = VarSet
+trigger1 = 1
+var(22) = -1
+[State 6115, Hit Sparks and Hit Sounds: Set Variables]
+type = VarRangeSet
+trigger1 = movetype = I 
+trigger2 = movetype = H && time
+first = 20
+last = 24
+value = -1
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+[State 6115, Change Animation]
+type = ChangeAnim
+trigger1 = !prevstateno && !time
+value = 11290
+
+[State 6115, Vulnerability]
+type = HitBy
+trigger1 = 1
+value = SCA, AP
+time = -1
+ignorehitpause = 1
+[State 6115, Hit Override]
+type = HitOverride
+trigger1 = 1
+attr = SCA, AP
+stateno = 6116
+time = -1
+ignorehitpause = 1
+
+[State 6115, Bind To Parent]
+type = BindToParent
+trigger1 = !prevstateno && !time
+pos = 68, -32
+[State 6115, Set Velocity]
+type = VelSet
+trigger1 = !time
+x = 8
+
+[State 6115, Hit 1]
+type = HitDef
+triggerall = cond((!root, var(12)), 1, cond((root, var(11)), 1, 0))
+trigger1 = !movecontact
+;--------------------------------------------
+attr =		S, SP
+hitflag =		MAF
+guardflag =		MA
+id =		cond((ishelper(6115)), 6115, cond((ishelper(6116)), 6116, cond((ishelper(6117)), 6117, 0)))
+;--------------------------------------------
+damage =		floor(50 * root, fvar(1)), 0
+getpower =		33, 33
+givepower =		8, 8
+;--------------------------------------------
+pausetime =		0, 11
+guard.pausetime =	0, 11
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 0), 0 * (var(24) := 0)
+;--------------------------------------------
+animtype =		hard
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	20
+ground.slidetime =	20
+air.hittime =		20
+guard.hittime =	12
+guard.slidetime =	12
+;--------------------------------------------
+ground.velocity =	-11.15
+guard.velocity =	-11.15
+air.velocity =	-1.5, -8.75
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 0
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2facing = 1
+guard.kill = 1
+sprpriority = 14
+
+;========================< Fireball End >========================
+
+[State 6115, Change State] ; If the fireball makes contact
+type = ChangeState
+trigger1 = movecontact
+value = 6116
+ignorehitpause = 1
+[State 6115, Change State] ; If the fireball hits a wall
+type = ChangeState
+trigger1 = frontedgedist < -70 || backedgedist < -70
+value = 6118
+ignorehitpause = 1
+
+;=========================================================================
+; Fireball Hitpause
+;=========================================================================
+[StateDef 6116]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 14
+movehitpersist = 1
+
+[State 6116, Increment Variable]
+type = VarAdd
+trigger1 = !time
+var(1) = 1
+
+[State 6116, Freeze Position]
+type = PosFreeze
+trigger1 = 1
+value = 1
+
+[State 6116, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+ignorehitpause = 1
+
+[State 6116, Change State]
+type = ChangeState
+trigger1 = time >= 0
+trigger1 = time >= cond((var(1) < 1), 4, 0)
+value = cond((var(1) < 1), 6115, 6117)
+
+;=========================================================================
+; Fireball Disappear
+;=========================================================================
+[StateDef 6117]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 14
+movehitpersist = 1
+
+[State 6117, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11300
+
+[State 6117, Freeze Position]
+type = PosFreeze
+trigger1 = 1
+value = 1
+
+[State 6117, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 6118
+
+;=========================================================================
+; Fireball Linger
+;=========================================================================
+[StateDef 6118]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+movehitpersist = 1
+
+[State 6118, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+[State 6118, Destroy Helper]
+type = DestroySelf
+trigger1 = !numtarget
+trigger2 = cond((numtarget), (target, time <= 1 && !(target, hitshakeover)), 0)
+
+;=========================================================================
+; Lotte Shiny Arc Assist
+;=========================================================================
+[StateDef 6120]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 11
+
+[State 6120, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6120
+
+[State 6120, Vulnerability]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = -1
+ignorehitpause = 1
+[State 6120, Change Palette]
+type = RemapPal
+trigger1 = 1
+source = 6100, 1
+dest = 6100, ifelse(palno <= 6, palno, 1 + (palno - 1) % 6)
+ignorehitpause = 1
+[State 6120, Assist Gauge: Player Icon Helper]
+type = Helper
+trigger1 = !time
+name = "Player Icon"
+id = 20050
+stateno = 20050
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+
+;========================< Lotte Shiny Arc Assist >========================
+
+[State 6120, Transparency]
+type = Trans
+trigger1 = time = [0, 3]
+trans = addalpha
+alpha = 52 * time, 256
+
+[State 6120, Lotte Shiny Arc Assist Effect]
+type = Helper
+trigger1 = !time
+name = "Lotte Shiny Arc Assist Effect"
+id = 11310
+stateno = 11310
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+persistent = 0
+
+[State 6120, Set Position]
+type = PosSet
+trigger1 = !time
+x = root, pos x - (35 * facing)
+y = -25
+
+;========================< Lotte Shiny Arc Assist End >========================
+
+[State 6120, Change State]
+type = ChangeState
+trigger1 = root, stateno != 4000
+value = 6105
+
+;=========================================================================
+; Lotte Win Pose
+;=========================================================================
+[StateDef 6150]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 11
+
+[State 6150, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6150
+
+[State 6150, Change Palette]
+type = RemapPal
+trigger1 = 1
+source = 6100, 1
+dest = 6100, ifelse(palno <= 6, palno, 1 + (palno - 1) % 6)
+ignorehitpause = 1
+
+[State 6150, Transparency]
+type = Trans
+trigger1 = time = [0, 3]
+trans = addalpha
+alpha = 52 * time, 256
+
+[State 6150, Voice]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 56150, 0
+volumescale = 100
+channel = 0
+
+[State 6150, Set Position]
+type = PosSet
+trigger1 = !time
+x = root, pos x - (35 * facing)
+y = -100
+[State 6150, Set Velocity]
+type = VelSet
+trigger1 = !time
+x = 3.5
+[State 6150, Multiply Velocity]
+type = VelMul
+trigger1 = time
+x = 0.85
+
+;=========================================================================
+; Ursula Assist
+;=========================================================================
+[StateDef 6200]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 11
+
+;=========================================================================
+; KOF JUGGLING --- based on Bastard Mami's method here: http://mugenguild.com/forum/msg.791508
+; thanks to Niitris and Kamekaze for giving me advice
+;=========================================================================
+; Obtain the ID of the target
+[State 6200, KOF Juggling: Set Variable]
+type = ParentVarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0), 0)
+var(13) = target, id + 0 * (var(13) := target, id)
+ignorehitpause = 1
+;=====================================================================
+; This sets the juggle timer variable to a certain value depending on the
+; move. The value may be changed if the move is a counter hit
+[State 6200, KOF Juggling: Set Variable] ; Apply juggle timing for Ursula Assist
+type = ParentVarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(6200)), 0)
+trigger2 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(6201)), 0)
+trigger3 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(6202)), 0)
+var(11) = 20
+ignorehitpause = 1
+[State 6200, KOF Juggling: Set Variable] ; Apply juggle timing for Ursula Assist
+type = ParentVarSet
+trigger1 = cond((numtarget), (target, stateno = 1211 && target, time = 1 && numtarget(6202)), 0)
+var(11) = 40
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+;=========================================================================
+; DAMAGE DAMPENER
+;=========================================================================
+; Decrement the dampener variable when the move makes contact
+[State 6200, Damage Dampener: Increment Variable]
+type = ParentVarAdd
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0), 0)
+fvar(1) = -0.025
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+;=========================================================================
+; HIT SPARKS/HIT SOUNDS --- Credit to Phantom.Of.The.Server as this is based on/modified from his
+; hitspark/guardspark system
+;=========================================================================
+; This variable gets set upon movecontact to that of the hitpausetime
+[State 6200, Hit Sparks and Hit Sounds: Set Variable]
+type = VarSet
+trigger1 = numtarget && movecontact = 1 && var(22) < 0
+var(22) = hitpausetime
+ignorehitpause = 1
+; PlaySnd sctrl for the hit and guard sounds. Var(18) and var(19) are assigned
+; in each HitDef and are the indexes for the sound that is played
+[State 6200, Hit Sparks and Hit Sounds: Sound]
+type = PlaySnd
+trigger1 = var(22) = hitpausetime && cond((numtarget), ((movehit = 1 || moveguarded = 1) && !(target, movereversed = 1)), 0)
+value = cond((movehit = 1), 200, 120), cond((movehit = 1), var(18), var(19))
+volumescale = 100
+channel = cond((movehit = 1), 2, 3)
+ignorehitpause = 1
+; Helper sctrl for the hit and guard sparks. Var(20) and var(21) assigned in
+; each HitDef and are the stateno and id for the spark that is displayed
+[State 6200, Hit Sparks and Hit Sounds: Spark Helper]
+type = Helper
+trigger1 = var(22) = hitpausetime && cond((numtarget), ((movehit = 1 || moveguarded = 1) && !(target, movereversed = 1)), 0) && ((var(20) = [12000, 12499]) || (var(21) = [12500, 12999]))
+name = "Hit/Guard Spark"
+id = cond((movehit = 1), var(20), var(21))
+stateno = cond((movehit = 1), var(20), var(21))
+pos = cond((p2dist x < 0), 0, cond((p2dist x < var(23)), ceil(p2dist x), var(23))), var(24)
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+; Reset all the variables used here
+[State 6200, Hit Sparks and Hit Sounds: Set Variable]
+type = VarSet
+trigger1 = 1
+var(22) = -1
+[State 6200, Hit Sparks and Hit Sounds: Set Variables]
+type = VarRangeSet
+trigger1 = movetype = I 
+trigger2 = movetype = H && time
+first = 20
+last = 24
+value = -1
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+[State 6200, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6200
+
+[State 6200, Vulnerability]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = -1
+ignorehitpause = 1
+[State 6200, Assist Gauge: Player Icon Helper]
+type = Helper
+trigger1 = !time
+name = "Player Icon"
+id = 20050
+stateno = 20050
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+
+;========================< Ursula Assist >========================
+
+[State 6200, Sound]
+type = PlaySnd
+trigger1 = animelem = 2 || animelem = 11 || animelem = 15
+value = 26200, 0
+volumescale = 100
+channel = -1
+
+[State 6200, Transparency]
+type = Trans
+trigger1 = time = [0, 3]
+trans = addalpha
+alpha = 52 * time, 256
+
+[State 6200, Ursula Assist Effect]
+type = Helper
+trigger1 = animelem = 2 || animelem = 11 || animelem = 15
+name = "Ursula Assist Effect"
+id = cond((animelem = 2), 11320, cond((animelem = 11), 11330, 11340))
+stateno = cond((animelem = 2), 11320, cond((animelem = 11), 11330, 11340))
+postype = p1
+ownpal = 1
+persistent = 1
+[State 6200, Dust Effect]
+type = Explod
+trigger1 = animelem = 2 || animelem = 11 || animelem = 15
+anim = cond((animelem = 15), 10030, 10020)
+pos = cond((animelem = 15), 15, 0), 0
+postype = p1
+sprpriority = 10
+ownpal = 1
+[State 6200, Particle Effect]
+type = Explod
+trigger1 = animelemtime(16) >= 0 && animelemtime(19) < 0 && timemod = 4, 1
+anim = 10000
+pos = 0, -20
+postype = p1
+sprpriority = 10
+ownpal = 1
+
+[State 6200, Player Push]
+type = PlayerPush
+trigger1 = 1
+value = 1
+ignorehitpause = 1
+[State 6200, Screen Bound]
+type = ScreenBound
+trigger1 = 1
+value = 1
+ignorehitpause = 1
+[State 6200, Set Position]
+type = PosSet
+trigger1 = !time
+x = root, pos x - (35 * facing)
+[State 6200, Set Velocity]
+type = VelSet
+trigger1 = !time || animelem = 11
+x = 8
+[State 6200, Increment Velocity]
+type = VelAdd
+trigger1 = (animelemtime(2) > 0 && animelemtime(11) < 0) || (animelemtime(11) > 0 && animelemtime(17) < 0)
+x = cond((vel x > 0), -0.65, 0)
+[State 6200, Set State Type]
+type = StateTypeSet
+trigger1 = animelem = 16
+statetype = A
+[State 6200, Set Velocity]
+type = VelSet
+trigger1 = animelem = 16
+x = 8
+y = -8.5
+[State 6200, Increment Velocity]
+type = VelAdd
+trigger1 = animelemtime(17) > 0
+x = cond((vel x > 0), -0.65, 0)
+y = 0.54296875
+[State 6200, Set Velocity]
+type = VelSet
+trigger1 = vel x < 0
+x = 0
+
+[State 6200, Hit 1]
+type = HitDef
+triggerall = cond((!var(14)), 1, cond((var(13)), 1, 0))
+trigger1 = animelem = 2
+;--------------------------------------------
+attr =		S, NA
+hitflag =		MAF
+guardflag =		M
+id =		6200
+;--------------------------------------------
+damage =		floor(40 * root, fvar(1)), 0
+getpower =		cond((!movecontact), 100, 0), cond((!movecontact), 100, 0)
+givepower =		cond((!movecontact), 25, 0), cond((!movecontact), 25, 0)
+;--------------------------------------------
+pausetime =		0, 11
+guard.pausetime =	0, 11
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 400)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 130), 0 * (var(24) := -35)
+;--------------------------------------------
+animtype =		hard
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	35
+ground.slidetime =	35
+air.hittime =		35
+guard.hittime =	35
+guard.slidetime =	35
+;--------------------------------------------
+ground.velocity =	-4
+guard.velocity =	-4
+air.velocity =	-2.5, -6.5
+ground.cornerpush.veloff = 0
+yaccel = 0.6
+;--------------------------------------------
+fall = 0
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2facing = 1
+guard.kill = 0
+sprpriority = 11
+;--------------------------------------------
+envshake.time = 5
+envshake.ampl = 2
+envshake.freq = 128
+
+[State 6200, Hit 2]
+type = HitDef
+triggerall = cond((!var(14)), 1, cond((var(13)), 1, 0))
+trigger1 = animelem = 11
+;--------------------------------------------
+attr =		S, NA
+hitflag =		MAF
+guardflag =		M
+id =		6201
+;--------------------------------------------
+damage =		floor(40 * root, fvar(1)), 0
+getpower =		cond((!movecontact), 100, 0), cond((!movecontact), 100, 0)
+givepower =		cond((!movecontact), 25, 0), cond((!movecontact), 25, 0)
+;--------------------------------------------
+pausetime =		0, 11
+guard.pausetime =	0, 11
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 400)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 130), 0 * (var(24) := -35)
+;--------------------------------------------
+animtype =		hard
+ground.type =	low
+;--------------------------------------------
+ground.hittime =	35
+ground.slidetime =	35
+air.hittime =		35
+guard.hittime =	35
+guard.slidetime =	35
+;--------------------------------------------
+ground.velocity =	-4
+guard.velocity =	-4
+air.velocity =	-2.5, -6.5
+ground.cornerpush.veloff = 0
+yaccel = 0.6
+;--------------------------------------------
+fall = 0
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2facing = 1
+guard.kill = 0
+sprpriority = 11
+;--------------------------------------------
+envshake.time = 5
+envshake.ampl = 2
+envshake.freq = 128
+
+[State 6200, Hit 3]
+type = HitDef
+triggerall = cond((!var(14)), 1, cond((var(13)), 1, 0)) && root, var(17) < 3
+trigger1 = animelem = 17
+;--------------------------------------------
+attr =		A, NA
+hitflag =		MAF
+guardflag =		M
+id =		6202
+;--------------------------------------------
+damage =		floor(40 * root, fvar(1)), 0
+getpower =		cond((!movecontact), 100, 0), cond((!movecontact), 100, 0)
+givepower =		cond((!movecontact), 25, 0), cond((!movecontact), 25, 0)
+;--------------------------------------------
+pausetime =		0, 11
+guard.pausetime =	0, 11
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 400)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 130), 0 * (var(24) := -35)
+;--------------------------------------------
+animtype =		hard
+ground.type =	low
+;--------------------------------------------
+ground.hittime =	35
+ground.slidetime =	35
+air.hittime =		35
+guard.hittime =	35
+guard.slidetime =	35
+;--------------------------------------------
+ground.velocity =	-12.5, -6
+guard.velocity =	-4
+air.velocity =	-12.5, -6
+ground.cornerpush.veloff = 0
+yaccel = 0.6
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2stateno = 1210
+p2facing = 1
+guard.kill = 0
+sprpriority = 11
+;--------------------------------------------
+envshake.time = 5
+envshake.ampl = 2
+envshake.freq = 128
+
+;========================< Ursula Assist End >========================
+
+[State 6200, Change State]
+type = ChangeState
+trigger1 = (animelemtime(17) > 0 && pos y + vel y > 0) || (animelemtime(16) < 0 && root, movetype = H)
+value = 6205
+
+;=========================================================================
+; Ursula Assist Depart
+;=========================================================================
+[StateDef 6205]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 10
+
+[State 6205, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6205
+
+[State 6205, Transparency]
+type = Trans
+trigger1 = time = [18, 21]
+trans = addalpha
+alpha = 208 - (52 * (time - 18)), 256
+
+[State 6205, Sound]
+type = PlaySnd
+trigger1 = !time
+value = 52, 0
+volumescale = 100
+channel = 4
+[State 6205, Sound]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 40, 0
+volumescale = 100
+channel = 5
+
+[State 6205, Set Position]
+type = PosSet
+trigger1 = !time
+y = 0
+[State 6205, Set State Type]
+type = StateTypeSet
+trigger1 = animelem = 2
+statetype = A
+[State 6205, Set Velocity]
+type = VelSet
+trigger1 = animelem = 2
+x = -10
+y = -7.5
+[State 6205, Increment Velocity]
+type = VelAdd
+trigger1 = animelemtime(2) > 0
+y = 0.32
+
+[State 6205, Change State]
+type = ChangeState
+trigger1 = time >= 22
+value = 6206
+
+;=========================================================================
+; Ursula Assist Linger
+;=========================================================================
+[StateDef 6206]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+movehitpersist = 1
+
+[State 6206, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+[State 6206, Destroy Helper]
+type = DestroySelf
+trigger1 = !numtarget
+trigger2 = cond((numtarget), (target, time <= 1 && !(target, hitshakeover)), 0)
+
+;=========================================================================
+; Ursula Shiny Arc Assist
+;=========================================================================
+[StateDef 6220]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 11
+
+[State 6220, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6220
+
+[State 6220, Vulnerability]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = -1
+ignorehitpause = 1
+[State 6220, Assist Gauge: Player Icon Helper]
+type = Helper
+trigger1 = !time
+name = "Player Icon"
+id = 20050
+stateno = 20050
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+
+;========================< Ursula Shiny Arc Assist >========================
+
+[State 6220, Transparency]
+type = Trans
+trigger1 = time = [0, 3]
+trans = addalpha
+alpha = 52 * time, 256
+
+[State 6220, Ursula Shiny Arc Assist Effect]
+type = Helper
+trigger1 = !time
+name = "Ursula Shiny Arc Assist Effect"
+id = 11350
+stateno = 11350
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+persistent = 0
+
+[State 6220, Set Position]
+type = PosSet
+trigger1 = !time
+x = root, pos x - (35 * facing)
+
+;========================< Ursula Shiny Arc Assist End >========================
+
+[State 6220, Change State]
+type = ChangeState
+trigger1 = root, stateno != 4000
+value = 6205
+
+;=========================================================================
+; Ursula Win Pose
+;=========================================================================
+[StateDef 6250]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = -1
+
+[State 6250, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 6250
+
+[State 6250, Transparency]
+type = Trans
+trigger1 = time = [0, 3]
+trans = addalpha
+alpha = 52 * time, 256
+
+[State 6250, Voice]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 56250, 0
+volumescale = 100
+channel = 0
+[State 6250, Sound]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 26200, 0
+volumescale = 100
+channel = -1
+
+[State 6200, Set Position]
+type = PosSet
+trigger1 = !time
+x = root, pos x - (20 * facing)

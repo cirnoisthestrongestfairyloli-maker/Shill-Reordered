@@ -4935,6 +4935,19 @@ sprpriority = 2
 velset = 0,0
 facep2 = 1
 
+[State 2000, AR EX into EX count]
+type = MapAdd
+trigger1 = Time = 0
+trigger1 = PrevStateNo = 2000 || PrevStateNo = 2010 || PrevStateNo = 2100 || PrevStateNo = 2201 || PrevStateNo = 2202 || PrevStateNo = 2300 || PrevStateNo = 2304
+map = "re_exchain"
+value = 1
+
+[State 2000, AR EX hit reset]
+type = MapSet
+trigger1 = Time = 0
+map = "re_exhit"
+value = 0
+
 [State 2000, VarAdd]
 type = VarAdd
 trigger1 = Var(46) = 1
@@ -5212,6 +5225,19 @@ anim = 2010
 sprpriority = 2
 velset = 0,0
 facep2 = 1
+
+[State 2010, AR EX into EX count]
+type = MapAdd
+trigger1 = Time = 0
+trigger1 = PrevStateNo = 2000 || PrevStateNo = 2010 || PrevStateNo = 2100 || PrevStateNo = 2201 || PrevStateNo = 2202 || PrevStateNo = 2300 || PrevStateNo = 2304
+map = "re_exchain"
+value = 1
+
+[State 2010, AR EX hit reset]
+type = MapSet
+trigger1 = Time = 0
+map = "re_exhit"
+value = 0
 
 [State 2010, VarAdd]
 type = VarAdd
@@ -5492,6 +5518,19 @@ ctrl = 0
 facep2 = 1
 sprpriority = 2
 
+[State 2100, AR EX into EX count]
+type = MapAdd
+trigger1 = Time = 0
+trigger1 = PrevStateNo = 2000 || PrevStateNo = 2010 || PrevStateNo = 2100 || PrevStateNo = 2201 || PrevStateNo = 2202 || PrevStateNo = 2300 || PrevStateNo = 2304
+map = "re_exchain"
+value = 1
+
+[State 2100, AR EX hit reset]
+type = MapSet
+trigger1 = Time = 0
+map = "re_exhit"
+value = 0
+
 [State 2100, VarAdd]
 type = VarAdd
 trigger1 = Var(46) = 0
@@ -5714,6 +5753,19 @@ anim = 1200
 sprpriority = 2
 velset = 0,0
 facep2 = 1
+
+[State 2200, AR EX into EX count]
+type = MapAdd
+trigger1 = Time = 0
+trigger1 = PrevStateNo = 2000 || PrevStateNo = 2010 || PrevStateNo = 2100 || PrevStateNo = 2201 || PrevStateNo = 2202 || PrevStateNo = 2300 || PrevStateNo = 2304
+map = "re_exchain"
+value = 1
+
+[State 2200, AR EX hit reset]
+type = MapSet
+trigger1 = Time = 0
+map = "re_exhit"
+value = 0
 
 [State 2200, VarAdd]
 type = VarAdd
@@ -6423,6 +6475,19 @@ sprpriority = 2
 velset = 0,0
 facep2 = 1
 
+[State 2300, AR EX into EX count]
+type = MapAdd
+trigger1 = Time = 0
+trigger1 = PrevStateNo = 2000 || PrevStateNo = 2010 || PrevStateNo = 2100 || PrevStateNo = 2201 || PrevStateNo = 2202 || PrevStateNo = 2300 || PrevStateNo = 2304
+map = "re_exchain"
+value = 1
+
+[State 2300, AR EX hit reset]
+type = MapSet
+trigger1 = Time = 0
+map = "re_exhit"
+value = 0
+
 [State 2300, VarAdd]
 type = VarAdd
 trigger1 = Var(46) = 1
@@ -6535,6 +6600,42 @@ ignorehitpause = 1
 
 [State 2300, HitDef]
 type = HitDef
+triggerall = map(re_gb) = 0   ;Abstract Reordered: ground bounce, once per combo
+trigger1 = Var(46) = 0
+trigger1 = AnimElem = 4
+trigger2 = Var(46) = 1
+trigger2 = Var(47) = 0
+trigger2 = AnimElem = 4
+attr = A,SA
+animtype = Hard
+damage = IfElse(Var(10),144,120),12
+hitflag = MAF
+guardflag = MA
+priority = 4, Hit
+pausetime = 10,15
+guard.pausetime = 10,10
+hitsound = S200,2
+guardsound = S300,0
+sparkno = -1+(0*(var(41) := 8053))
+guard.sparkno = -1+(0*(var(42) := 9000))
+sparkxy = 0,0+(0*(var(43) := 100 && var(44) := -65))
+ground.type = Low
+ground.slideTime = 16
+ground.hitTime  = 16
+ground.velocity = -3.2,-4
+air.velocity = -1.6,8
+down.velocity = -3.2,-4
+yaccel = .54
+fall = 1
+fall.recover = 0
+p2stateno = 2301
+getpower = 0
+envshake.time = 10
+envshake.ampl = 4
+
+[State 2300, HitDef]
+type = HitDef
+triggerall = map(re_gb) = 1
 trigger1 = Var(46) = 0
 trigger1 = AnimElem = 4
 trigger2 = Var(46) = 1
@@ -6565,6 +6666,13 @@ fall.recover = 0
 getpower = 0
 envshake.time = 10
 envshake.ampl = 4
+
+[State 2300, AR bounce used]
+type = MapSet
+trigger1 = MoveHit
+map = "re_gb"
+value = 1
+ignorehitpause = 1
 
 [State 2300, HitDef]
 type = HitDef
@@ -7508,6 +7616,7 @@ value = S100,10
 type = HitDef
 trigger1 = AnimElem = 4
 attr = S,HT
+hitflag = MAFD   ;Abstract Reordered: hits OTG
 animtype = Heavy
 damage = 0,0
 guardflag = MA
@@ -11188,6 +11297,38 @@ trigger1=numexplod(20203)
 ;=== AR MECHANIC METER: Enju gauge (explods 9611/9613; anim 9611 = sprite 9610,8, the assist portrait
 ;frame cut from the original HUD sprite 6010,0; fill = original anim 6013 / sprite 6111,1) ===
 ;var(48) = assist gauge, 0-420. X calls the assist when it is ready.
+;Abstract Reordered: EX into EX. The gunshot is a helper, so its hit is read from there
+[State -2, AR EX hit seen]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = StateNo = 2100 || StateNo = 2201 || StateNo = 2202 || StateNo = 2300
+trigger1 = MoveHit
+trigger2 = StateNo = 2000
+trigger2 = NumHelper(2001)
+trigger2 = Helper(2001), MoveHit
+trigger3 = StateNo = 2010
+trigger3 = NumHelper(2011)
+trigger3 = Helper(2011), MoveHit
+map = "re_exhit"
+value = 1
+ignorehitpause = 1
+
+[State -2, AR EX chain over]
+type = MapSet
+triggerall = !IsHelper
+triggerall = NumEnemy
+trigger1 = EnemyNear, MoveType != H
+map = "re_exchain"
+value = 0
+
+[State -2, AR bounce ready]
+type = MapSet
+triggerall = !IsHelper
+triggerall = NumEnemy
+trigger1 = EnemyNear, MoveType != H
+map = "re_gb"
+value = 0
+
 [State -2, AR assist HUD frame P1]
 type = Explod
 triggerall = !ishelper
@@ -12009,3 +12150,270 @@ triggerall = Time = 1
 trigger1 = stateno = 52 ;Jump land
 trigger2 = stateno = 106 ;Run-back land
 value = 40, 0
+
+;===========================================================================
+; Abstract Reordered: this character's own burst (Touma's), ground 7750 / air 7751
+;===========================================================================
+[Statedef 7750]
+type     = S
+movetype = I
+physics  = N
+velset   = 0, 0
+ctrl     = 0
+facep2   = 1
+anim     = 9604
+sprpriority = 3
+
+[State 7750, Invincible]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 7750, Hold pose]
+type = ChangeAnim
+trigger1 = AnimTime = 0
+value = Anim
+elem = AnimElemNo(0)
+
+[State 7750, Sound s3]
+type = PlaySnd
+trigger1 = Time = 0
+value = 9600, 0
+volume = 255
+channel = -1
+
+[State 7750, Voice v20]
+type = PlaySnd
+trigger1 = Time = 0
+value = 410, 5
+channel = 0
+
+[State 7750, Flash]
+type = PalFX
+trigger1 = Time = 0
+time = 12
+add = 120, 120, 120
+
+[State 7750, Shake]
+type = EnvShake
+trigger1 = Time = 0
+time = 12
+ampl = 4
+
+[State 7750, Attacking]
+type = StateTypeSet
+trigger1 = Time = 4
+movetype = A
+
+[State 7750, Done attacking]
+type = StateTypeSet
+trigger1 = Time = 10
+movetype = I
+
+[State 7750, Burst cloud ground]
+type = Explod
+trigger1 = Time = 4
+trigger1 = StateType != A
+anim = 9670
+ID = 9670
+pos = 0, 50
+postype = p1
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+scale = 1, 1
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 7750, Burst cloud air]
+type = Explod
+trigger1 = Time = 4
+trigger1 = StateType = A
+anim = 9671
+ID = 9671
+pos = 0, -50
+postype = p1
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+scale = 1, 1
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 7750, Blow away]
+type = HitDef
+trigger1 = Time = [4, 9]
+trigger1 = !MoveContact
+trigger1 = !MoveReversed
+attr = S, NA
+ID = 2300
+damage = 0
+animtype = Light
+guardflag =
+hitflag = MAF
+priority = 3, Hit
+pausetime = 0, 0
+sparkno = -1
+sparkxy = -10, -56
+hitsound = -1
+ground.type = High
+ground.slidetime = 5
+ground.hittime = 12
+ground.velocity = -18.4, -5
+air.type = High
+air.velocity = -18.4, -4
+air.hittime = 12
+airguard.velocity = -18.9, -0.8
+fall = 1
+fall.recover = 0
+;hard knockdown: no tech, no quick rise
+down.recover = 0
+down.recovertime = 50
+getpower = 0
+givepower = 0
+ground.cornerpush.veloff = 0
+
+[State 7750, End]
+type = ChangeState
+trigger1 = Time >= 32
+value = 0
+ctrl = 1
+
+[Statedef 7751]
+type     = A
+movetype = I
+physics  = N
+velset   = 0, 0
+ctrl     = 0
+facep2   = 1
+anim     = 9605
+sprpriority = 3
+
+[State 7751, Invincible]
+type = NotHitBy
+trigger1 = Time < 30
+value = SCA
+
+[State 7751, Hold pose]
+type = ChangeAnim
+trigger1 = AnimTime = 0
+value = Anim
+elem = AnimElemNo(0)
+
+[State 7751, Sound s3]
+type = PlaySnd
+trigger1 = Time = 0
+value = 9600, 0
+volume = 255
+channel = -1
+
+[State 7751, Voice v20]
+type = PlaySnd
+trigger1 = Time = 0
+value = 410, 5
+channel = 0
+
+[State 7751, Flash]
+type = PalFX
+trigger1 = Time = 0
+time = 12
+add = 120, 120, 120
+
+[State 7751, Shake]
+type = EnvShake
+trigger1 = Time = 0
+time = 12
+ampl = 4
+
+[State 7751, Attacking]
+type = StateTypeSet
+trigger1 = Time = 4
+movetype = A
+
+[State 7751, Done attacking]
+type = StateTypeSet
+trigger1 = Time = 10
+movetype = I
+
+[State 7751, Burst cloud ground]
+type = Explod
+trigger1 = Time = 4
+trigger1 = StateType != A
+anim = 9670
+ID = 9670
+pos = 0, 50
+postype = p1
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+scale = 1, 1
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 7751, Burst cloud air]
+type = Explod
+trigger1 = Time = 4
+trigger1 = StateType = A
+anim = 9671
+ID = 9671
+pos = 0, -50
+postype = p1
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+scale = 1, 1
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 7751, Blow away]
+type = HitDef
+trigger1 = Time = [4, 9]
+trigger1 = !MoveContact
+trigger1 = !MoveReversed
+attr = A, NA
+ID = 2300
+damage = 0
+animtype = Light
+guardflag =
+hitflag = MAF
+priority = 3, Hit
+pausetime = 0, 0
+sparkno = -1
+sparkxy = -10, -56
+hitsound = -1
+ground.type = High
+ground.slidetime = 5
+ground.hittime = 12
+ground.velocity = -18.4, -5
+air.type = High
+air.velocity = -18.4, -4
+air.hittime = 12
+airguard.velocity = -18.9, -0.8
+fall = 1
+fall.recover = 0
+;hard knockdown: no tech, no quick rise
+down.recover = 0
+down.recovertime = 50
+getpower = 0
+givepower = 0
+
+[State 7751, Fall]
+type = VelAdd
+trigger1 = Time >= 24
+y = 0.47
+
+[State 7751, Land]
+type = ChangeState
+trigger1 = Time >= 24
+trigger1 = Pos Y >= 0
+trigger1 = Vel Y > 0
+value = 52
+ctrl = 1

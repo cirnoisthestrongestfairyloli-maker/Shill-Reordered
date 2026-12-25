@@ -721,19 +721,20 @@ fvar(30) = map(_ar_bshare) - 1
 ignorehitpause = 1
 
 [State -1, AR burst]
-type = ChangeState
+type = SelfState   ;always this character's own burst, even while held in one of the opponent's states
 value = ifelse(StateType = A, 7751, 7750)
-triggerall = !(HitDefAttr = SCA, HA, HT, HP) && !(StateNo = [3000, 4999]) && map(_ar_hyperhit) = 0   ;no burst during or against supers
-triggerall = !ishelper
-triggerall = command = "ar_burst"
-triggerall = map(_ar_burstused) = 0   ;once per round
-triggerall = fvar(30) = 0
+triggerall = !IsHelper
+triggerall = command = "ar_burst" || (InputTime(y) = [1, 4] && InputTime(z) = [1, 4]) || (InputTime(a) = [1, 4] && InputTime(b) = [1, 4] && InputTime(c) = [1, 4])   ;all pressed within 4 frames of each other
+triggerall = map(_ar_rcT) = 0 || GameTime - map(_ar_rcT) > 8   ;the same press just did a rapid cancel
+triggerall = AILevel = 0 || MoveType = H
 triggerall = RoundState = 2
 triggerall = Alive
+triggerall = map(_ar_burstused) = 0   ;once per round
+triggerall = StateNo != 7751 && StateNo != 7750
+triggerall = !(HitDefAttr = SCA, HA, HT, HP) && !(StateNo = [3000, 4999])   ;not during supers
+triggerall = !(MoveType = H && (GetHitVar(attr) = SCA, HA || GetHitVar(attr) = SCA, HT || GetHitVar(attr) = SCA, HP))   ;not out of supers
 trigger1 = 1   ;burst can be used at any time
 ignorehitpause = 1   ;works on the hit pause frame too
-
-;Abstract Reordered: parry on Z
 [State -1, AR Parry]
 type = ChangeState
 value = 7740
@@ -870,6 +871,8 @@ trigger4 = StateNo = 810 && MoveContact
 trigger5 = StateNo = 5120 && time = [4,9]
 trigger6 = StateNo = [1000,1020]
 trigger6 = AnimElemTime(5) > 0
+trigger7 = map(re_exhit) = 1   ;Abstract Reordered: another EX has hit
+trigger7 = StateNo = 2000 || StateNo = 2010 || StateNo = 2201 || StateNo = 2202 || StateNo = 2300 || StateNo = 2304
 
 [State -1, AP Unebiko EX]
 type = Changestate
@@ -899,6 +902,8 @@ trigger3 = var(21)
 trigger4 = StateNo = 810 && MoveContact
 trigger5 = StateNo = [1000,1020]
 trigger5 = AnimElemTime(5) > 0
+trigger6 = map(re_exhit) = 1   ;Abstract Reordered: another EX has hit
+trigger6 = StateNo = 2000 || StateNo = 2010 || StateNo = 2100 || StateNo = 2300 || StateNo = 2304
 
 [State -1, AP Kasen EX]
 type = Changestate
@@ -926,6 +931,8 @@ trigger2 = var(20)
 trigger3 = var(21)
 trigger4 = StateNo = 1030
 trigger4 = AnimElemTime(5) > 0
+trigger5 = map(re_exhit) = 1   ;Abstract Reordered: another EX has hit
+trigger5 = StateNo = 2000 || StateNo = 2010 || StateNo = 2100 || StateNo = 2201 || StateNo = 2202
 
 [State -1, AP Shoukahanamesihi EX]
 type = Changestate
@@ -953,6 +960,8 @@ trigger3 = var(21)
 trigger4 = StateNo = 810 && MoveContact
 trigger5 = StateNo = [1000,1020]
 trigger5 = AnimElemTime(5) > 0
+trigger6 = map(re_exhit) = 1   ;Abstract Reordered: another EX has hit
+trigger6 = StateNo = 2100 || StateNo = 2201 || StateNo = 2202 || StateNo = 2300 || StateNo = 2304
 
 [State -1, AP Gun Fire EX]
 type = Changestate
@@ -980,6 +989,8 @@ trigger2 = var(20)
 trigger3 = var(21)
 trigger4 = StateNo = 1030
 trigger4 = AnimElemTime(5) > 0
+trigger5 = map(re_exhit) = 1   ;Abstract Reordered: another EX has hit
+trigger5 = StateNo = 2100 || StateNo = 2201 || StateNo = 2202 || StateNo = 2300 || StateNo = 2304
 
 [State -1, Air AP Gun Fire EX]
 type = Changestate

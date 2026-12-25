@@ -1,0 +1,1582 @@
+; Atsuko Kagari, programmed by Ghost Killer/Sir Ghostler, sprited by Shimmering Brony
+; Specials
+
+;=========================================================================
+; Fireball
+;=========================================================================
+[StateDef 1000]
+type = S
+movetype = A
+physics = S
+ctrl = 0
+facep2 = 1
+velset = cond((prevstateno = [100, 101]), vel x, 0), 0
+sprpriority = 1
+
+[State 1000, Set Variable]
+type = VarSet
+trigger1 = !time
+var(1) = cond(command = "Fireball_a", 1, cond((command = "Fireball_b" || command = "ExFireball"), 2, 0))
+
+[State 1000, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 1000 + var(1) - 1
+
+;========================< Fireball 1 >========================
+
+[State 1000, Voice]
+type = PlaySnd
+trigger1 = animelem = 6
+value = 51000, 0
+volumescale = 100
+channel = 0
+[State 1000, Sound]
+type = PlaySnd
+trigger1 = animelem = 6
+value = 21000, 0
+volumescale = 100
+channel = -1
+
+[State 1000, Dust Effect]
+type = Explod
+trigger1 = animelem = 6
+anim = 10020
+pos = -15, 0
+postype = p1
+sprpriority = 0
+ownpal = 1
+[State 1000, Fireball]
+type = Helper
+trigger1 = animelem = 6
+name = "Fireball"
+id = 1015
+stateno = 1015
+postype = p1
+ownpal = 1
+persistent = 0
+
+;========================< Fireball 2 >========================
+
+;========================< Fireball End >========================
+
+[State 1000, Set Move Type]
+type = StateTypeSet
+trigger1 = animelem = 14
+movetype = I
+
+[State 1000, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Fireball Start
+;=========================================================================
+[StateDef 1015]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 4
+
+;=========================================================================
+; KOF JUGGLING --- based on Bastard Mami's method here: http://mugenguild.com/forum/msg.791508
+; thanks to Niitris and Kamekaze for giving me advice
+;=========================================================================
+; Obtain the ID of the target
+[State 1015, KOF Juggling: Set Variable]
+type = ParentVarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0), 0)
+var(13) = target, id + 0 * (var(13) := target, id)
+ignorehitpause = 1
+;=====================================================================
+; This sets the juggle timer variable to a certain value depending on the
+; move. The value may be changed if the move is a counter hit
+[State 1015, KOF Juggling: Set Variable] ; Apply juggle timing for Fireball
+type = ParentVarSet
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1015)), 0)
+var(11) = 16
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+;=========================================================================
+; DAMAGE DAMPENER
+;=========================================================================
+; Decrement the dampener variable when the move makes contact
+[State 1015, Damage Dampener: Increment Variable]
+type = ParentVarAdd
+trigger1 = cond((numtarget), (movehit = 1 && !prevstateno && target, time = 0), 0)
+fvar(1) = -0.075
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+;=========================================================================
+; HIT SPARKS/HIT SOUNDS --- Credit to Phantom.Of.The.Server as this is based on/modified from his
+; hitspark/guardspark system
+;=========================================================================
+; This variable gets set upon movecontact to that of the hitpausetime
+[State 1015, Hit Sparks and Hit Sounds: Set Variable]
+type = VarSet
+trigger1 = numtarget && movecontact = 1 && var(22) < 0
+var(22) = hitpausetime
+ignorehitpause = 1
+; PlaySnd sctrl for the hit and guard sounds. Var(18) and var(19) are assigned
+; in each HitDef and are the indexes for the sound that is played
+[State 1015, Hit Sparks and Hit Sounds: Sound]
+type = PlaySnd
+trigger1 = var(22) = hitpausetime && cond((numtarget), ((movehit = 1 || moveguarded = 1) && !(target, movereversed = 1)), 0)
+value = cond((movehit = 1), 200, 120), cond((movehit = 1), var(18), var(19))
+volumescale = 100
+channel = cond((movehit = 1), 2, 3)
+ignorehitpause = 1
+; Helper sctrl for the hit and guard sparks. Var(20) and var(21) assigned in
+; each HitDef and are the stateno and id for the spark that is displayed
+[State 1015, Hit Sparks and Hit Sounds: Spark Helper]
+type = Helper
+trigger1 = var(22) = hitpausetime && cond((numtarget), ((movehit = 1 || moveguarded = 1) && !(target, movereversed = 1)), 0) && ((var(20) = [12000, 12499]) || (var(21) = [12500, 12999]))
+name = "Hit/Guard Spark"
+id = cond((movehit = 1), var(20), var(21))
+stateno = cond((movehit = 1), var(20), var(21))
+pos = var(23), var(24)
+postype = p1
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+; Helper sctrl for the burn sparks
+[State 1015, Hit Sparks and Hit Sounds: Spark Helper]
+type = Helper
+trigger1 = cond((numtarget), (movehit = 1 && target, time = 0 && numtarget(1015)), 0)
+name = "Burn Spark"
+id = 12300
+stateno = 12300
+postype = p2
+ownpal = 1
+ignorehitpause = 1
+; Reset all the variables used here
+[State 1015, Hit Sparks and Hit Sounds: Set Variable]
+type = VarSet
+trigger1 = 1
+var(22) = -1
+[State 1015, Hit Sparks and Hit Sounds: Set Variables]
+type = VarRangeSet
+trigger1 = movetype = I 
+trigger2 = movetype = H && time
+first = 20
+last = 24
+value = -1
+ignorehitpause = 1
+;=========================================================================
+; -------------------------------------------------------->
+;=========================================================================
+
+[State 1015, Set Variable]
+type = VarSet
+trigger1 = !prevstateno && !time
+var(5) = root, var(1)
+ignorehitpause = 1
+
+[State 1015, Change Animation]
+type = ChangeAnim
+trigger1 = !prevstateno && !time
+value = 11060
+
+[State 1015, Vulnerability]
+type = HitBy
+trigger1 = 1
+value = SCA, AP
+time = -1
+ignorehitpause = 1
+[State 1015, Hit Override]
+type = HitOverride
+trigger1 = 1
+attr = SCA, AP
+stateno = 1016
+time = -1
+ignorehitpause = 1
+
+[State 1015, Bind To Parent]
+type = BindToParent
+trigger1 = !prevstateno && !time
+pos = 60, -48
+[State 1015, Set Velocity]
+type = VelSet
+trigger1 = !time
+x = cond((var(5) = 1), 6.5, cond((var(5) = 2), 6, 0))
+
+[State 1015, Hit 1]
+type = HitDef
+triggerall = cond((!root, var(12)), 1, cond((root, var(11)), 1, 0))
+triggerall = var(5) = 1
+trigger1 = !movecontact
+;--------------------------------------------
+attr =		S, SP
+hitflag =		MAF
+guardflag =		MA
+id =		1015
+;--------------------------------------------
+damage =		floor(80 * root, fvar(1)), 8
+getpower =		100, 100
+givepower =		25, 25
+;--------------------------------------------
+pausetime =		0, 11
+guard.pausetime =	0, 11
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 0), 0 * (var(24) := 0)
+;--------------------------------------------
+animtype =		hard
+ground.type =	low
+;--------------------------------------------
+ground.hittime =	18
+ground.slidetime =	18
+air.hittime =		18
+guard.hittime =	10
+guard.slidetime =	10
+;--------------------------------------------
+ground.velocity =	-11.15
+guard.velocity =	-11.15
+air.velocity =	-4.5, -6.5
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 0
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2stateno = cond((p2statetype != A), 1020, 1021)
+p2facing = 1
+guard.kill = 1
+sprpriority = 4
+
+[State 1015, Hit 1]
+type = HitDef
+triggerall = cond((!root, var(12)), 1, cond((root, var(11)), 1, 0))
+triggerall = var(5) = 2
+trigger1 = !movecontact
+;--------------------------------------------
+attr =		S, SP
+hitflag =		MAF
+guardflag =		MA
+id =		1015
+;--------------------------------------------
+damage =		floor(80 * root, fvar(1)), 8
+getpower =		100, 100
+givepower =		25, 25
+;--------------------------------------------
+pausetime =		0, 11
+guard.pausetime =	0, 11
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 0), 0 * (var(24) := 0)
+;--------------------------------------------
+animtype =		hard
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	30
+ground.slidetime =	30
+air.hittime =		30
+guard.hittime =	13
+guard.slidetime =	13
+;--------------------------------------------
+ground.velocity =	-11.15
+guard.velocity =	-11.15
+air.velocity =	-4.5, -6.5
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 0
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2stateno = cond((p2statetype != A), 1020, 1021)
+p2facing = 1
+guard.kill = 1
+sprpriority = 4
+
+;========================< Fireball End >========================
+
+[State 1015, Change State] ; If the fireball makes contact
+type = ChangeState
+trigger1 = movecontact
+value = 1016
+ignorehitpause = 1
+[State 1015, Change State] ; If the fireball runs out of time
+type = ChangeState
+trigger1 = cond((var(5) = 1), time = 12, cond((var(5) = 2), time = 28, !time))
+value = 1017
+ignorehitpause = 1
+[State 1015, Change State] ; If the fireball hits a wall
+type = ChangeState
+trigger1 = frontedgedist < -70 || backedgedist < -70
+value = 1018
+ignorehitpause = 1
+
+;=========================================================================
+; Fireball Hitpause
+;=========================================================================
+[StateDef 1016]
+type = A
+movetype = A
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 4
+movehitpersist = 1
+
+[State 1016, Increment Variable]
+type = VarAdd
+trigger1 = !time
+var(1) = 1
+
+[State 1016, Freeze Position]
+type = PosFreeze
+trigger1 = 1
+value = 1
+
+[State 1016, Change State]
+type = ChangeState
+trigger1 = time >= 0
+trigger1 = time >= cond((var(1) < 1), 4, 0)
+value = cond((var(1) < 1), 1015, 1017)
+
+;=========================================================================
+; Fireball Disappear
+;=========================================================================
+[StateDef 1017]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 4
+movehitpersist = 1
+
+[State 1017, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 11070
+
+[State 1017, Freeze Position]
+type = PosFreeze
+trigger1 = 1
+value = 1
+
+[State 1017, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 1018
+
+;=========================================================================
+; Fireball Linger
+;=========================================================================
+[StateDef 1018]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = -65536
+movehitpersist = 1
+
+[State 1018, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 9999
+
+[State 1018, Destroy Helper]
+type = DestroySelf
+trigger1 = !numtarget
+trigger2 = cond((numtarget), (target, time <= 1 && !(target, hitshakeover)), 0)
+
+;=========================================================================
+; Target (1020)
+;=========================================================================
+[StateDef 1020]
+type = U
+movetype = H
+physics = U
+ctrl = 0
+velset = 0, 0
+sprpriority = 0
+
+[State 1020, Change State]
+type = ChangeState
+trigger1 = !alive
+value = 1021
+[State 1020, Change Animation]
+type = ChangeAnim
+trigger1 = time
+value = cond((statetype = C), 5020 + gethitvar(animtype), 5000 + gethitvar(animtype) + ((gethitvar(groundtype) - 1) * 10))
+persistent = 0
+[State 1020, Set State Type]
+type = StateTypeSet
+trigger1 = anim = [5020, 5029]
+physics = C
+[State 1020, Set State Type]
+type = StateTypeSet
+trigger1 = anim != [5020, 5029]
+physics = S
+; If the opponent doesn't have a burn animation
+[State 1020, Change Animation]
+type = ChangeAnim
+trigger1 = !selfanimexist(7697) && hitshakeover
+value = cond((statetype = C), 5025 + gethitvar(animtype), 5005 + gethitvar(animtype) + ((gethitvar(groundtype) - 1) * 10))
+persistent = 0
+; If the opponent has a burn animation
+[State 1020, Change Animation]
+type = ChangeAnim
+trigger1 = selfanimexist(7697) && hitshakeover
+value = 7697
+persistent = 0
+[State 1020, Change Animation]
+type = ChangeAnim
+trigger1 = anim = 7697 && gethitvar(hittime) < 8
+value = cond((statetype = C), 5025, 5005 + ((gethitvar(groundtype) - 1) * 10))
+persistent = 0
+
+[State 1020, Set Velocity]
+type = VelSet
+trigger1 = hitshakeover
+x = facing * gethitvar(xvel)
+persistent = 0
+[State 1020, Set Velocity]
+type = VelSet
+trigger1 = hitover
+x = 0
+[State 1020, Set Defence Multiplier]
+type = DefenceMulSet
+trigger1 = hitover
+value = 1
+
+[State 1020, Change State]
+type = SelfState
+trigger1 = hitover
+value = cond((statetype = C), 11, 0)
+ctrl = 1
+
+;=========================================================================
+; Target (1021)
+;=========================================================================
+[StateDef 1021]
+type = A
+movetype = H
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 0
+
+[State 1021, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 5030
+; If the opponent doesn't have a burn animation
+[State 1021, Change Animation]
+type = ChangeAnim
+trigger1 = !selfanimexist(7697) && hitshakeover
+value = 5050
+persistent = 0
+; If the opponent has a burn animation
+[State 1021, Change Animation]
+type = ChangeAnim
+trigger1 = selfanimexist(7697) && hitshakeover
+value = 7697
+persistent = 0
+
+[State 1021, Set Position]
+type = PosSet
+trigger1 = !hitshakeover && pos y >= 0
+y = -1
+[State 1021, Set Velocity]
+type = VelSet
+trigger1 = hitshakeover
+x = facing * gethitvar(xvel)
+y = gethitvar(yvel)
+persistent = 0
+[State 1021, Increment Velocity]
+type = VelAdd
+trigger1 = hitshakeover
+y = gethitvar(yaccel)
+
+[State 1021, Change State]
+type = SelfState
+trigger1 = hitshakeover && (pos y + vel y > 0)
+value = 5100
+
+;=========================================================================
+; Uppercut
+;=========================================================================
+[StateDef 1100]
+type = S
+movetype = A
+physics = N
+ctrl = 0
+facep2 = 1 + 0 * ceil(fvar(2) := 0)
+velset = 0, 0
+sprpriority = 1
+
+[State 1100, Set Variable]
+type = VarSet
+trigger1 = !time
+var(1) = cond(command = "Uppercut_a", 1, cond((command = "Uppercut_b" || command = "ExUppercut"), 2, 0))
+
+[State 1100, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 1100 + var(1) - 1
+
+;========================< Uppercut 1 >========================
+
+[State 1100, Voice]
+type = PlaySnd
+triggerall = anim = 1100
+trigger1 = animelem = 4
+value = 51000, 0
+volumescale = 100
+channel = 0
+[State 1100, Sound]
+type = PlaySnd
+triggerall = anim = 1100
+trigger1 = animelem = 4
+value = 21000, 0
+volumescale = 100
+channel = 1
+
+[State 1100, Dust Effect]
+type = Explod
+triggerall = anim = 1100
+trigger1 = animelem = 4
+anim = 10030
+pos = 15, 0
+postype = p1
+sprpriority = 0
+ownpal = 1
+[State 1100, Particle Effect]
+type = Explod
+triggerall = anim = 1100
+trigger1 = time >= 8 && time < 18 && timemod = 4, 1
+anim = 10000
+pos = 0, -20
+postype = p1
+sprpriority = 0
+ownpal = 1
+[State 1100, Uppercut Effect]
+type = Helper
+triggerall = anim = 1100
+trigger1 = animelem = 4
+name = "Uppercut Effect"
+id = 11080
+stateno = 11080
+postype = p1
+ownpal = 1
+persistent = 0
+
+[State 1100, Vunerability]
+type = NotHitBy
+triggerall = anim = 1100
+trigger1 = animelemtime(4) < 0
+value = SCA
+time = 1
+[State 1100, Set State Type]
+type = StateTypeSet
+triggerall = anim = 1100
+trigger1 = animelem = 5
+statetype = A
+[State 1100, Set Velocity]
+type = VelSet
+triggerall = anim = 1100
+trigger1 = animelem = 5
+x = 4
+y = -8.5
+[State 1100, Increment Velocity]
+type = VelAdd
+triggerall = anim = 1100
+trigger1 = animelemtime(5) > 0
+x = cond((vel x > 0), -0.65, 0)
+y = 0.54296875
+[State 1100, Set Velocity]
+type = VelSet
+triggerall = anim = 1100
+trigger1 = vel x < 0
+x = 0
+
+[State 1100, Hit 1]
+type = HitDef
+triggerall = cond((!var(12)), 1, cond((var(11)), 1, 0))
+triggerall = anim = 1100
+trigger1 = animelem = 4
+;--------------------------------------------
+attr =		S, SA
+hitflag =		MAF
+guardflag =		M
+id =		1100
+;--------------------------------------------
+damage =		floor(30 * fvar(1)), 3
+getpower =		cond((!movecontact), 100, 0), cond((!movecontact), 100, 0)
+givepower =		cond((!movecontact), 25, 0), cond((!movecontact), 25, 0)
+;--------------------------------------------
+pausetime =		16, 16
+guard.pausetime =	16, 16
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 32), 0 * (var(24) := -44)
+;--------------------------------------------
+animtype =		hard
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	21
+ground.slidetime =	21
+air.hittime =		21
+guard.hittime =	21
+guard.slidetime =	21
+;--------------------------------------------
+ground.velocity =	-0.75, -6
+guard.velocity =	-10
+air.velocity =	-0.75, -6
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2stateno = 1021
+p2facing = 1
+guard.kill = 1
+;--------------------------------------------
+envshake.time = 4
+envshake.ampl = 1
+envshake.freq = 128
+
+[State 1100, Hit 2]
+type = HitDef
+triggerall = cond((!var(12)), 1, cond((var(11)), 1, 0))
+triggerall = anim = 1100
+trigger1 = animelemtime(5) >= 0 && (animelemtime(5) = 0 || time % 4 = 0) && numexplod(1100) < 4
+;--------------------------------------------
+attr =		A, SA
+hitflag =		MAF
+guardflag =		M
+id =		1101
+;--------------------------------------------
+damage =		floor(18 * fvar(1)), 2
+getpower =		cond((!movecontact), 100, 0), cond((!movecontact), 100, 0)
+givepower =		cond((!movecontact), 25, 0), cond((!movecontact), 25, 0)
+;--------------------------------------------
+pausetime =		2, 2
+guard.pausetime =	2, 2
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 44), 0 * (var(24) := -76)
+;--------------------------------------------
+animtype =		hard
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	21
+ground.slidetime =	21
+air.hittime =		21
+guard.hittime =	21
+guard.slidetime =	21
+;--------------------------------------------
+ground.velocity =	cond((numexplod(1100) >= 3), -2.5, -0.75), cond((numexplod(1100) >= 3), -8.5, -6)
+guard.velocity =	-10
+air.velocity =	cond((numexplod(1100) >= 3), -2.5, -0.75), cond((numexplod(1100) >= 3), -8.5, -6)
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2stateno = 1021
+p2facing = 1
+guard.kill = 1
+;--------------------------------------------
+envshake.time = 4
+envshake.ampl = 1
+envshake.freq = 128
+
+;========================< Uppercut 2 >========================
+
+[State 1100, Voice]
+type = PlaySnd
+triggerall = anim = 1101
+trigger1 = animelem = 4
+value = 51000, 0
+volumescale = 100
+channel = 0
+[State 1100, Sound]
+type = PlaySnd
+triggerall = anim = 1101
+trigger1 = animelem = 4
+value = 21000, 0
+volumescale = 100
+channel = 1
+
+[State 1100, Particle Effect]
+type = Explod
+triggerall = anim = 1101
+trigger1 = time >= 12 && time < 22 && timemod = 4, 1
+anim = 10000
+pos = 0, -20
+postype = p1
+sprpriority = 0
+ownpal = 1
+[State 1100, Dust Effect]
+type = Explod
+triggerall = anim = 1101
+trigger1 = animelem = 4
+anim = 10030
+pos = 15, 0
+postype = p1
+sprpriority = 0
+ownpal = 1
+[State 1100, Uppercut Effect]
+type = Helper
+triggerall = anim = 1101
+trigger1 = animelem = 4
+name = "Uppercut Effect"
+id = 11080
+stateno = 11080
+postype = p1
+ownpal = 1
+persistent = 0
+
+[State 1100, Vunerability]
+type = NotHitBy
+triggerall = anim = 1101
+trigger1 = animelemtime(4) < 0
+value = SCA
+time = 1
+[State 1100, Set State Type]
+type = StateTypeSet
+triggerall = anim = 1101
+trigger1 = animelem = 5
+statetype = A
+[State 1100, Set Velocity]
+type = VelSet
+triggerall = anim = 1101
+trigger1 = animelem = 5
+x = 4
+y = -8.5
+[State 1100, Increment Velocity]
+type = VelAdd
+triggerall = anim = 1101
+trigger1 = animelemtime(5) > 4
+x = cond((vel x > 0), -0.65, 0)
+y = 0.54296875
+[State 1100, Set Velocity]
+type = VelSet
+triggerall = anim = 1101
+trigger1 = vel x < 0
+x = 0
+
+[State 1100, Hit 1]
+type = HitDef
+triggerall = cond((!var(12)), 1, cond((var(11)), 1, 0))
+triggerall = anim = 1101
+trigger1 = animelem = 4
+;--------------------------------------------
+attr =		S, SA
+hitflag =		MAF
+guardflag =		M
+id =		1102
+;--------------------------------------------
+damage =		floor(45 * fvar(1)), 5
+getpower =		cond((!movecontact), 100, 0), cond((!movecontact), 100, 0)
+givepower =		cond((!movecontact), 25, 0), cond((!movecontact), 25, 0)
+;--------------------------------------------
+pausetime =		16, 16
+guard.pausetime =	16, 16
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 32), 0 * (var(24) := -44)
+;--------------------------------------------
+animtype =		hard
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	21
+ground.slidetime =	21
+air.hittime =		21
+guard.hittime =	21
+guard.slidetime =	21
+;--------------------------------------------
+ground.velocity =	-0.75, -6
+guard.velocity =	-10
+air.velocity =	-0.75, -6
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2stateno = 1021
+p2facing = 1
+guard.kill = 1
+;--------------------------------------------
+envshake.time = 4
+envshake.ampl = 1
+envshake.freq = 128
+
+[State 1100, Hit 2]
+type = HitDef
+triggerall = cond((!var(12)), 1, cond((var(11)), 1, 0))
+triggerall = anim = 1101
+trigger1 = animelemtime(5) >= 0 && (animelemtime(5) = 0 || time % 4 = 0) && numexplod(1100) < 6
+;--------------------------------------------
+attr =		A, SA
+hitflag =		MAF
+guardflag =		M
+id =		1103
+;--------------------------------------------
+damage =		floor(18 * fvar(1)), 2
+getpower =		cond((!movecontact), 100, 0), cond((!movecontact), 100, 0)
+givepower =		cond((!movecontact), 25, 0), cond((!movecontact), 25, 0)
+;--------------------------------------------
+pausetime =		2, 2
+guard.pausetime =	2, 2
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 44), 0 * (var(24) := -76)
+;--------------------------------------------
+animtype =		hard
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	21
+ground.slidetime =	21
+air.hittime =		21
+guard.hittime =	21
+guard.slidetime =	21
+;--------------------------------------------
+ground.velocity =	cond((numexplod(1100) >= 5), -2.5, -0.75), cond((numexplod(1100) >= 5), -8.5, -6)
+guard.velocity =	-10
+air.velocity =	cond((numexplod(1100) >= 5), -2.5, -0.75), cond((numexplod(1100) >= 5), -8.5, -6)
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2stateno = 1021
+p2facing = 1
+guard.kill = 1
+;--------------------------------------------
+envshake.time = 4
+envshake.ampl = 1
+envshake.freq = 128
+
+;========================< Uppercut End >========================
+
+[State 1100, Change State]
+type = ChangeState
+trigger1 = pos y + vel y > 0
+value = 1105
+
+;=========================================================================
+; Uppercut Land
+;=========================================================================
+[StateDef 1105]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 1105, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 1105
+
+[State 1105, Sound]
+type = PlaySnd
+trigger1 = !time
+value = 52, 0
+volumescale = 100
+channel = 4
+
+[State 1105, Set Position]
+type = PosSet
+trigger1 = !time
+y = 0
+
+[State 1105, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Tackle
+;=========================================================================
+[StateDef 1200]
+type = S
+movetype = A
+physics = S
+ctrl = 0
+facep2 = 1
+velset = cond((prevstateno = [100, 101]), vel x, 0), 0
+sprpriority = 1
+
+[State 1200, Set Variable]
+type = VarSet
+trigger1 = !time
+var(1) = cond(command = "Tackle_a", 1, cond((command = "Tackle_b" || command = "ExTackle"), 2, 0))
+[State 1200, Set Variable]
+type = VarSet
+trigger1 = !time
+var(5) = 0
+
+[State 1200, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 1200 + var(1) - 1
+
+;========================< Tackle 1 >========================
+
+[State 1200, Change Animation Frame]
+type = ChangeAnim
+triggerall = anim = 1200
+trigger1 = ((var(5) > 12 && var(5) < 24 && command != "hold_a") || var(5) >= 24) && animelemtime(5) < 0
+value = 1200
+elem = 5
+
+[State 1200, Voice]
+type = PlaySnd
+triggerall = anim = 1200
+trigger1 = animelem = 5
+value =  cond((var(5) < 24), 51000, 52000), 0
+volumescale = 100
+channel = 0
+[State 1200, Sound]
+type = PlaySnd
+triggerall = anim = 1200
+trigger1 = animelem = 5
+value = 21200, 0
+volumescale = 100
+channel = 1
+[State 1200, Sound]
+type = PlaySnd
+triggerall = anim = 1200
+trigger1 = animelem = 12
+value = 100, 1
+volumescale = 100
+channel = 4
+
+[State 1200, Dust Effect]
+type = Explod
+triggerall = anim = 1200
+trigger1 = animelem = 5
+anim = 10020
+pos = 0, 0
+postype = p1
+sprpriority = 0
+ownpal = 1
+[State 1200, Particle Effect]
+type = Explod
+triggerall = anim = 1200
+trigger1 = animelemtime(5) >= 0 && animelemtime(12) < 0 && timemod = 2, 1
+anim = 10010
+pos = -24, -4
+vel = -2.5, ((-0.5 - random % 2) + (0.001 * random))
+postype = p1
+sprpriority = 0
+ownpal = 1
+[State 1200, Particle Effect]
+type = Explod
+triggerall = anim = 1200
+trigger1 = animelemtime(12) >= 0 && animelemtime(14) < 2
+anim = 10000
+pos = 18, -4
+vel = -2.5, ((-0.5 - random % 2) + (0.001 * random))
+postype = p1
+sprpriority = 0
+ownpal = 1
+
+[State 1200, Increment Variable]
+type = VarAdd
+triggerall = anim = 1200
+trigger1 = time && animelemtime(5) < 0
+var(5) = 1
+[State 1200, Set State Type]
+type = StateTypeSet
+triggerall = anim = 1200
+trigger1 = animelem = 5
+physics = N
+[State 1200, Set Velocity]
+type = VelSet
+triggerall = anim = 1200
+trigger1 = animelem = 5
+x = cond((var(5) < 24), 8.5, 10)
+[State 1200, Multiply Velocity]
+type = VelMul
+triggerall = anim = 1200
+trigger1 = animelemtime(12) >= 0
+x = 0.88
+
+[State 1200, Hit 1]
+type = HitDef
+triggerall = cond((!var(12)), 1, cond((var(11)), 1, 0))
+triggerall = anim = 1200 && var(5) < 24
+trigger1 = animelemtime(5) >= 0 && animelemtime(12) < 0 && !movecontact
+;--------------------------------------------
+attr =		S, SA
+hitflag =		MAF
+guardflag =		M
+id =		1200
+;--------------------------------------------
+damage =		floor(80 * fvar(1)), 8
+getpower =		100, 100
+givepower =		25, 25
+;--------------------------------------------
+pausetime =		1, 14
+guard.pausetime =	1, 14
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 34), 0 * (var(24) := -48)
+;--------------------------------------------
+animtype =		hard
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	32
+ground.slidetime =	32
+air.hittime =		32
+guard.hittime =	32
+guard.slidetime =	32
+;--------------------------------------------
+ground.velocity =	-8.5, -6
+guard.velocity =	-4.25
+air.velocity =	-8.5, -6
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2facing = 1
+guard.kill = 1
+;--------------------------------------------
+envshake.time = 4
+envshake.ampl = 1
+envshake.freq = 128
+
+[State 1200, Hit 1 Charged]
+type = HitDef
+triggerall = cond((!var(12)), 1, cond((var(11)), 1, 0)) && var(14) < 3
+triggerall = anim = 1200 && var(5) >= 24
+trigger1 = (animelemtime(5) >= 0 && animelemtime(12) < 0) && !movecontact
+;--------------------------------------------
+attr =		S, SA
+hitflag =		MAF
+guardflag =		M
+id =		1201
+;--------------------------------------------
+damage =		floor(120 * fvar(1)), 12
+getpower =		100, 100
+givepower =		25, 25
+;--------------------------------------------
+pausetime =		1, 14
+guard.pausetime =	1, 14
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12010)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 34), 0 * (var(24) := -48)
+;--------------------------------------------
+animtype =		hard
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	38
+ground.slidetime =	38
+air.hittime =		38
+guard.hittime =	38
+guard.slidetime =	38
+;--------------------------------------------
+ground.velocity =	-12.5, -6
+guard.velocity =	-6.25
+air.velocity =	-12.5, -6
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2stateno = 1210
+p2facing = 1
+guard.kill = 1
+;--------------------------------------------
+envshake.time = 4
+envshake.ampl = 1
+envshake.freq = 128
+
+;========================< Tackle 2 >========================
+
+[State 1200, Change Animation Frame]
+type = ChangeAnim
+triggerall = anim = 1201
+trigger1 = ((var(5) > 20 && var(5) < 40 && command != "hold_b") || var(5) >= 40) && animelemtime(5) < 0
+value = 1201
+elem = 5
+
+[State 1200, Voice]
+type = PlaySnd
+triggerall = anim = 1201
+trigger1 = animelem = 5
+value = cond((var(5) < 40), 51000, 52000), 0
+volumescale = 100
+channel = 0
+[State 1200, Sound]
+type = PlaySnd
+triggerall = anim = 1201
+trigger1 = animelem = 5
+value = 21200, 0
+volumescale = 100
+channel = 1
+[State 1200, Sound]
+type = PlaySnd
+triggerall = anim = 1201
+trigger1 = animelem = 12
+value = 100, 1
+volumescale = 100
+channel = 4
+
+[State 1200, Dust Effect]
+type = Explod
+triggerall = anim = 1201
+trigger1 = animelem = 5
+anim = 10020
+pos = 0, 0
+postype = p1
+sprpriority = 0
+ownpal = 1
+[State 1200, Particle Effect]
+type = Explod
+triggerall = anim = 1201
+trigger1 = animelemtime(5) >= 0 && animelemtime(12) < 0 && timemod = 2, 1
+anim = 10010
+pos = -24, -4
+vel = -2.5, ((-0.5 - random % 2) + (0.001 * random))
+postype = p1
+sprpriority = 0
+ownpal = 1
+[State 1200, Particle Effect]
+type = Explod
+triggerall = anim = 1201
+trigger1 = animelemtime(12) >= 0 && animelemtime(14) < 2
+anim = 10000
+pos = 18, -4
+vel = -2.5, ((-0.5 - random % 2) + (0.001 * random))
+postype = p1
+sprpriority = 0
+ownpal = 1
+
+[State 1200, Increment Variable]
+type = VarAdd
+triggerall = anim = 1201
+trigger1 = time && animelemtime(5) < 0
+var(5) = 1
+[State 1200, Set State Type]
+type = StateTypeSet
+triggerall = anim = 1201
+trigger1 = animelem = 5
+physics = N
+[State 1200, Set Velocity]
+type = VelSet
+triggerall = anim = 1201
+trigger1 = animelem = 5
+x = cond((var(5) < 40), 10, 12)
+[State 1200, Multiply Velocity]
+type = VelMul
+triggerall = anim = 1201
+trigger1 = animelemtime(12) >= 0
+x = 0.88
+
+[State 1200, Hit 1]
+type = HitDef
+triggerall = cond((!var(12)), 1, cond((var(11)), 1, 0))
+triggerall = anim = 1201 && var(5) < 40
+trigger1 = animelemtime(5) >= 0 && animelemtime(12) < 0 && !movecontact
+;--------------------------------------------
+attr =		S, SA
+hitflag =		MAFD
+guardflag =		M
+id =		1202
+;--------------------------------------------
+damage =		floor(110 * fvar(1)), 11
+getpower =		100, 100
+givepower =		25, 25
+;--------------------------------------------
+pausetime =		1, 14
+guard.pausetime =	1, 14
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 34), 0 * (var(24) := -48)
+;--------------------------------------------
+animtype =		hard
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	34
+ground.slidetime =	34
+air.hittime =		34
+guard.hittime =	34
+guard.slidetime =	34
+;--------------------------------------------
+ground.velocity =	-8.5, -6
+guard.velocity =	-4.25
+air.velocity =	-8.5, -6
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2facing = 1
+guard.kill = 1
+;--------------------------------------------
+envshake.time = 4
+envshake.ampl = 1
+envshake.freq = 128
+
+[State 1200, Hit 1 Charged]
+type = HitDef
+triggerall = cond((!var(12)), 1, cond((var(11)), 1, 0)) && var(14) < 3
+triggerall = anim = 1201 && var(5) >= 40
+trigger1 = (animelemtime(5) >= 0 && animelemtime(12) < 0) && !movecontact
+;--------------------------------------------
+attr =		S, SA
+hitflag =		MAFD
+guardflag =		M
+id =		1203
+;--------------------------------------------
+damage =		floor(150 * fvar(1)), 15
+getpower =		100, 100
+givepower =		25, 25
+;--------------------------------------------
+pausetime =		1, 14
+guard.pausetime =	1, 14
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 220)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12010)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 34), 0 * (var(24) := -48)
+;--------------------------------------------
+animtype =		hard
+ground.type =	high
+;--------------------------------------------
+ground.hittime =	40
+ground.slidetime =	40
+air.hittime =		40
+guard.hittime =	40
+guard.slidetime =	40
+;--------------------------------------------
+ground.velocity =	-12.5, -6
+guard.velocity =	-6.25
+air.velocity =	-12.5, -6
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+;--------------------------------------------
+fall = 1
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2stateno = 1210
+p2facing = 1
+guard.kill = 1
+;--------------------------------------------
+envshake.time = 4
+envshake.ampl = 1
+envshake.freq = 128
+
+;========================< Tackle End >========================
+
+[State 1200, Change State]
+type = ChangeState
+trigger1 = movehit
+value = 1205
+[State 1200, Change State]
+type = ChangeState
+trigger1 = moveguarded
+value = 1206
+[State 1200, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Tackle Hit
+;=========================================================================
+[StateDef 1205]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = vel x, 0
+sprpriority = 1
+movehitpersist = 1
+
+[State 1205, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 1205
+
+[State 1205, Sound]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 100, 1
+volumescale = 100
+channel = 4
+
+[State 1205, Particle Effect]
+type = Explod
+trigger1 = time >= 13 && time < 23
+anim = 10000
+pos = 18, -4
+vel = -2.5, ((-0.5 - random % 2) + (0.001 * random))
+postype = p1
+sprpriority = 0
+
+[State 1205, Freeze Position]
+type = PosFreeze
+trigger1 = animelemtime(2) < 0
+value = 1
+[State 1205, Multiply Velocity]
+type = VelMul
+trigger1 = animelemtime(2) > 0
+x = 0.88
+
+[State 1205, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Tackle Blocked
+;=========================================================================
+[StateDef 1206]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+facep2 = 0
+velset = 0, 0
+sprpriority = 1
+movehitpersist = 1
+
+[State 1206, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 1206
+
+[State 1206, Freeze Position]
+type = PosFreeze
+trigger1 = animelemtime(2) < 0
+value = 1
+[State 1206, Set State Type]
+type = StateTypeSet
+trigger1 = animelem = 2
+statetype = A 
+[State 1206, Set Velocity]
+type = VelSet
+trigger1 = animelem = 2
+x = -1.5
+y = -8.5
+[State 1206, Multiply Velocity]
+type = VelMul
+trigger1 = animelemtime(2) > 0
+x = 0.98
+[State 1206, Increment Velocity]
+type = VelAdd
+trigger1 = animelemtime(2) > 0
+y = 0.54296875
+
+[State 1206, Change State]
+type = ChangeState
+trigger1 = pos y + vel y > 0
+value = 106
+
+;=========================================================================
+; Target (1210)
+;=========================================================================
+[StateDef 1210]
+type = A
+movetype = H
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 0
+
+[State 1210, Change Animation]
+type = ChangeAnim2
+trigger1 = !time
+value = 1210
+
+[State 1210, Player Push]
+type = PlayerPush
+trigger1 = 1
+value = 0
+[State 1210, Set Position]
+type = PosSet
+trigger1 = !hitshakeover && pos y >= 0
+y = -1
+[State 1210, Set Velocity]
+type = VelSet
+trigger1 = hitshakeover
+x = facing * gethitvar(xvel)
+y = gethitvar(yvel)
+persistent = 0
+[State 1210, Increment Velocity]
+type = VelAdd
+trigger1 = hitshakeover
+y = gethitvar(yaccel)
+
+[State 1210, Change State]
+type = ChangeState
+trigger1 = hitshakeover && (backedgebodydist <= 10 || frontedgebodydist <= 10)
+value = 1211
+[State 1210, Change State]
+type = SelfState
+trigger1 = hitshakeover && (pos y + vel y > 0)
+value = 5100
+
+;=========================================================================
+; Target (1211)
+;=========================================================================
+[StateDef 1211]
+type = A
+movetype = H
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 0
+
+[State 1211, Change Animation]
+type = ChangeAnim2
+trigger1 = !time
+value = 1211
+
+[State 1211, Turn]
+type = Turn
+trigger1 = !time && (frontedgedist < backedgedist)
+[State 1211, Set Position]
+type = PosSet
+trigger1 = 1
+x = facing * -160
+y = -20
+[State 1211, Freeze Position]
+type = PosFreeze
+trigger1 = 1
+x = 1
+y = 1
+
+[State 1211, Change State]
+type = ChangeState
+trigger1 = time >= 8
+value = 1212
+
+;=========================================================================
+; Target (1212)
+;=========================================================================
+[StateDef 1212]
+type = A
+movetype = H
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 0
+
+[State 1212, Change Animation]
+type = ChangeAnim2
+trigger1 = !time
+value = 1212
+
+[State 1212, Turn]
+type = Turn
+trigger1 = !time
+[State 1212, Set Velocity]
+type = VelSet
+trigger1 = !time
+x = facing * -gethitvar(xvel)
+y = gethitvar(yvel)
+[State 1212, Increment Velocity]
+type = VelAdd
+trigger1 = vel x < -5
+x = 0.65
+[State 1212, Multiply Velocity]
+type = VelMul
+trigger1 = vel x < 0 && abs(floor(p2bodydist x)) < 50
+x = 0.5
+[State 1212, Set Velocity]
+type = VelSet
+trigger1 = vel x > 0
+x = 0
+[State 1212, Increment Velocity]
+type = VelAdd
+trigger1 = time
+y = 0.4
+
+[State 1212, Change State]
+type = SelfState
+trigger1 = pos y + vel y > 0
+value = 5100

@@ -1,0 +1,378 @@
+; Atsuko Kagari, programmed by Ghost Killer/Sir Ghostler, sprited by Shimmering Brony
+; Poses
+
+;=========================================================================
+; Lose Pose
+;=========================================================================
+[StateDef 170]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 170, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 170
+
+[State 170, Round Not Over]
+type = AssertSpecial
+trigger1 = time < 240
+flag = roundnotover
+
+;=========================================================================
+; Win Pose Decider
+;=========================================================================
+[StateDef 180]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 180, Round Not Over]
+type = AssertSpecial
+trigger1 = 1
+flag = roundnotover
+
+[State 180, Assist Win Pose]
+type = Helper
+trigger1 = 1
+name = "Assist Win Pose"
+id = 6050 + (var(30) * 100)
+stateno = 6050 + (var(30) * 100)
+postype = p1
+ownpal = 1
+persistent = 0
+
+[State 180, Change State]
+type = ChangeState
+trigger1 = var(30) = 2
+value = 184
+[State 180, Change State]
+type = ChangeState
+trigger1 = command = "hold_x" || command = "hold_y" || command = "hold_z"
+value = 181
+[State 180, Change State]
+type = ChangeState
+trigger1 = command = "hold_a" || command = "hold_b" || command = "hold_c"
+value = 182
+[State 180, Change State]
+type = ChangeState
+trigger1 = 1
+value = 181 + random % 2
+
+;=========================================================================
+; Win Pose 1
+;=========================================================================
+[StateDef 181]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 181, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 181
+
+[State 181, Voice]
+type = PlaySnd
+trigger1 = animelem = 16
+value = 50181, 0
+volumescale = 100
+channel = 0
+
+[State 181, Round Not Over]
+type = AssertSpecial
+trigger1 = time < 240
+flag = roundnotover
+
+;=========================================================================
+; Win Pose 2
+;=========================================================================
+[StateDef 182]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 182, Set Variable]
+type = VarSet
+trigger1 = !time
+var(1) = random % 20
+
+[State 182, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 182
+[State 182, Change Animation]
+type = ChangeAnim
+trigger1 = !var(1) && animelemtime(15) = 10
+value = 183
+
+[State 182, Sound]
+type = PlaySnd
+trigger1 = var(1) && animelem = 5
+value = 20182, 0
+volumescale = 100
+channel = -1
+[State 182, Sound]
+type = PlaySnd
+trigger1 = !var(1) && animelemtime(15) = 8
+value = 20183, 0
+volumescale = 100
+channel = -1
+
+[State 182, Win Pose 2 Effect]
+type = Helper
+trigger1 = var(1) && animelem = 5
+name = "Win Pose 2 Effect"
+id = 11000
+stateno = 11000
+postype = p1
+ownpal = 1
+persistent = 0
+[State 182, Win Pose 2 Effect]
+type = Helper
+trigger1 = !var(1) && animelemtime(15) = 8
+name = "Win Pose 2 Effect"
+id = 11020
+stateno = 11020
+postype = p1
+ownpal = 1
+persistent = 0
+
+[State 182, Round Not Over]
+type = AssertSpecial
+trigger1 = time < 240
+flag = roundnotover
+
+;=========================================================================
+; Win Pose w/ Ursula
+;=========================================================================
+[StateDef 184]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 184, Change Animation]
+type = ChangeAnim
+trigger1 = cond((numhelper(6250)), cond((helper(6250), animelemtime(5) > 0), 1, 0), 0) && anim != 184
+value = 184
+
+[State 184, Win Pose w/ Ursula Effect]
+type = Helper
+trigger1 = anim = 184 && animelem = 4
+name = "Win Pose w/ Ursula Effect"
+id = 11040
+stateno = 11040
+pos = -10, -62
+postype = p1
+ownpal = 1
+persistent = 0
+
+[State 184, Round Not Over]
+type = AssertSpecial
+trigger1 = time < 240
+flag = roundnotover
+
+;=========================================================================
+; Intro Pose Decider
+;=========================================================================
+[StateDef 190]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 190, Change State]
+type = ChangeState
+trigger1 = 1
+value = 191
+
+;=========================================================================
+; Intro Pose
+;=========================================================================
+[StateDef 191]
+type = S
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 191, Set Variable]
+type = VarSet
+trigger1 = !time
+var(1) = ceil(pos x)
+
+[State 191, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 191
+[State 191, Change Animation Frame]
+type = ChangeAnim
+trigger1 = pos y + vel y > 0 && animelemtime(12) < 0
+value = 191
+elem = 12
+[State 191, Change Animation Frame]
+type = ChangeAnim
+trigger1 = pos y + vel y > 0 && animelemtime(13) > 0 && animelemtime(33) < 0
+value = 191
+elem = 33
+
+[State 191, Voice]
+type = PlaySnd
+trigger1 = animelem = 12 && random % 3
+value = 55000, 0
+volumescale = 100
+channel = 0
+[State 191, Sound]
+type = PlaySnd
+trigger1 = animelem = 12 || animelem = 33
+value = 5100, cond((animelem = 12), 1, 0)
+volumescale = 100
+channel = 4
+
+[State 191, Screen Shake]
+type = EnvShake
+trigger1 = animelem = 12
+time = 8
+ampl = 2
+freq = 128
+
+[State 191, Particle Effect]
+type = Explod
+trigger1 = animelemtime(12) < 0 && timemod = 6, 1
+anim = 10000
+pos = -50, -8
+vel = -2.5, 0
+postype = p1
+sprpriority = 1
+[State 191, Shockwave Effect]
+type = Explod
+trigger1 = animelem = 12 || animelem = 33
+anim = 10050
+pos = 0, 0
+postype = p1
+sprpriority = -1
+[State 191, Particle Effect]
+type = Explod
+trigger1 = animelemtime(13) > 0 && animelemtime(33) < 0 && timemod = 6, 1
+anim = 10000
+pos = 0, 0
+postype = p1
+sprpriority = 1
+[State 191, Intro Pose Effect]
+type = Helper
+trigger1 = animelem = 12
+name = "Intro Pose Effect"
+id = 11050
+stateno = 11050
+postype = p1
+ownpal = 1
+persistent = 0
+
+[State 191, Screen Bound]
+type = ScreenBound
+trigger1 = 1
+value = 0
+movecamera = 0, 0
+[State 191, Set Position]
+type = PosSet
+trigger1 = !time
+x = -200 * facing
+y = -100
+[State 191, Set Velocity]
+type = VelSet
+trigger1 = animelem = 2 || animelem = 13
+x = cond((animelem = 2), 2.5, 0)
+y = cond((animelem = 2), 0, -8)
+[State 191, Increment Velocity]
+type = VelAdd
+trigger1 = (animelemtime(10) > 0 && animelemtime(12) < 0) || (animelemtime(13) > 0 && animelemtime(33) < 0)
+y = 0.54296875
+[State 191, Set Velocity]
+type = VelSet
+trigger1 = animelem = 12 || animelem = 33
+x = 0
+y = 0
+[State 191, Set Position]
+type = PosSet
+trigger1 = animelem = 12 || animelem = 33
+x = var(1)
+y = 0
+
+[State 191, Introduction]
+type = AssertSpecial
+trigger1 = 1
+flag = intro
+
+[State 191, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+
+;=========================================================================
+; Taunt Pose 1
+;=========================================================================
+[StateDef 195]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 195, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 195
+
+[State 195, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1
+
+;=========================================================================
+; Taunt Pose 2
+;=========================================================================
+[StateDef 196]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 196, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 196
+
+[State 196, Voice]
+type = PlaySnd
+trigger1 = animelem = 4
+value = 50196, 0
+volumescale = 100
+channel = 0
+
+[State 196, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1

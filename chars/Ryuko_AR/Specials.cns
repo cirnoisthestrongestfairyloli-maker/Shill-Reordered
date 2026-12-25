@@ -1281,7 +1281,7 @@ channel = 2
 [State 1200, Velocity]
 type = VelSet
 trigger1 = AnimElemTime(4) >= 0 && AnimElemTime(7) < 0
-x = ifelse(var(10)=2,25, ifelse(var(10)=1, 20, 15))
+x = ifelse(var(10)=2,17.5, ifelse(var(10)=1, 14, 10.5))
 
 [State 1200, VelStop]
 type = VelSet
@@ -1353,11 +1353,19 @@ type = StateTypeSet
 trigger1 = AnimElemTime(7) >= 0
 movetype = I
 
+;Abstract Reordered: no endlag when it hits (block and whiff keep it)
+[State 1300, AR hit end]
+type = ChangeState
+triggerall = MoveHit
+trigger1 = AnimElemTime(9) >= 0
+value = 0
+ctrl = 1
+
 [State 1200, End]
 type = ChangeState
 trigger1 = !AnimTime
-value = 0
-ctrl = 1
+value = 1540   ;endlag
+ctrl = 0
 
 ;Blade Dash Ex
 [Statedef 1330]
@@ -1420,7 +1428,7 @@ channel = 2
 [State 1100, Velocity]
 type = VelSet
 trigger1 = AnimElemTime(4) >= 0 && AnimElemTime(7) < 0
-x = 25
+x = 17.5
 
 [State 1100, VelStop]
 type = VelSet
@@ -1532,11 +1540,19 @@ type = StateTypeSet
 trigger1 = AnimElemTime(7) >= 0
 movetype = I
 
+;Abstract Reordered: no endlag when it hits (block and whiff keep it)
+[State 1330, AR hit end]
+type = ChangeState
+triggerall = MoveHit
+trigger1 = AnimElemTime(9) >= 0
+value = 0
+ctrl = 1
+
 [State 1230, End]
 type = ChangeState
 trigger1 = !AnimTime
-value = 0
-ctrl = 1
+value = 1540   ;endlag
+ctrl = 0
 
 ;Blade Dash Air
 [Statedef 1305]
@@ -1592,7 +1608,7 @@ y = 0
 [State 0, Velocity]
 type = VelSet
 trigger1 = AnimElemTime(4) >= 0 && AnimElemTime(7) < 0
-x = ifelse(var(10)=2,25, ifelse(var(10)=1, 20, 15))
+x = ifelse(var(10)=2,17.5, ifelse(var(10)=1, 14, 10.5))
 
 [State 0, VelStop]
 type = VelSet
@@ -1670,10 +1686,18 @@ type = StateTypeSet
 trigger1 = AnimElemTime(7) >= 0
 movetype = I
 
+;Abstract Reordered: no endlag when it hits (block and whiff keep it)
+[State 1305, AR hit end]
+type = ChangeState
+triggerall = MoveHit
+trigger1 = pos y > -vel y
+value = 1538
+ctrl = 0
+
 [State 1200, End]
 type = ChangeState
 trigger1 = pos y > -vel y
-value = 47
+value = 1539   ;landing lag
 
 ;Blade Dash Air Ex
 [Statedef 1335]
@@ -1742,7 +1766,7 @@ y = 0
 [State 0, Velocity]
 type = VelSet
 trigger1 = AnimElemTime(4) >= 0 && AnimElemTime(7) < 0
-x = 25
+x = 17.5
 
 [State 0, VelStop]
 type = VelSet
@@ -1860,10 +1884,18 @@ type = StateTypeSet
 trigger1 = AnimElemTime(7) >= 0
 movetype = I
 
+;Abstract Reordered: no endlag when it hits (block and whiff keep it)
+[State 1335, AR hit end]
+type = ChangeState
+triggerall = MoveHit
+trigger1 = pos y > -vel y
+value = 1538
+ctrl = 0
+
 [State 1230, End]
 type = ChangeState
 trigger1 = pos y > -vel y
-value = 47
+value = 1539   ;landing lag
 
 ;Flip Slash
 [Statedef 1400]
@@ -2147,6 +2179,7 @@ value = 1, 5
 
 [State 1300, Hit]
 type = HitDef
+ID = 1555
 trigger1 = !var(16) && var(15) < 2
 trigger1 = !Time
 attr = A, SA
@@ -2193,6 +2226,30 @@ envShake.freq = 120
 type = StateTypeSet
 trigger1 = AnimElemTime(5) >= 0
 moveType = I
+
+[State 1500, AR ground bounce, once per combo]
+type = TargetState
+triggerall = map(ar_gb) = 0
+trigger1 = vel y > 0
+trigger1 = pos y >= -(vel y)
+trigger1 = numtarget(1555)
+trigger1 = target(1555), MoveType = H
+trigger1 = target(1555), StateType != S
+id = 1555
+value = 6025
+ignorehitpause = 1
+
+[State 1500, AR ground bounce used]
+type = MapSet
+triggerall = map(ar_gb) = 0
+trigger1 = vel y > 0
+trigger1 = pos y >= -(vel y)
+trigger1 = numtarget(1555)
+trigger1 = target(1555), MoveType = H
+trigger1 = target(1555), StateType != S
+map = "ar_gb"
+value = 1
+ignorehitpause = 1
 
 [State 1300, End]
 type = ChangeState
@@ -2271,6 +2328,7 @@ y = .5
 
 [State 1330, Hit]
 type = HitDef
+ID = 1555
 trigger1 = !var(16) && var(15) < 3
 trigger1 = AnimElem = 3 || AnimElem = 4
 attr = A, SA
@@ -2317,6 +2375,30 @@ envShake.freq = 120
 type = StateTypeSet
 trigger1 = AnimElemTime(5) >= 0
 moveType = I
+
+[State 1500, AR ground bounce, once per combo]
+type = TargetState
+triggerall = map(ar_gb) = 0
+trigger1 = vel y > 0
+trigger1 = pos y >= -(vel y)
+trigger1 = numtarget(1555)
+trigger1 = target(1555), MoveType = H
+trigger1 = target(1555), StateType != S
+id = 1555
+value = 6025
+ignorehitpause = 1
+
+[State 1500, AR ground bounce used]
+type = MapSet
+triggerall = map(ar_gb) = 0
+trigger1 = vel y > 0
+trigger1 = pos y >= -(vel y)
+trigger1 = numtarget(1555)
+trigger1 = target(1555), MoveType = H
+trigger1 = target(1555), StateType != S
+map = "ar_gb"
+value = 1
+ignorehitpause = 1
 
 [State 1330, End]
 type = ChangeState
@@ -2392,5 +2474,89 @@ ownPal = 1
 [State 47, End]
 type = ChangeState
 trigger1 = !AnimTime
+value = 0
+ctrl = 1
+
+; Abstract Reordered: j.22 ground bounce (the target state of the stomp), juggleable until they land
+[Statedef 6025]
+type = A
+movetype = H
+physics = N
+velset = 0,0
+ctrl = 0
+
+[State 6025, Anim]
+type = ChangeAnim
+trigger1 = Time = 0
+value = 5030
+
+[State 6025, Lift]
+type = VelSet
+trigger1 = Time = 2
+x = -1.5
+y = -7
+
+[State 6025, Off the floor]
+type = PosSet
+trigger1 = Time = 2
+y = -5
+
+[State 6025, Gravity]
+type = VelAdd
+trigger1 = Time > 2
+y = .45
+
+[State 6025, Fall anim]
+type = ChangeAnim
+trigger1 = Vel Y > 0 && Anim != 5050 && SelfAnimExist(5050)
+value = 5050
+
+[State 6025, Land]
+type = SelfState
+trigger1 = Time > 4 && Vel Y > 0 && Pos Y >= 0
+value = 5100
+
+; Abstract Reordered: landing lag after the air Blade Dash
+[Statedef 1539]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+anim = 47
+velset = 0, 0
+
+[State 1539, On Ground]
+type = PosSet
+trigger1 = !Time
+y = 0
+
+[State 1539, Land Snd]
+type = PlaySnd
+trigger1 = Time = 1
+value = 52,0
+
+[State 1539, End]
+type = ChangeState
+trigger1 = Time >= 22
+value = 0
+ctrl = 1
+
+; Abstract Reordered: endlag after the ground Blade Dash, holds the last frame of the dash
+[Statedef 1540]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+
+[State 1540, Hold last frame]
+type = ChangeAnim
+trigger1 = 1
+value = 1030
+elem = 9
+
+[State 1540, End]
+type = ChangeState
+trigger1 = Time >= 20
 value = 0
 ctrl = 1

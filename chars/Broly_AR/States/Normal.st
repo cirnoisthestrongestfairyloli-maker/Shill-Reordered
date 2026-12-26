@@ -30,7 +30,7 @@ trigger1 = Time = 1
 map = "br_quick"
 value = 0
 
-[State 200, Snd]
+;[State 200, Snd]
 ;type = playsnd
 ;trigger1 = animelem = 3 && random < 200
 ;value = 3, ifelse(random < 500, 3, 6)
@@ -615,7 +615,7 @@ trigger1 = Time = 1
 map = "br_quick"
 value = 0
 
-[State 230, Snd]
+;[State 230, Snd]
 ;type = playsnd
 ;trigger1 = animelem = 3 && random < 200
 ;value = 3, ifelse(random < 500, 3, 6)

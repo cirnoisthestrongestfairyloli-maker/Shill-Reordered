@@ -242,6 +242,19 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 			}
 		}
+		# WEISS repeated 214 (map _ar_wlN counts them, see ar_wakeup_loop.zss): from the second one in a combo everything
+		# does 40%, from the third 20%. A 214 that is on its way (not counted yet) already uses the next step
+		if numenemy {
+			if enemyNear, name = "Weiss Schnee" {
+				map(_ar_wlUse) := map(_ar_wlN);
+				if map(_ar_wlIn) = 0 && ((enemyNear, stateNo) = [1000, 1003] || (enemyNear, stateNo) = [1017, 1018]) {
+					map(_ar_wlUse) := map(_ar_wlN) + 1;
+				}
+				if map(_ar_wlUse) >= 2 {
+					map(_ar_scale) := map(_ar_scale) * cond(map(_ar_wlUse) = 2, 0.4, 0.2);
+				}
+			}
+		}
 		# INDEX Level 3: 30% less scaling (the scaling loss is cut by 30%), applied before the 80% floor
 		if numenemy {
 			if enemyNear, name = "Index (John's Pen)" {

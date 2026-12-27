@@ -25,7 +25,7 @@ command.time = 15
 
 
 
-command.buffer.time = 1
+command.buffer.time = 4
 
 
 

@@ -1,3 +1,7 @@
+[Defaults]
+command.time = 15
+command.buffer.time = 4
+
 [Command]
 name = "Senkon-Meiraku"
 command = ~D, F, D, B,x

@@ -319,10 +319,13 @@ end
 AR.rareSelectBgm = 'sound/SevenRingsInHand_Vocals.mp3'
 AR.rareSelectChance = 10
 AR.selFrames = 0
-pcall(function() math.randomseed(os.time()) end)
+-- own dice, not math.random: that one is the engine's synced generator, and both PCs must use it equally often online
+AR.dice = 0
+pcall(function() AR.dice = os.time() end)
 
 local function rollSelectMusic()
-	if math.random(AR.rareSelectChance) == 1 then
+	AR.dice = (AR.dice * 16807 + 11) % 2147483647
+	if AR.dice % AR.rareSelectChance == 0 then
 		pcall(playBgm, {bgm = AR.rareSelectBgm, loop = 1, interrupt = true})
 	end
 end
@@ -1259,9 +1262,7 @@ function AR.drawVictory()
 	if t < 1 then
 		return
 	end
-	if t == 1 then
-		AR.vic.quote = (d.q or 0) > 0 and math.random(0, d.q - 1) or -1
-	end
+	-- never call math.random in here: it is the engine's synced generator, and using it while drawing a fight desyncs online play
 	local dim = anim(7670, 0, 2)
 	animSetAlpha(dim, math.floor(256 * math.min(1, t / 12)), 0)
 	main.f_animPosDraw(dim, 0, 0, 1)

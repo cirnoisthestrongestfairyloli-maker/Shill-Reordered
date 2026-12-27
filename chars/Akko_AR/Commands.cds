@@ -3,7 +3,7 @@
 ;====================< Default Values >====================
 [Defaults]
 command.time = 15
-command.buffer.time = 1
+command.buffer.time = 4
 
 ;====================< Single Button >====================
 [Command]

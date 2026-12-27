@@ -4747,6 +4747,41 @@ var(56) = 3
 ;===========================================================================
 ; Abstract Reordered: this character's own burst (Touma's), ground 7750 / air 7751
 ;===========================================================================
+
+;---- Abstract Reordered: gauge and always-on rules (moved from Izayoi_AR.cns)
+
+[State -2, AR lifebar label]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 32
+ignorehitpause = 1
+
+[State -2, AR lifebar meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = var(49) * 1000 / 8
+ignorehitpause = 1
+
+[State -2, AR power gain x5]
+type = PowerAdd
+triggerall = !IsHelper
+triggerall = RoundState = 2 && Time > 1 && map(_pw_last) > 0
+trigger1 = power > map(_pw_last) && power - map(_pw_last) < 400
+value = (power - map(_pw_last)) * 4
+ignorehitpause = 1
+
+[State -2, AR power last]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_pw_last"
+value = power
+ignorehitpause = 1
+
 [Statedef 7750]
 type     = S
 movetype = I

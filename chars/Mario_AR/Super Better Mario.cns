@@ -6662,6 +6662,55 @@ persistent = 1
 ; States that are executed when in self's state file (use statedef -3)
 ;---------------------------------------------------------------------------
 
+;---- Abstract Reordered: gauge and always-on rules (moved from Mario_AR.cns)
+
+[State -2, AR power-up reset]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(27) = 0
+ignorehitpause = 1
+
+[State -2, AR lifebar label]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 35
+ignorehitpause = 1
+
+[State -2, AR lifebar meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = (var(27) + 1) * 1000 / 3
+ignorehitpause = 1
+
+[State -2, AR power gain x1.6]
+type = PowerAdd
+triggerall = !IsHelper
+triggerall = RoundState = 2 && Time > 1 && map(_pw_last) > 0
+trigger1 = power > map(_pw_last) && power - map(_pw_last) < 400
+value = (power - map(_pw_last)) * 0.6
+ignorehitpause = 1
+
+[State -2, AR power last]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "_pw_last"
+value = power
+ignorehitpause = 1
+
+[State -2, AR pound count reset]
+type = VarSet
+triggerall = !IsHelper && NumEnemy
+trigger1 = stateno != [2400,2401]
+trigger1 = EnemyNear, MoveType != H
+var(22) = 0
+ignorehitpause = 1
+
 [Statedef -3]
 
 ;-VICTORY QUOTES-

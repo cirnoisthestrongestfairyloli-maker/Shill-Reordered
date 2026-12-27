@@ -1781,7 +1781,7 @@ trigger2 = (stateno=[200,699]) && movecontact
 [State -1, AR raid teleport]
 type = ChangeState
 triggerall = !IsHelper
-value = 7795
+value = 7785
 triggerall = !AIlevel && RoundState = 2 && statetype = A
 triggerall = command = "ar_x"
 triggerall = (stateno = [1300,1302]) || stateno = 2300

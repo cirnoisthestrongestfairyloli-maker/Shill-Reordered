@@ -225,21 +225,32 @@ end
 
 -- While a human player's partner is assisting, point it at an unused controller slot: your buttons no longer
 -- reach it, while the inputs data/tag.zss presses for it (AssertInput) still do.
+--
+-- Online, the engine rewinds and replays frames, and this runs again for each replayed frame. The controller slots
+-- and character maps are rewound with the match, Lua variables are NOT. So nothing here may be remembered in a Lua
+-- variable: the slot to give back is kept in the map _ar_unplug. (It used to be a Lua table, and a rewind across the
+-- end of an assist left the partner without controls on one PC only: a desync.)
 local NOBODY = 8
-local unplugged = {}
 
 local function mute()
 	local old = id()
 	for pn = 1, 4 do
-		if player(pn) then
+		if player(pn) and teamMode() == 'tag' then
+			local slot = getRemapInput(pn)
 			if (map('_ar_mute') or 0) > 0 then
-				if getRemapInput(pn) ~= NOBODY then
-					unplugged[pn] = getRemapInput(pn)
+				if slot ~= NOBODY then
+					mapSet('_ar_unplug', slot)
 					remapInput(pn, NOBODY)
 				end
-			elseif unplugged[pn] then
-				if getRemapInput(pn) == NOBODY then remapInput(pn, unplugged[pn]) end
-				unplugged[pn] = nil
+			elseif slot == NOBODY then
+				local back = map('_ar_unplug') or 0
+				if back < 1 or back == NOBODY then
+					-- not known (a match left in the middle of an assist): partners share their controls
+					back = getRemapInput(pn > 2 and pn - 2 or pn + 2)
+					if back == NOBODY then back = (pn - 1) % 2 + 1 end
+				end
+				mapSet('_ar_unplug', 0)
+				remapInput(pn, back)
 			end
 		end
 	end

@@ -13000,19 +13000,44 @@ trigger2 = stateno != [14400,14405]
 trigger3 = var(49) = 10000
 trigger3 = anim = 5110 && movetype = H
 
+;---- Abstract Reordered: gauge and always-on rules (moved from Diavolo_AR.cns)
 
+[State -2, AR Diavolo round reset]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(52) = 0
+ignorehitpause = 1
 
+[State -2, AR Diavolo round reset 2]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+var(56) = 0
+ignorehitpause = 1
 
+[State -2, AR Diavolo recharge]
+type = VarAdd
+triggerall = !IsHelper
+trigger1 = var(56) > 0 && RoundState = 2
+var(56) = -1
+ignorehitpause = 1
 
+[State -2, AR lifebar label]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_mlabel"
+value = 34
+ignorehitpause = 1
 
-
-
-
-
-
-
-
-
+[State -2, AR lifebar meter]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = 1
+map = "ar_meter"
+value = cond(var(56) > 0, (240 - var(56)) * 1000 / 240, 1000)
+ignorehitpause = 1
 
 [Statedef -3]
 

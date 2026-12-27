@@ -249,6 +249,13 @@ def main():
             os.remove(STATUS)   # don't show a stale state from last session
         except OSError:
             pass
+        # Copy the build's game settings into save/config.ini (keys, sound and screen are left alone). A failure
+        # here must never stop the game from starting.
+        try:
+            from ar_config_sync import sync
+            sync(ROOT, log)
+        except Exception as e:
+            log(f"settings sync failed: {e!r}")
         # Start the game first, before anything that could fail.
         game = subprocess.Popen([GAME] + args, cwd=ROOT)
         log(f"game started (pid {game.pid})")

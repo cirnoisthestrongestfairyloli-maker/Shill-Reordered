@@ -708,6 +708,12 @@ command = a+b+c
 time = 4
 buffer.time = 4
 
+[Command]
+name = "ar_day"
+command = x
+time = 1
+buffer.time = 6
+
 [Statedef -1]
 ;Abstract Reordered: lifebar maps, burst and parry (shared states in ar_common_states.cns)
 [State -1, AR lifebar ar_bhas]
@@ -788,6 +794,24 @@ triggerall = command = "ar_parry"
 triggerall = RoundState = 2
 trigger1 = ctrl
 
+;---------------------------------------------------------------------------
+; Abstract Reordered: Daydream (X). Switches her awake and dream movesets; on hit it cancels the move.
+; map os_dream = 1 while dreaming, os_gauge = 0-1000, os_sw = cancels used in this combo (2 at most)
+[State -1, AR Daydream]
+type = ChangeState
+value = 960
+triggerall = !IsHelper
+triggerall = command = "ar_day"
+triggerall = command != "Showtime" && command != "GuardBreak" && command != "GuardCancel" && command != "Burst"
+triggerall = RoundState = 2 && StateType != L && StateNo != 960
+triggerall = map(os_dream) > 0 || map(os_gauge) >= 300
+trigger1 = ctrl
+trigger2 = (StateNo = [200, 699]) || (StateNo = [1000, 1999])
+trigger2 = MoveContact
+trigger2 = map(os_gauge) >= 300 && map(os_sw) < 2
+trigger3 = (StateNo = 1000 && (var(45) & 3)) || (StateNo = 1100 && (var(45) & 4)) || (StateNo = 1300 && (var(45) & 24)) || (StateNo = 1600 && (var(45) & 192)) || (StateNo = 1900 && (var(45) & 256))
+trigger3 = map(os_gauge) >= 300 && map(os_sw) < 2
+
 ;=====================================================
 ;Regular char commands start here:
 
@@ -849,7 +873,7 @@ type = VarSet
 triggerall = roundstate = 2
 triggerall = !(var(42) & 32) ;Not on standby yet
 triggerall = power >= 1500 || Var(25) ;Power eligible
-triggerall = ((command="x" && !AILevel) || var(59) = 2400) && statetype!=L ;Pressed the command
+triggerall = (var(59) = 2400) && statetype!=L   ;Abstract Reordered: X is Daydream now (the A+B+C rapid cancel covers this)
 triggerall = command != "Burst"
 triggerall = command != "GuardBreak"
 triggerall = command != "GuardCancel"
@@ -1017,7 +1041,7 @@ trigger9 = (var(42)&32) && (var(42)&64)
 [State -1, Harisen Dai Ichigeki]
 type = ChangeState
 value = 3200
-triggerall = palno = [7,12]
+triggerall = map(os_dream) > 0
 triggerall = power >= 1000 || var(25)
 triggerall = command = "HarisenS"
 triggerall = statetype != A
@@ -1040,7 +1064,7 @@ trigger9 = (var(42)&32) && (var(42)&64)
 [State -1, Uwa, Scary! Janakude]
 type = ChangeState
 value = 3300
-triggerall = palno = [7,12]
+triggerall = map(os_dream) > 0
 triggerall = power >= 1000 || var(25)
 triggerall = command = "Namako"
 triggerall = statetype != A
@@ -1063,7 +1087,7 @@ trigger9 = (var(42)&32) && (var(42)&64)
 [State -1, Oki ten den de?]
 type = ChangeState
 value = 3000
-triggerall = palno != [7,12]
+triggerall = map(os_dream) <= 0
 triggerall = power >= 1000 || var(25)
 triggerall = command = "Oki"
 triggerall = statetype != A
@@ -1083,7 +1107,7 @@ trigger7 = (var(42)&32) && (var(42)&64)
 [State -1, Namako]
 type = ChangeState
 value = 3100
-triggerall = palno != [7,12]
+triggerall = map(os_dream) <= 0
 triggerall = power >= 1000 || var(25)
 triggerall = command = "Namako"
 triggerall = statetype != A
@@ -1103,7 +1127,7 @@ trigger7 = (var(42)&32) && (var(42)&64)
 [State -1, E-cho]
 type = ChangeState
 value = 1400
-triggerall = palno != [7,12]
+triggerall = map(os_dream) <= 0
 triggerall = command = "EchoA" || command = "EchoB" || command = "EchoC"
 triggerall = statetype != A
 trigger1 = ctrl || (stateno = 100 && time >= 3)
@@ -1130,7 +1154,7 @@ trigger3 = (var(42)&32) && (var(42)&64)
 [State -1, Bandit Revolver?]
 type = ChangeState
 value = 1800
-triggerall = palno = [7,12]
+triggerall = map(os_dream) > 0
 triggerall = command = "ScaryA" || command = "ScaryB" || command = "ScaryC"
 triggerall = statetype != L
 trigger1 = ctrl || (stateno = 100 && time >= 3)
@@ -1144,7 +1168,7 @@ trigger3 = (var(42)&32) && (var(42)&64)
 [State -1, Scary]
 type = ChangeState
 value = 1300
-triggerall = palno != [7,12]
+triggerall = map(os_dream) <= 0
 triggerall = command = "ScaryA" || command = "ScaryB" || command = "ScaryC"
 triggerall = statetype != A
 trigger1 = ctrl || (stateno = 100 && time >= 3)
@@ -1158,7 +1182,7 @@ trigger3 = (var(42)&32) && (var(42)&64)
 [State -1, Volcanic Viper?]
 type = ChangeState
 value = 1700
-triggerall = palno = [7,12]
+triggerall = map(os_dream) > 0
 triggerall = command = "UpBangA" || command = "UpBangB" || command = "UpBangC"
 triggerall = statetype != L
 trigger1 = ctrl || (stateno = 100 && time >= 3)
@@ -1172,7 +1196,7 @@ trigger3 = (var(42)&32) && (var(42)&64)
 [State -1, Upward Bang]
 type = ChangeState
 value = 1100
-triggerall = palno != [7,12]
+triggerall = map(os_dream) <= 0
 triggerall = command = "UpBangA" || command = "UpBangB" || command = "UpBangC"
 triggerall = statetype != A
 trigger1 = ctrl || (stateno = 100 && time >= 3)
@@ -1186,7 +1210,7 @@ trigger3 = (var(42)&32) && (var(42)&64)
 [State -1, ???]
 type = ChangeState
 value = 1900
-triggerall = palno = [7,12]
+triggerall = map(os_dream) > 0
 triggerall = command = "BangA" || command = "BangB" || command = "BangC"
 triggerall = statetype = A
 trigger1 = ctrl || (stateno = 100 && time >= 3)
@@ -1200,7 +1224,7 @@ trigger3 = (var(42)&32) && (var(42)&64)
 [State -1, Gun Flame]
 type = ChangeState
 value = 1600
-triggerall = palno = [7,12]
+triggerall = map(os_dream) > 0
 triggerall = command = "BangA" || command = "BangB" || command = "BangC"
 triggerall = statetype != A
 triggerall = !(var(46)&floor(exp(0*ln(2)) + 0.5)) || (var(25) > 0) ; Able to schut
@@ -1215,7 +1239,7 @@ trigger3 = (var(42)&32) && (var(42)&64)
 [State -1, Bang]
 type = ChangeState
 value = 1000
-triggerall = palno != [7,12]
+triggerall = map(os_dream) <= 0
 triggerall = command = "BangA" || command = "BangB" || command = "BangC"
 triggerall = statetype != A
 trigger1 = ctrl || (stateno = 100 && time >= 3)
@@ -1229,7 +1253,7 @@ trigger3 = (var(42)&32) && (var(42)&64)
 [State -1, Mezameyo]
 type = ChangeState
 value = 1500
-triggerall = palno != [7,12]
+triggerall = map(os_dream) <= 0
 triggerall = var(3) = 0
 triggerall = command = "MezameyoA" || command = "MezameyoB" || command = "MezameyoC"
 triggerall = statetype != A
@@ -1322,7 +1346,7 @@ trigger3 = (var(42)&32) && (var(42)&64)
 [State -1, E-Cho (Command Normal)]
 type = ChangeState
 value = 250
-triggerall = palno = [7,12]
+triggerall = map(os_dream) > 0
 triggerall = command = "b"
 triggerall = command != "holddown" && command = "holdfwd"
 triggerall = statetype != A
@@ -1337,7 +1361,7 @@ trigger3 = (var(42)&32) && (var(42)&64)
 [State -1, Karakasa]
 type = ChangeState
 value = 230
-triggerall = palno != [7,12]
+triggerall = map(os_dream) <= 0
 triggerall = command = "b"
 triggerall = command != "holddown" && command = "holdfwd"
 triggerall = statetype != A

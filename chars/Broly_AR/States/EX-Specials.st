@@ -2045,6 +2045,14 @@ sprpriority = 1
 type = posset
 trigger1 = 1
 y = 0
+[State 1461, AR EX stomp uses in this combo]
+type = MapAdd
+trigger1 = prevstateno = 1460
+trigger1 = movehit
+map = "ar_exstomp"
+value = 1
+persistent = 0
+ignorehitpause = 1
 [State 1461, AR stomp count]
 type = varadd
 trigger1 = !time

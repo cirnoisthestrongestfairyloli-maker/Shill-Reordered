@@ -12978,7 +12978,7 @@ trigger1 = time%2 = 0
 attr = S, HA
 damage = 0,0
 animtype = Hard
-hitflag = MAFD
+hitflag = MAF   ;Abstract Reordered: not on a downed opponent
 guardflag = MA
 pausetime = 0,0
 sparkno = -1
@@ -15888,7 +15888,7 @@ persistent = 1
 [State 0, PosSet]
 type = PosSet
 trigger1 = time = 20
-x = (pos X - screenpos x)+140
+x = ifelse(NumEnemy, (EnemyNear, Pos X) - 10, (pos X - screenpos x)+140)   ;Abstract Reordered: the beam comes down on the opponent
 y = (Pos Y - ScreenPos Y)-250
 ignorehitpause = 1
 persistent = 1
@@ -16306,7 +16306,7 @@ flag3 = noshadow
 [State 3315, HitDef]
 type = HitDef
 trigger1 = 1
-attr = SCA, SA
+attr = SCA, HA   ;Abstract Reordered: a super, so it cannot be bursted
 damage = 0,0
 hitflag = MA-
 priority = 7
@@ -16326,8 +16326,8 @@ getpower = 0,0
 
 [State 3315, DestroySelf]
 type = DestroySelf
-trigger1 = parent,StateNo != [3906,3907]
-trigger2 = Parent,StateNo = 3911 
+trigger1 = parent,StateNo != [3906,3911]   ;Abstract Reordered: keeps holding until the beam lands
+trigger2 = Parent,StateNo = 3911 && parent,time >= 20
 ;----------------------------------------------------------------------------
 ;Credit to Altoiddealer for Crowd Control Code
 [Statedef 39130]
@@ -16462,8 +16462,8 @@ persistent = 0
 [State 3316, Selfstate]
 type = SelfState
 triggerall = PlayerIDExist(gethitvar(fall.envshake.ampl))
-trigger1 = PlayerID(gethitvar(fall.envshake.ampl)),StateNo != [3906,3907]
-trigger2 = PlayerID(gethitvar(fall.envshake.ampl)),StateNo = 3911
+trigger1 = PlayerID(gethitvar(fall.envshake.ampl)),StateNo != [3906,3911]   ;Abstract Reordered: held until the beam lands
+trigger2 = PlayerID(gethitvar(fall.envshake.ampl)),StateNo = 3911 && PlayerID(gethitvar(fall.envshake.ampl)),Time >= 60
 value = 0
 ctrl = 1
 ;---------------------------------------------------------------------------

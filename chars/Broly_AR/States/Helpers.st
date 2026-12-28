@@ -9449,7 +9449,18 @@ removeongethit = 1
 [State 0, VarAdd]
 type = VarAdd
 trigger1 = !time
+trigger1 = var(11) = 0 || gethitvar(playerid) != var(11)   ;Abstract Reordered: not the same EX fireball again
 var(2) = 1
+[State 1155, AR one EX fireball counts as one hit]
+;Mario's and Luigi's EX fireball hits every 2 frames, so a single one used to wear the whole shell out
+type = VarSet
+triggerall = !time
+triggerall = gethitvar(playerid) > 0
+triggerall = playeridexist(gethitvar(playerid))
+trigger1 = playerid(gethitvar(playerid)), name = "Fireball EX"
+trigger2 = playerid(gethitvar(playerid)), ishelper(1011)
+trigger2 = (enemy, name = "Luigi") || (enemy, name = "Mario")
+var(11) = gethitvar(playerid)
 [State 0, VarAdd]
 type = VarAdd
 trigger1 = 1

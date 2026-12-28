@@ -291,6 +291,37 @@ name = "QCB_HK"
 command = D, DF, F, ~b
 time = 20
 
+;Abstract Reordered: 236 + attack again during Reverse Break Step = EX Water Bullet follow-up (short window, no button release)
+[Command]
+name = "ar_bs_ex"
+command = ~D, DF, F, a
+time = 14
+
+[Command]
+name = "ar_bs_ex"
+command = D, DF, F, a
+time = 14
+
+[Command]
+name = "ar_bs_ex"
+command = ~D, DF, F, b
+time = 14
+
+[Command]
+name = "ar_bs_ex"
+command = D, DF, F, b
+time = 14
+
+[Command]
+name = "ar_bs_ex"
+command = ~D, DF, F, c
+time = 14
+
+[Command]
+name = "ar_bs_ex"
+command = D, DF, F, c
+time = 14
+
 [Command]
 name = "QCB_KK"
 command = ~D, DF, F, c
@@ -2300,7 +2331,7 @@ trigger1 = helper(7000),cond(facing=root,facing,command="QCB_LP",command="QCF_LP
 ignorehitpause = 1
 [State -1, Shine Aqua Illusion HP]
 type = VarSet
-v = 20+0*(var(21):=var(56))
+v = 20+0*(var(21):=var(56))+0*(var(27):=helper(7000),cond(facing=root,facing,command="QCB_PP",command="QCF_PP"))   ;AR: var(27)=1 -> C, goes forward
 value = 1210
 triggerall = roundstate = 2
 triggerall = !var(53)||(var(35)=1)

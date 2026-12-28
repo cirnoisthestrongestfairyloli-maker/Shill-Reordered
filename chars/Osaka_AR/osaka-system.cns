@@ -2866,7 +2866,7 @@ physics = S
 ctrl = 0
 velset = 0,0
 sprpriority = 2
-anim = 2500+10*(palno = [7,12])
+anim = 2500+10*(map(os_dream) > 0)
 ;poweradd = -5000
 
 [State 0, StopSnd]
@@ -3038,3 +3038,105 @@ alpha = floor(256-(4.26*time)),256
 [State 23001, end]
 type = destroyself
 trigger1 = time > 60
+
+;---------------------------------------------------------------------------
+; Abstract Reordered: Daydream switch (X)
+[Statedef 960]
+type = U
+movetype = I
+physics = N
+ctrl = 0
+sprpriority = 1
+
+[State 960, Cancel cost]
+type = MapSet
+trigger1 = Time = 0
+trigger1 = PrevStateNo = [200, 1999]
+map = "os_gauge"
+value = map(os_gauge) - 300
+
+[State 960, Cancel count]
+type = MapSet
+trigger1 = Time = 0
+trigger1 = PrevStateNo = [200, 1999]
+map = "os_sw"
+value = map(os_sw) + 1
+
+[State 960, Switch]
+type = MapSet
+trigger1 = Time = 0
+map = "os_dream"
+value = ifelse(map(os_dream) > 0, 0, 1)
+
+[State 960, Ground]
+type = StateTypeSet
+trigger1 = Time = 0
+trigger1 = StateType != A
+statetype = S
+physics = S
+
+[State 960, Ground]
+type = PosSet
+trigger1 = Time = 0
+trigger1 = StateType != A
+y = 0
+
+[State 960, Air]
+type = StateTypeSet
+trigger1 = Time = 0
+trigger1 = StateType = A
+statetype = A
+physics = A
+
+[State 960, Air hop after a cancel]
+type = VelSet
+trigger1 = Time = 0
+trigger1 = StateType = A
+trigger1 = PrevStateNo = [200, 1999]
+y = -3
+
+[State 960, Anim]
+type = ChangeAnim
+trigger1 = Time = 0
+value = ifelse(StateType = A, 43, ifelse(map(os_dream) > 0, 960, 961))
+
+[State 960, Whoosh]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(os_dream) > 0
+value = S15, 0
+channel = 2
+
+[State 960, Awake]
+type = PlaySnd
+trigger1 = Time = 0
+trigger1 = map(os_dream) <= 0
+value = S204, 4
+channel = 0
+
+[State 960, Flash]
+type = PalFX
+trigger1 = Time = 0
+time = 10
+add = 90, 60, 140
+
+[State 960, Ring]
+type = Explod
+trigger1 = Time = 0
+anim = 6025
+ID = 960
+pos = 0, const(size.mid.pos.y)
+postype = p1
+bindtime = -1
+removetime = 12
+scale = 0.3, 0.3
+sprpriority = 5
+ownpal = 1
+trans = addalpha
+alpha = 180, 256
+
+[State 960, End]
+type = ChangeState
+trigger1 = Time >= 10
+value = ifelse(StateType = A, 50, 0)
+ctrl = 1

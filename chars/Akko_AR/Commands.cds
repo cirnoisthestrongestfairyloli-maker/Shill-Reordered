@@ -489,24 +489,40 @@ trigger1 = ctrl || ((stateno = 100 && time >= 8) || stateno = 101)
 trigger2 = (stateno = [200, 499]) || (stateno = [700, 799])
 trigger2 = movecontact
 
-[State -1, Assist Call]
-type = ChangeState
-value = 910
+;Abstract Reordered: X calls a friend without stopping Akko. X Lotte, forward+X Sucy, down+X Ursula.
+;Works in any state of hers, ground or air, except while she is hit, in a grab or in Shiny Arc.
+;The first block picks the friend and marks the gauge with -1, which fires the other two in the same frame.
+[State -1, Assist Call: who]
+type = VarSet
+triggerall = !IsHelper && RoundState = 2 && Alive
+triggerall = command = "x"
+triggerall = var(31) = 105
+triggerall = MoveType != H && StateNo != [800, 899] && StateNo != [4000, 4999]
 triggerall = cond((numhelper(6000)), cond((helper(6000), stateno >= 6005), 1, 0), 1)
 triggerall = cond((numhelper(6015)), cond((helper(6015), stateno > 6015), 1, 0), 1)
 triggerall = cond((numhelper(6100)), cond((helper(6100), stateno >= 6105), 1, 0), 1)
 triggerall = cond((numhelper(6115)), cond((helper(6115), stateno > 6115), 1, 0), 1)
 triggerall = cond((numhelper(6200)), cond((helper(6200), stateno >= 6205), 1, 0), 1)
-triggerall = roundstate = 2
-triggerall = var(31) = 105
-triggerall = command = "x"   ;Abstract Reordered: X Lotte, forward+X Sucy, down+X Ursula
-triggerall = statetype != A
-trigger1 = ctrl || ((stateno = 100 && time >= 8) || stateno = 101)
-; Normals
-trigger2 = (stateno = [200, 499]) || (stateno = [700, 799])
-trigger2 = movecontact
-; Specials
-trigger3 = (stateno = 1000 && animelemtime(6) > 0) || (stateno = 1100 && movecontact) || ((stateno = [1200, 1205]) && movecontact)
+trigger1 = 1
+ignorehitpause = 1
+var(31) = 0 * (var(30) := cond(command = "holddown", 2, cond(command = "holdfwd", 0, 1))) - 1
+[State -1, Assist Call: friend]
+type = Helper
+triggerall = !IsHelper
+trigger1 = var(31) = -1
+ignorehitpause = 1
+name = "Assist"
+id = 6000 + (var(30) * 100)
+stateno = 6000 + (var(30) * 100)
+postype = p1
+ownpal = 1
+[State -1, Assist Call: gauge]
+type = VarSet
+triggerall = !IsHelper
+trigger1 = var(31) = -1
+ignorehitpause = 1
+var(31) = 0
+
 [State -1, Power Charge]
 type = ChangeState
 value = 900

@@ -5,7 +5,7 @@
 
 [Data]
 life = 960
-attack = 90
+attack = 80   ;Abstract Reordered: was 90
 defence = 100
 power = 5000
 fall.defence_up = 0 ;No
@@ -770,7 +770,7 @@ ignorehitpause = 1
 
 [State -2, DefenseMulSet]
 type = LifeAdd
-triggerall = palno = [7,12]
+triggerall = map(os_dream) > 0
 triggerall = var(25) <= 0
 triggerall = Alive && MoveType = H
 trigger1 = (FVar(8) - life)>0
@@ -1123,12 +1123,78 @@ ignorehitpause = 1
 
 ;---- Abstract Reordered: gauge and always-on rules (moved from Osaka_AR.cns)
 
+[State -2, AR Daydream new round]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+map = "os_gauge"
+value = 500
+ignorehitpause = 1
+
+[State -2, AR Daydream new round]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+map = "os_dream"
+value = 0
+ignorehitpause = 1
+
+[State -2, AR Daydream new round]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+map = "os_sw"
+value = 0
+ignorehitpause = 1
+
+[State -2, AR Daydream refill (about 8 seconds)]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState = 2
+trigger1 = map(os_dream) <= 0
+map = "os_gauge"
+value = ifelse(map(os_gauge) + 2 > 1000, 1000, map(os_gauge) + 2)
+
+[State -2, AR Daydream drain (about 13 seconds)]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState = 2
+trigger1 = map(os_dream) > 0
+trigger1 = var(25) <= 0   ;not in Burst Mode
+map = "os_gauge"
+value = ifelse(map(os_gauge) - 1.25 < 0, 0, map(os_gauge) - 1.25)
+
+[State -2, AR Daydream runs out]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState = 2
+trigger1 = map(os_dream) > 0
+trigger1 = map(os_gauge) <= 0
+map = "os_dream"
+value = 0
+
+[State -2, AR Daydream cancels back]
+type = MapSet
+triggerall = !IsHelper
+triggerall = numenemy
+trigger1 = enemynear, movetype != H
+map = "os_sw"
+value = 0
+
+[State -2, AR Daydream tint]
+type = PalFX
+triggerall = !IsHelper
+trigger1 = map(os_dream) > 0
+trigger1 = StateNo = [0, 699]
+time = 2
+add = 14, 0, 40
+
 [State -2, AR lifebar label]
 type = MapSet
 triggerall = !IsHelper
 trigger1 = 1
 map = "ar_mlabel"
-value = 34
+value = ifelse(map(os_dream) > 0, 43, 42)
 ignorehitpause = 1
 
 [State -2, AR lifebar meter]
@@ -1136,7 +1202,7 @@ type = MapSet
 triggerall = !IsHelper
 trigger1 = 1
 map = "ar_meter"
-value = cond(var(25) > 0, 1000, cond(power >= 1500, 1000, power * 1000 / 1500))
+value = map(os_gauge)
 ignorehitpause = 1
 
 [Statedef -3]

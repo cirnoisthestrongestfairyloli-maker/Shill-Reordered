@@ -2379,6 +2379,26 @@ type = changeanim2
 trigger1 = time = 0
 value = 1507
 
+;Abstract Reordered: Broly left the grab early (super cancel, hit out of it): drop them instead of hanging in the air
+[State 1507, Released]
+type = PosAdd
+trigger1 = Time >= 2
+trigger1 = stateowner, stateno != [1500, 1511]
+trigger1 = stateowner, stateno != [891, 894]
+trigger1 = stateowner, stateno != [3700, 3807]
+trigger1 = stateowner, stateno != 7760
+y = -80
+
+[State 1507, Released]
+type = SelfState
+trigger1 = Time >= 2
+trigger1 = stateowner, stateno != [1500, 1511]
+trigger1 = stateowner, stateno != [891, 894]
+trigger1 = stateowner, stateno != [3700, 3807]
+trigger1 = stateowner, stateno != 7760
+value = 5050
+ctrl = 0
+
 [Statedef 1508]
 type = A
 movetype = H
@@ -2405,6 +2425,26 @@ value = 0
 type = changeanim2
 trigger1 = time = 0
 value = 1508
+
+;Abstract Reordered: Broly left the grab early (super cancel, hit out of it): drop them instead of hanging in the air
+[State 1508, Released]
+type = PosAdd
+trigger1 = Time >= 2
+trigger1 = stateowner, stateno != [1500, 1511]
+trigger1 = stateowner, stateno != [891, 894]
+trigger1 = stateowner, stateno != [3700, 3807]
+trigger1 = stateowner, stateno != 7760
+y = -80
+
+[State 1508, Released]
+type = SelfState
+trigger1 = Time >= 2
+trigger1 = stateowner, stateno != [1500, 1511]
+trigger1 = stateowner, stateno != [891, 894]
+trigger1 = stateowner, stateno != [3700, 3807]
+trigger1 = stateowner, stateno != 7760
+value = 5050
+ctrl = 0
 
 [Statedef 1509]
 type = A

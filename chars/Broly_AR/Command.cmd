@@ -2210,7 +2210,8 @@ value = 1460
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
 ;Abstract Reordered: air 22H = EX stomp (500 meter): three stomps, the last restands and stuns
-triggerall = command = "ar_22H" && power >= (1250*(var(53)=0))
+triggerall = command = "ar_22H" && power >= (500*(var(53)=0))
+triggerall = map(ar_exstomp) < 2   ;twice per combo
 triggerall = roundstate = 2 && statetype = A
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
 trigger2 = (stateno = [200, 699]) && (movecontact = [1, 8])

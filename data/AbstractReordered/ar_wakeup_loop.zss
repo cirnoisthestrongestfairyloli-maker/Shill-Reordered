@@ -7,7 +7,8 @@
 # 2. Loop drop: if the same move of the attacker hits 4 times in a row in one combo (the move
 #    starts again from its first frame each time), the combo drops: the opponent is knocked down.
 #    Weiss's 214 (any strength) is counted per use: the third one in a combo slams the opponent
-#    down into a hard knockdown.
+#    down into a hard knockdown. Her launcher (4B) out of 214: from the second one in a combo they fall faster.
+# 2b. Superstar Luigi: the opponents cannot press anything from its activation to its last hit.
 # 3. Grab tech: pressing Y just as you are grabbed breaks the grab and pushes both players apart.
 #===============================================================================
 [StateDef -4]
@@ -106,13 +107,53 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 		}
 	}
 
+	# ---------------------------------------------------------- Weiss: launcher (4B, state 211) looped out of 214
+	# _ar_wuN = launchers that hit after a 214 had already hit in this combo, _ar_wuIn = this one is counted.
+	# From the second one on, the opponent falls much faster until the combo ends
+	if moveType != H {
+		map(_ar_wuN) := 0;
+		map(_ar_wuIn) := 0;
+	} else if numenemy {
+		if enemyNear, name = "Weiss Schnee" {
+			if (enemyNear, stateNo) != 211 {
+				map(_ar_wuIn) := 0;
+			} else if map(_ar_wuIn) = 0 && map(_ar_wlN) > 0 && (enemyNear, moveHit) > 0 {
+				map(_ar_wuIn) := 1;
+				map(_ar_wuN) := map(_ar_wuN) + 1;
+			}
+			if map(_ar_wuN) >= 2 && alive && !inCustomState && gameVar(pausetime) = 0 && gameVar(superpausetime) = 0 && stateType = A && stateNo = [5000, 5099] && hitShakeOver && hitPauseTime = 0 && vel y < const240p(12) {
+				velAdd{y: const240p(0.3)}
+			}
+		}
+	}
+
+	# ---------------------------------------------------------- Superstar Luigi: no moving once it has started
+	# 3890 is the windup (still punishable); from 3900 until the finishing hit the opponents' buttons do nothing
+	if numenemy > 0 {
+		if (enemy(0), name = "Luigi") && (enemy(0), stateNo) = [3900, 3916] {
+			assertSpecial{flag: noInput}
+		}
+	}
+	if numenemy > 1 {
+		if (enemy(1), name = "Luigi") && (enemy(1), stateNo) = [3900, 3916] {
+			assertSpecial{flag: noInput}
+		}
+	}
+
 	# ---------------------------------------------------------- four OTGs per combo
 	# each move that hits this player while they are lying down counts once (all its hits); after the
 	# fourth such move has ended, a downed player cannot be hit again until the combo is over
+	# Broly's EX stomp is one move: only the first of its three stomps counts, and it is never cut off halfway
+	map(_ar_stomp) := 0;
+	if numenemy {
+		if (enemyNear, name = "Broly") && (((enemyNear, stateNo) = 1461 && (enemyNear, prevStateNo) = 1463) || (enemyNear, stateNo) = [1462, 1463]) {
+			map(_ar_stomp) := 1;
+		}
+	}
 	if moveType != H {
 		map(_ar_otgMove) := 0;
 		map(_ar_otgN) := 0;
-	} else if map(_ar_wasDown) = 1 && numenemy && (enemyNear, stateNo) + 1 != map(_ar_otgMove) &&
+	} else if map(_ar_stomp) = 0 && map(_ar_wasDown) = 1 && numenemy && (enemyNear, stateNo) + 1 != map(_ar_otgMove) &&
 		(life < map(_ar_otgLife) || getHitVar(hitcount) > map(_ar_otgHits)) {
 		map(_ar_otgMove) := (enemyNear, stateNo) + 1;
 		map(_ar_otgN) := map(_ar_otgN) + 1;
@@ -120,7 +161,7 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 	if map(_ar_otgMove) > 0 && numenemy && (enemyNear, stateNo) + 1 != map(_ar_otgMove) {
 		map(_ar_otgMove) := 0;
 	}
-	if alive && moveType = H && stateType = L && map(_ar_otgN) >= 4 && map(_ar_otgMove) = 0 {
+	if alive && moveType = H && stateType = L && map(_ar_otgN) >= 4 && map(_ar_otgMove) = 0 && map(_ar_stomp) = 0 {
 		notHitBy{value: SCA; time: 1}
 	}
 	map(_ar_wasDown) := cond(moveType = H && stateType = L, 1, 0);

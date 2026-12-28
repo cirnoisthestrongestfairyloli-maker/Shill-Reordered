@@ -10,6 +10,7 @@
 #      40% and up             20%
 #    Level 3s: if the attacker spent 3 bars or more, the combo never drops below 80%.
 #    Weiss and Yang: half of this scaling (100 / 85 / 72 / 60%).
+#    DIO: supers used in his time stop are not scaled. Giorno: his supers never go below 50%.
 #    Tag DHC supers: the same 80% floor, over any character's harsher rules, and no hitstun decay.
 #    Applied on the player being hit (DefenceMulSet), only while it scales.
 # 2. Air combos: after about a second, the juggled player falls a little faster,
@@ -94,12 +95,23 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 		}
 		# MARIO harsh scaling: from hit 6 each hit loses 6% (floor 45%), and a combo that took 15% of life is cut to 80%
 		if numenemy {
-			if (enemyNear, name = "Mario") || (enemyNear, name = "Luigi") {
+			if enemyNear, name = "Mario" {
 				if getHitVar(hitcount) > 5 {
 					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.06 * (getHitVar(hitcount) - 5) < 0.45, 0.45, 1 - 0.06 * (getHitVar(hitcount) - 5));
 				}
 				if (map(_ar_comboStartLife) - life) >= lifeMax * 0.15 {
 					map(_ar_scale) := map(_ar_scale) * 0.8;
+				}
+			}
+		}
+		# LUIGI a little harsher than Mario: from hit 5 each hit loses 7% (floor 40%), and a combo that took 15% of life is cut to 75%
+		if numenemy {
+			if enemyNear, name = "Luigi" {
+				if getHitVar(hitcount) > 4 {
+					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.07 * (getHitVar(hitcount) - 4) < 0.4, 0.4, 1 - 0.07 * (getHitVar(hitcount) - 4));
+				}
+				if (map(_ar_comboStartLife) - life) >= lifeMax * 0.15 {
+					map(_ar_scale) := map(_ar_scale) * 0.75;
 				}
 			}
 		}
@@ -271,6 +283,19 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 			}
 		}
+		# OSAKA harsher scaling: from hit 4 each hit loses 7% (floor 40%), and a combo that took 15% of life is cut to 75%.
+		# Burst Mode empties her meter, which looked like a Level 3 and gave the rest of the combo the 80% floor: not any more
+		if numenemy {
+			if enemyNear, name = "Osaka" {
+				map(_ar_lv3) := 0;
+				if getHitVar(hitcount) > 3 {
+					map(_ar_scale) := map(_ar_scale) * cond(1 - 0.07 * (getHitVar(hitcount) - 3) < 0.4, 0.4, 1 - 0.07 * (getHitVar(hitcount) - 3));
+				}
+				if (map(_ar_comboStartLife) - life) >= lifeMax * 0.15 {
+					map(_ar_scale) := map(_ar_scale) * 0.75;
+				}
+			}
+		}
 		if (map(_ar_lv3) = 1 || map(_ar_dhcHit) > 0) && map(_ar_scale) < 0.8 {
 			map(_ar_scale) := 0.8;
 		}
@@ -279,6 +304,12 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				if map(_ar_lv3) = 1 && map(_ar_scale) < 0.9 {
 					map(_ar_scale) := 0.9;
 				}
+			}
+		}
+		# DIO supers in his time stop (floor 100%) and GIORNO supers (floor 50%): the attacker sets the floor himself
+		if numenemy {
+			if (enemyNear, map(ar_sfloor)) > map(_ar_scale) {
+				map(_ar_scale) := (enemyNear, map(ar_sfloor));
 			}
 		}
 		map(_ar_prevLife) := life;

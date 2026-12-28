@@ -719,16 +719,29 @@ juggle = 0
 sprpriority = 2
 facep2 = 1
 
+[State 7760, Skip the slow windup]
+type = ChangeAnim
+trigger1 = !time
+value = 240
+elem = 2
+
+[State 7760, Feet on the floor]
+type = PosSet
+trigger1 = !time
+y = 0
+
+;their dragged sprite (1508) is drawn 80 above their position: hold them at floor height, then lift into the hit
 [State 7760, Keep them in front]
 type = TargetBind
 trigger1 = numtarget
 trigger1 = !movecontact
+trigger1 = animelemtime(5) < 0
 time = 1
-pos = 45, 0
+pos = 45, ifelse(time < 10, 55, 55 - 18*(time - 9))
 
 [State 7760, Launch]
 type = HitDef
-trigger1 = animelem = 6
+trigger1 = animelem = 4   ;the frames with an attack box are 3-5
 attr = S, NA
 damage = 60, 0
 animtype = Hard
@@ -741,8 +754,9 @@ pausetime = 8, 12
 sparkno = -1
 hitsound = s5, 0
 ground.type = High
-ground.velocity = -1, -11
-air.velocity = -1, -11
+ground.velocity = -1, -13
+air.velocity = -1, -13
+yaccel = 0.5
 air.hittime = 60
 fall = 1
 fall.recover = 0
@@ -758,7 +772,8 @@ value = 1
 
 [State 7760, Missed: release them]
 type = TargetState
-trigger1 = animtime = 0
+trigger1 = animelemtime(6) >= 0
+trigger1 = !movehit
 trigger1 = numtarget
 trigger1 = target, stateno = 1508
 value = 1116712

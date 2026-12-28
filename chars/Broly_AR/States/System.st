@@ -4163,6 +4163,15 @@ value = 5901
 
 ;Abstract Reordered: Broly hyper armor - heavies, launcher, big specials and his grabs absorb one hit
 ;(costs 3% of max life, no hit reaction) until the move connects. var(60) = armor already spent this move.
+[State -2, AR EX stomp uses back when the combo ends]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = !numenemy
+trigger2 = numenemy
+trigger2 = enemynear, movetype != H
+map = "ar_exstomp"
+value = 0
+
 [State -2, AR armor reset]
 type = VarSet
 trigger1 = RoundState < 2 || Time = 0

@@ -10778,9 +10778,25 @@ trigger3 = enemy(0),movetype != H
 trigger3 = enemy(1),movetype != H
 fvar(10) = 1
 
+;Abstract Reordered: supers used during his own time stop are not scaled at all
+;ar_supT = frames the rule still holds after the super (for what lands late), ar_sfloor is read by ar_combo_scaling.zss
+[State -2, AR super scaling: timer]
+type = MapSet
+trigger1 = !IsHelper
+map = "ar_supT"
+value = cond(RoundState != 2, 0, cond(((StateNo = [3000, 3199]) || (StateNo = [3300, 3699])) && (var(0) = 1 || var(0) = 3), 180, cond(map(ar_supT) > 0, map(ar_supT) - 1, 0)))
+ignorehitpause = 1
+
+[State -2, AR super scaling: floor]
+type = MapSet
+trigger1 = !IsHelper
+map = "ar_sfloor"
+value = cond(map(ar_supT) > 0 && (((StateNo = [3000, 3199]) || (StateNo = [3300, 3699])) || MoveType != A), 1, 0)
+ignorehitpause = 1
+
 [State -2, Final Dampen]
 type = null
-trigger1 = (fvar(11) := cond(fvar(10)>0.1,fvar(10),0.1)) || 1
+trigger1 = (fvar(11) := cond(map(ar_sfloor) > 0, 1, cond(fvar(10)>0.1,fvar(10),0.1))) || 1
 ignorehitpause = 1
 
 [State -2, Dampener itself]

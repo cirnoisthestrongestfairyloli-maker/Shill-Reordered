@@ -2509,6 +2509,17 @@ triggerall = enemynear,authorname = "MillionMiles"
 trigger1 = enemynear,var(35) > 1
 value = 1200
 
+[State 1210, AR which version]
+type = MapSet
+trigger1 = !time
+map = "ar_illC"   ;Abstract Reordered: 1 = C (forward, fast), 0 = B (backward)
+value = cond(var(59) > 0, 1, var(27) = 1)
+
+[State 1210, AR faster C]
+type = ChangeAnim
+trigger1 = !time && map(ar_illC) = 1
+value = 1211
+
 [State 1210]
 type = VarSet
 trigger1 = !time
@@ -2539,7 +2550,11 @@ movetype = I
 [State 1210]
 type = PosAdd
 trigger1 = animelem = 4
-x = 80   ;AR: forward (was -80)
+x = cond(map(ar_illC) = 1, 80, -80)   ;Abstract Reordered: C forward, B backward
+
+[State 1210, AR face the opponent]
+type = Turn
+trigger1 = (animelem = 5 || animelem = 8) && P2Dist X < 0
 
 [State 1210]
 type = NotHitBy
@@ -2664,14 +2679,14 @@ ctrl = 1
 
 [State 1210]
 type = VarSet
-triggerall = anim = 1210
+triggerall = anim = [1210,1211]
 trigger1 = time<10
 fvar(33) = 1+0*(fvar(34):=1+fvar(32)*.003*(time-10))
 ignorehitpause = 1
 
 [State 1210]
 type = VarSet
-triggerall = anim = 1210
+triggerall = anim = [1210,1211]
 trigger1 = animelemtime(10) = [0,10]
 fvar(33) = 1+0*(fvar(34):=1+fvar(32)*.1*(sin(Pi*animelemtime(10)*.083)-.5))
 ignorehitpause = 1
@@ -2686,7 +2701,7 @@ ignorehitpause = 1
 
 [State 1210]
 type = Offset
-trigger1 = anim = 1210
+trigger1 = anim = [1210,1211]
 y = floor(3*const(size.yscale))+0*(fvar(36):=floor(3*const(size.yscale)))
 ignorehitpause = 1
 
@@ -3553,23 +3568,43 @@ triggerall = !var(59)
 triggerall = var(20) = 1
 trigger1 = command != "holda"&&command != "holdb"&&command != "holdc"
 var(20) = 0+0*(var(21):=0)
-[State -1]
-type = VarSet
-triggerall = !var(59)
-triggerall = var(20) = 1
-triggerall = time>10
-trigger1 = command = "a"||command = "b"||command = "c"
-trigger2 = command = "holda"&&command = "holdb"
-trigger3 = command = "holdc"
-var(20) = stateno-(stateno%100)+1000+0*(var(21):=var(56))
+[State 1300, AR follow-up: frames since the start, hit pause included]
+type = MapSet
+trigger1 = 1
+map = "ar_bsT"
+value = cond(time = 0 && !hitpausetime, 0, map(ar_bsT) + 1)
+ignorehitpause = 1
 
-[State 1300]
+[State 1300, AR follow-up: reset]
+type = MapSet
+trigger1 = !time
+map = "ar_bsEx"
+value = 0
+
+;Abstract Reordered: only a new 236 + attack counts. Pressing or holding a button, or the end of the
+;first input, does nothing (the command window is 14 frames, so it has to start after the kick did)
+[State 1300, AR follow-up: input done again]
+type = MapSet
+triggerall = var(59) <= 0
+trigger1 = map(ar_bsT) > 14 && command = "ar_bs_ex"
+map = "ar_bsEx"
+value = 1
+ignorehitpause = 1
+
+[State 1300, AR follow-up: old input buffer]
+type = VarSet
+triggerall = var(59) <= 0
+trigger1 = var(20) = 2300 && animelemno(0) < 11
+var(20) = 0+0*(var(21):=0)
+
+[State 1300, AR follow-up]
 type = ChangeState
 triggerall = roundstate = 2
 triggerall = power>=500
-trigger1 = animelemno(0)>4
-trigger1 = var(20) = 2300
-value = var(20)+0*(var(21):=0)
+triggerall = animelemno(0)>4
+trigger1 = var(59) > 0 && var(20) = 2300
+trigger2 = var(59) <= 0 && map(ar_bsEx) = 1
+value = 2300+0*(var(20):=0)+0*(var(21):=0)+0*(var(27):=1)   ;always the EX version, 500 meter
 
 [State 1300]
 type = VarSet
@@ -3842,23 +3877,43 @@ triggerall = !var(59)
 triggerall = var(20) = 1
 trigger1 = command != "holda"&&command != "holdb"&&command != "holdc"
 var(20) = 0+0*(var(21):=0)
-[State -1]
-type = VarSet
-triggerall = !var(59)
-triggerall = var(20) = 1
-triggerall = time>10
-trigger1 = command = "a"||command = "b"||command = "c"
-trigger2 = command = "holda"&&command = "holdb"
-trigger3 = command = "holdc"
-var(20) = stateno-(stateno%100)+1000+0*(var(21):=var(56))
+[State 1310, AR follow-up: frames since the start, hit pause included]
+type = MapSet
+trigger1 = 1
+map = "ar_bsT"
+value = cond(time = 0 && !hitpausetime, 0, map(ar_bsT) + 1)
+ignorehitpause = 1
 
-[State 1310]
+[State 1310, AR follow-up: reset]
+type = MapSet
+trigger1 = !time
+map = "ar_bsEx"
+value = 0
+
+;Abstract Reordered: only a new 236 + attack counts. Pressing or holding a button, or the end of the
+;first input, does nothing (the command window is 14 frames, so it has to start after the kick did)
+[State 1310, AR follow-up: input done again]
+type = MapSet
+triggerall = var(59) <= 0
+trigger1 = map(ar_bsT) > 14 && command = "ar_bs_ex"
+map = "ar_bsEx"
+value = 1
+ignorehitpause = 1
+
+[State 1310, AR follow-up: old input buffer]
+type = VarSet
+triggerall = var(59) <= 0
+trigger1 = var(20) = 2300 && animelemno(0) < 11
+var(20) = 0+0*(var(21):=0)
+
+[State 1310, AR follow-up]
 type = ChangeState
 triggerall = roundstate = 2
 triggerall = power>=500
-trigger1 = animelemno(0)>4
-trigger1 = var(20) = 2300
-value = var(20)+0*(var(21):=0)
+triggerall = animelemno(0)>4
+trigger1 = var(59) > 0 && var(20) = 2300
+trigger2 = var(59) <= 0 && map(ar_bsEx) = 1
+value = 2300+0*(var(20):=0)+0*(var(21):=0)+0*(var(27):=1)   ;always the EX version, 500 meter
 
 [State 1310]
 type = VarSet

@@ -176,6 +176,31 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 		map(_ar_burstUsed) := 1;
 	}
 
+	# ---------------------------------------------------------- burst: no combo after it
+	# whoever a burst hits cannot be hit again, by anyone, until they are back on their feet
+	if moveType != H && stateNo != 5120 {
+		map(_ar_burstHit) := 0;
+	}
+	if numenemy > 0 && moveType = H {
+		if (enemy(0), moveHit) > 0 && getHitVar(playerID) = (enemy(0), id) &&
+			((((enemy(0), stateNo) = [7750, 7751]) && !(enemy(0), name = "Broly")) || ((enemy(0), name = "Broly") && (enemy(0), stateNo) = [7720, 7721]) ||
+			((enemy(0), name = "Kamijou Touma") && ((enemy(0), stateNo) = 6300 || (enemy(0), stateNo) = 6350)) ||
+			(((enemy(0), name = "Haruhi Suzumiya") || (enemy(0), name = "Akemi-Homura") || (enemy(0), name = "Ichigo Kurosaki")) && (enemy(0), stateNo) = [720, 721])) {
+			map(_ar_burstHit) := 1;
+		}
+	}
+	if numenemy > 1 && moveType = H {
+		if (enemy(1), moveHit) > 0 && getHitVar(playerID) = (enemy(1), id) &&
+			((((enemy(1), stateNo) = [7750, 7751]) && !(enemy(1), name = "Broly")) || ((enemy(1), name = "Broly") && (enemy(1), stateNo) = [7720, 7721]) ||
+			((enemy(1), name = "Kamijou Touma") && ((enemy(1), stateNo) = 6300 || (enemy(1), stateNo) = 6350)) ||
+			(((enemy(1), name = "Haruhi Suzumiya") || (enemy(1), name = "Akemi-Homura") || (enemy(1), name = "Ichigo Kurosaki")) && (enemy(1), stateNo) = [720, 721])) {
+			map(_ar_burstHit) := 1;
+		}
+	}
+	if map(_ar_burstHit) = 1 {
+		notHitBy{attr: SCA; slot: 7; time: 1}
+	}
+
 	# ---------------------------------------------------------- tech: brief invincibility
 	# the whole ground tech and the start of an air tech, plus 6 frames; attacking ends it at once
 	if moveType = A {

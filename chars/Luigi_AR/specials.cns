@@ -9519,6 +9519,12 @@ trigger1 = movehit = 1
 fv = 21
 value = 1
 
+[State AR, blocked: its shockwave will not hit]
+type = VarSet
+trigger1 = MoveGuarded
+var(14) = 1
+ignorehitpause = 1
+
 [State 3101, 2]
 type = changestate
 trigger1 = movecontact = 1
@@ -9717,12 +9723,13 @@ ignorehitpause=1
 
 [State 1103, HitDef]
 type = HitDef
+triggerall = parent, var(14) = 0   ;Abstract Reordered: harmless once the ball or an earlier ring was blocked
 trigger1 = time = 0
 attr = A,SA
 damage = 11,3 ;Get it? 666!? :DDDD
 animtype = Hard
 guardflag = MA
-hitflag = MAFD
+hitflag = MAF   ;Abstract Reordered: not on a downed opponent
 priority = 5, Hit
 pausetime = 0,7
 guard.pausetime = 0,6
@@ -9749,6 +9756,12 @@ type = NotHitBy
 trigger1 = 1;time = 0
 value = SCA,AP,AA,AT
 time = 1
+
+[State AR, ring blocked: the next rings of this ball will not hit]
+type = ParentVarSet
+trigger1 = MoveGuarded
+var(14) = 1
+ignorehitpause = 1
 
 [State 700, T]
 type = trans
@@ -10052,6 +10065,12 @@ air.hittime = 12
 down.velocity = 0,0
 fall = 1
 fall.recover = 0
+
+[State AR, blocked: its shockwave will not hit]
+type = VarSet
+trigger1 = MoveGuarded
+var(14) = 1
+ignorehitpause = 1
 
 [State 3101, 2]
 type = changestate

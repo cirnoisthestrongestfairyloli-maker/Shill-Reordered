@@ -1561,7 +1561,7 @@ trigger1 = animelem = 1
 attr = C, SA
 damage = ifelse(numtarget(1401),ifelse(var(10)=3,30,ifelse(var(10)=2,25,20)),ifelse(var(10)=3,85,ifelse(var(10)=2,70,55))), 11
 animtype = Hard
-guardflag = M
+guardflag = MA
 hitflag = FD
 priority = 4, Hit
 pausetime = ifelse(var(20), 12, 24), ifelse(var(20), 12, 24)
@@ -1602,7 +1602,7 @@ trigger1 = animelem = 1
 attr = C, SA
 damage = ifelse(numtarget(1401),ifelse(var(10)=3,30,ifelse(var(10)=2,25,20)),ifelse(var(10)=3,85,ifelse(var(10)=2,70,55))), 11
 animtype = Hard
-guardflag = M
+guardflag = MA
 hitflag = MAFD ;Abstract Reordered: the dive hit, so the landing connects even if they stood back up
 priority = 4, Hit
 pausetime = ifelse(var(20), 12, 24), ifelse(var(20), 12, 24)

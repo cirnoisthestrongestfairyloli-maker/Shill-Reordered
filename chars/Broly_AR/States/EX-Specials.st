@@ -1980,7 +1980,7 @@ trigger1 = animelem = 3
 attr = A, SA
 damage = 55, 8
 animtype = Hard
-guardflag = H
+guardflag = HA
 hitflag = MAF
 ID = 1401
 priority = 4, Hit
@@ -2074,7 +2074,7 @@ trigger1 = animelem = 1
 attr = C, SA
 damage = ifelse(prevstateno=1463,35,ifelse(numtarget(1401),30,70)), 11
 animtype = Hard
-guardflag = M
+guardflag = MA
 hitflag = FD
 priority = 4, Hit
 pausetime = 24, 24
@@ -2114,7 +2114,7 @@ trigger1 = animelem = 1
 attr = C, SA
 damage = ifelse(prevstateno=1463,35,ifelse(numtarget(1401),30,70)), 11
 animtype = Hard
-guardflag = M
+guardflag = MA
 hitflag = MAFD ;Abstract Reordered: the dive hit, so the landing connects even if they stood back up
 priority = 4, Hit
 pausetime = 24, 24

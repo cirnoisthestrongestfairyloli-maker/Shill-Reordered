@@ -10394,7 +10394,7 @@ ampl = -9
 type = HitDef
 trigger1 = AnimElem = 5
 attr = S, SA
-damage = 130, 20
+damage = ifelse(map(lg_blast) = 1, 80, 130), 20   ;the second blast of a combo does less
 animtype = Back
 hitflag = MAF
 guardflag = MA
@@ -10409,13 +10409,34 @@ ground.slidetime = 20
 ground.hittime = 22
 guard.hittime = 20
 guard.velocity = -9
-ground.velocity = -9, -6
-air.velocity = -9, -6
+ground.velocity = -2.2, -10   ;Abstract Reordered: launches up (was -9, -6)
+air.velocity = -2.2, -9.5
 airguard.velocity = -7, -3
 air.hittime = 30
 yaccel = 0.5
 fall = 1
 fall.recover = 0
+
+[State 8810, AR first blast of a combo keeps half the gauge]
+type = MapSet
+triggerall = map(lg_blast) = 0
+trigger1 = MoveHit
+map = "lg_ghost"
+value = 500
+persistent = 0
+
+[State 8810, AR blast used in this combo]
+type = MapSet
+trigger1 = MoveHit
+map = "lg_blast"
+value = 1
+
+[State 8810, AR quick recovery on hit]
+type = ChangeState
+trigger1 = MoveHit
+trigger1 = AnimElemTime(6) >= 8
+value = 0
+ctrl = 1
 
 [State 8810, end]
 type = ChangeState
@@ -10576,6 +10597,16 @@ type = MapSet
 triggerall = !IsHelper
 trigger1 = NumEnemy && (EnemyNear, MoveType != H)
 map = "lg_mario_used"
+value = 0
+ignorehitpause = 1
+
+[State -2, AR blast count reset]
+type = MapSet
+triggerall = !IsHelper
+trigger1 = RoundState < 2
+trigger2 = NumEnemy
+trigger2 = EnemyNear, MoveType != H
+map = "lg_blast"
 value = 0
 ignorehitpause = 1
 

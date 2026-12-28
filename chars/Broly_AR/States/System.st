@@ -4162,7 +4162,7 @@ value = 5901
 
 
 ;Abstract Reordered: Broly hyper armor - heavies, launcher, big specials and his grabs absorb one hit
-;(costs 3% of max life, no hit reaction) until the move connects. var(60) = armor already spent this move.
+;(costs 6% of max life, no hit reaction) until the move connects. Supers go through it, and it needs 2 seconds to come back. var(60) = armor already spent this move.
 [State -2, AR EX stomp uses back when the combo ends]
 type = MapSet
 triggerall = !IsHelper
@@ -4181,10 +4181,11 @@ ignorehitpause = 1
 [State -2, AR armor]
 type = HitOverride
 triggerall = RoundState = 2 && var(60) = 0 && !MoveContact
+triggerall = map(br_armcd) <= 0
 trigger1 = StateNo = 210 || StateNo = 240 || StateNo = 255 || StateNo = 270
 trigger2 = StateNo = 1100 || StateNo = 1200 || StateNo = 1300 || StateNo = 1400 || StateNo = 1450 || StateNo = 1500
 trigger3 = StateNo = 7770 || StateNo = 7771 || StateNo = 7772
-attr = SCA, NA, SA, HA, NP, SP, HP, AA, AP
+attr = SCA, NA, SA, NP, SP
 slot = 3
 stateno = 0
 time = 1
@@ -4195,7 +4196,7 @@ forceair = 0
 [State -2, AR armor cost]
 type = LifeAdd
 trigger1 = HitOverridden
-value = -ceil(LifeMax * 0.03)
+value = -ceil(LifeMax * 0.06)
 kill = 0
 ignorehitpause = 1
 
@@ -4225,6 +4226,25 @@ type = MapSet
 trigger1 = HitOverridden
 map = "br_quick"
 value = 90
+ignorehitpause = 1
+
+[State -2, AR armor cooldown timer]
+type = MapAdd
+trigger1 = map(br_armcd) > 0
+map = "br_armcd"
+value = -1
+
+[State -2, AR armor cooldown new round]
+type = MapSet
+trigger1 = RoundState < 2
+map = "br_armcd"
+value = 0
+
+[State -2, AR armor cooldown]
+type = MapSet
+trigger1 = HitOverridden
+map = "br_armcd"
+value = 120
 ignorehitpause = 1
 
 [State -2, AR armor spent]

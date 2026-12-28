@@ -2789,7 +2789,8 @@ trigger9 = stateno = 440 && movecontact && time >=2
 ; Stand Light Kick
 [State -1, Poltergust vacuum]
 type = ChangeState
-value = ifelse(map(lg_ghost) >= 1000, 8810, 2850)
+;a second blast in the same combo only needs the half gauge the first one left
+value = ifelse(map(lg_ghost) >= 1000 || (map(lg_blast) = 1 && map(lg_ghost) >= 500), 8810, 2850)
 triggerall = Var(59) <= 0
 triggerall = command = "a"
 triggerall = command != "holddown"

@@ -4269,7 +4269,7 @@ trigger1 = Random < (ifElse((EnemyNear, HitDefAttr = SC, AT), 250, 25) * (AILeve
 
 [State -1, Standing Close Heavy Kick]
 type = ChangeState
-value = 225
+value = 255   ;Abstract Reordered: state 225 does not exist, 255 is the close heavy kick
 triggerAll = AILevel && NumEnemy
 triggerAll = RoundState = 2 && StateType != A
 triggerAll = !var(16) && (var(15) < 1 || var(20))

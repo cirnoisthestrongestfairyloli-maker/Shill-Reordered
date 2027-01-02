@@ -1238,7 +1238,7 @@ value = 1
 [State 1111195, Recover]
 type = selfstate
 trigger1 = alive
-trigger1 = time >= 80
+trigger1 = time >= 65
 value = 0
 ctrl = 1
 

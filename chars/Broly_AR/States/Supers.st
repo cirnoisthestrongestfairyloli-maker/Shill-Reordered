@@ -214,6 +214,93 @@ ctrl = 1
 
 ;======================< GIGANTIC ROAR >=============================
 ; Gigantic Roar
+
+[State 0, AR fx 31]
+type = Explod
+trigger1 = time = 1
+anim = 6000
+ID = 97131
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = 43
+sprpriority = -1
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 32]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1 || time = 22
+anim = 8112
+ID = 97132
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 33]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1
+anim = 8131
+ID = 97133
+postype = p1
+pos = 0, 0
+scale = 0.45, 0.45
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR dark stage]
+type = BGPalFX
+trigger1 = time = [1, 43]
+time = 1
+add = -60, -60, -60
+mul = 130, 130, 130
+
+[State 0, AR fx 34]
+type = Explod
+trigger1 = time = 1
+anim = 8614
+ID = 97134
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 43
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 35]
+type = Explod
+trigger1 = time = 1
+anim = 8614
+ID = 97135
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 7
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
 [Statedef 3100]
 type = S
 physics = S
@@ -936,6 +1023,93 @@ x = -2
 
 ;======================< GIGANTIC PRESS >=============================
 ; Gigantic Press
+
+[State 0, AR fx 36]
+type = Explod
+trigger1 = time = 1
+anim = 6000
+ID = 97136
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = 43
+sprpriority = -1
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 37]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1 || time = 22
+anim = 8112
+ID = 97137
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 38]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1
+anim = 8131
+ID = 97138
+postype = p1
+pos = 0, 0
+scale = 0.45, 0.45
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR dark stage]
+type = BGPalFX
+trigger1 = time = [1, 43]
+time = 1
+add = -60, -60, -60
+mul = 130, 130, 130
+
+[State 0, AR fx 39]
+type = Explod
+trigger1 = time = 1
+anim = 8616
+ID = 97139
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 43
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 40]
+type = Explod
+trigger1 = time = 1
+anim = 8616
+ID = 97140
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 7
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
 [Statedef 3400]
 type = S
 physics = S
@@ -1243,7 +1417,7 @@ ID = 3999
 ; Costs one more bar (2 in total, the Hammer's own price); free during MAX mode like the other supers.
 [State 3400, AR hold: strength]
 type = VarSet
-triggerall = !AILevel && (command = "holda" || command = "holdc")
+triggerall = !AILevel && (command = "holda" || command = "holdb")
 triggerall = power >= 1000 || var(53) > 0
 trigger1 = movehit && numtarget(3400)
 var(10) = 6
@@ -1251,7 +1425,7 @@ ignorehitpause = 1
 
 [State 3400, AR hold: cost]
 type = PowerAdd
-triggerall = !AILevel && (command = "holda" || command = "holdc")
+triggerall = !AILevel && (command = "holda" || command = "holdb")
 triggerall = power >= 1000 && var(53) = 0
 trigger1 = movehit && numtarget(3400) && var(10) = 6
 value = -1000
@@ -1291,6 +1465,93 @@ ctrl = 1
 
 ;======================< ERASER SHOT VOLLEY >=============================
 ; Eraser Shot Volley
+
+[State 0, AR fx 41]
+type = Explod
+trigger1 = time = 1
+anim = 6000
+ID = 97141
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = 43
+sprpriority = -1
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 42]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1 || time = 22
+anim = 8112
+ID = 97142
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 43]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1
+anim = 8131
+ID = 97143
+postype = p1
+pos = 0, 0
+scale = 0.45, 0.45
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR dark stage]
+type = BGPalFX
+trigger1 = time = [1, 43]
+time = 1
+add = -60, -60, -60
+mul = 130, 130, 130
+
+[State 0, AR fx 44]
+type = Explod
+trigger1 = time = 1
+anim = 8625
+ID = 97144
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 43
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 45]
+type = Explod
+trigger1 = time = 1
+anim = 8625
+ID = 97145
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 7
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
 [Statedef 3500]
 type = S
 physics = S
@@ -2069,6 +2330,106 @@ trigger1 = anim = 3401 && !animtime
 value = 0
 ctrl = 1
 
+[State 0, AR fx 46]
+type = Explod
+trigger1 = time = 1
+anim = 6000
+ID = 97146
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = 43
+sprpriority = -1
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 47]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1 || time = 22
+anim = 8112
+ID = 97147
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 48]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1
+anim = 8131
+ID = 97148
+postype = p1
+pos = 0, 0
+scale = 0.45, 0.45
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR dark stage]
+type = BGPalFX
+trigger1 = time = [1, 43]
+time = 1
+add = -60, -60, -60
+mul = 130, 130, 130
+
+[State 0, AR fx 49]
+type = Explod
+trigger1 = time = 1
+anim = 4308
+ID = 97149
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120)
+scale = 0.75, 0.75
+bindtime = -1
+removetime = 43
+sprpriority = -10
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 50]
+type = Explod
+trigger1 = time = 1
+anim = 8621
+ID = 97150
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 43
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 51]
+type = Explod
+trigger1 = time = 1
+anim = 8621
+ID = 97151
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 7
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
 
 [Statedef 3701]
 type = S
@@ -2172,6 +2533,19 @@ trigger2 = Time = 150
 value = ifelse(prevstateno=3702,3703,3702)
 ctrl = 0
 
+[State 0, AR trail]
+type = AfterImage
+trigger1 = !time
+time = 30
+length = 12
+timegap = 1
+framegap = 4
+palcolor = 200
+palbright = 0, 0, 0
+palcontrast = ifelse(var(44) = 1, 200, ifelse(var(44) = 3, 210, 90)), ifelse(var(44) = 0, 210, ifelse(var(44) = 3, 160, 100)), ifelse(var(44) = [1, 2], 220, 70)
+paladd = 0, 0, 0
+palmul = 0.8, 0.8, 0.8
+trans = add1
 
 [Statedef 3702]
 type = S
@@ -2274,6 +2648,37 @@ trigger1 = anim = 1202 && !animtime
 value = 3701
 ctrl = 0
 
+[State 0, AR fx 22]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97122
+postype = p2
+pos = 0, -60
+scale = 0.32, 0.32
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 23]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97123
+postype = p2
+pos = 0, 0
+scale = 0.28, 0.28
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
 
 [Statedef 3703]
 type = S
@@ -2421,6 +2826,64 @@ type = changestate
 trigger1 = anim = 1202 && !animtime
 value = 3704
 ctrl = 1
+
+[State 0, AR fx 17]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97117
+postype = p2
+pos = 0, -60
+scale = 0.55, 0.55
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 18]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97118
+postype = p2
+pos = 0, 0
+scale = 0.4, 0.4
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 19]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8112
+ID = 97119
+postype = p2
+pos = 0, 0
+scale = 0.45, 0.45
+bindtime = 1
+removetime = -2
+sprpriority = 4
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx shake]
+type = EnvShake
+triggerall = numtarget
+trigger1 = movehit = 1
+time = 18
+freq = 110
+ampl = 7
+persistent = 0
+ignorehitpause = 1
 
 [Statedef 3704]
 type = S;A
@@ -2834,6 +3297,65 @@ ctrl = 1
 
 ;======================< GIGANTIC BUSTER >=============================
 ; Gigantic Buster
+
+[State 0, AR fx 28]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97128
+postype = p2
+pos = 0, -50
+scale = 0.55, 0.55
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 29]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97129
+postype = p2
+pos = 0, 0
+scale = 0.4, 0.4
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 30]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8112
+ID = 97130
+postype = p2
+pos = 0, 0
+scale = 0.45, 0.45
+bindtime = 1
+removetime = -2
+sprpriority = 4
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx shake]
+type = EnvShake
+triggerall = numtarget
+trigger1 = movehit = 1
+time = 18
+freq = 110
+ampl = 7
+persistent = 0
+ignorehitpause = 1
+
 [Statedef 3800]
 type = S
 physics = S
@@ -3148,6 +3670,107 @@ type = ChangeState
 trigger1 = anim = 3801 && !animtime
 value = 0
 ctrl = 1
+
+[State 0, AR fx 52]
+type = Explod
+trigger1 = time = 1
+anim = 6000
+ID = 97152
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = 43
+sprpriority = -1
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 53]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1 || time = 22
+anim = 8112
+ID = 97153
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 54]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1
+anim = 8131
+ID = 97154
+postype = p1
+pos = 0, 0
+scale = 0.45, 0.45
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR dark stage]
+type = BGPalFX
+trigger1 = time = [1, 43]
+time = 1
+add = -60, -60, -60
+mul = 130, 130, 130
+
+[State 0, AR fx 55]
+type = Explod
+trigger1 = time = 1
+anim = 4308
+ID = 97155
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120)
+scale = 0.75, 0.75
+bindtime = -1
+removetime = 43
+sprpriority = -10
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 56]
+type = Explod
+trigger1 = time = 1
+anim = 8618
+ID = 97156
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 43
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 57]
+type = Explod
+trigger1 = time = 1
+anim = 8618
+ID = 97157
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 7
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
 
 [Statedef 3801]
 type = S;A
@@ -4538,6 +5161,101 @@ value = 52
 
 ;======================< OMEGA BLASTER >=============================
 ; Omega Blaster
+
+[State 0, AR fx 64]
+type = Explod
+trigger1 = time = 1
+anim = 6000
+ID = 97164
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = 43
+sprpriority = -1
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 65]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1 || time = 22
+anim = 8112
+ID = 97165
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 66]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1
+anim = 8131
+ID = 97166
+postype = p1
+pos = 0, 0
+scale = 0.45, 0.45
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 67]
+type = Explod
+trigger1 = time = 1
+anim = 4308
+ID = 97167
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120)
+scale = 0.75, 0.75
+bindtime = -1
+removetime = 43
+sprpriority = -10
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 68]
+type = Explod
+trigger1 = time = 1
+anim = 8611
+ID = 97168
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 43
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 69]
+type = Explod
+trigger1 = time = 1
+anim = 8611
+ID = 97169
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 7
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
 [Statedef 4100]
 type = S
 physics = S
@@ -7115,6 +7833,108 @@ ctrl = 1
 
 ;======================< GIGANTIC CATASTROPHE >=============================
 ; Gigantic Catastrophe
+
+[State 0, AR fx 58]
+type = Explod
+trigger1 = time = 1
+anim = 6000
+ID = 97158
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = 43
+sprpriority = -1
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 59]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1 || time = 22
+anim = 8112
+ID = 97159
+postype = p1
+pos = 0, 0
+scale = 0.5, 0.5
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 60]
+type = Explod
+triggerall = pos y >= 0
+trigger1 = time = 1
+anim = 8131
+ID = 97160
+postype = p1
+pos = 0, 0
+scale = 0.45, 0.45
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR dark stage]
+type = BGPalFX
+trigger1 = time = [1, 43]
+time = 1
+add = -60, -60, -60
+mul = 130, 130, 130
+
+[State 0, AR fx 61]
+type = Explod
+trigger1 = time = 1
+anim = 4308
+ID = 97161
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120)
+scale = 0.75, 0.75
+bindtime = -1
+removetime = 43
+sprpriority = -10
+ownpal = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 62]
+type = Explod
+trigger1 = time = 1
+anim = 8624
+ID = 97162
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 43
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
+[State 0, AR fx 63]
+type = Explod
+trigger1 = time = 1
+anim = 8624
+ID = 97163
+postype = Left
+pos = GameWidth/2, floor((1.3333333 * GameHeight / GameWidth) * 120) - 52
+scale = 0.34, 0.34 * (1.3333333 * GameHeight / GameWidth)
+bindtime = -1
+removetime = 7
+sprpriority = 5
+ownpal = 1
+ontop = 1
+supermovetime = -1
+pausemovetime = -1
+
 [Statedef 4300]
 type = S
 physics = S

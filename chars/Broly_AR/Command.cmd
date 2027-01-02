@@ -1668,39 +1668,85 @@ command = ~F, B, DB, D, DF, F, c
 
 [Command]
 name = "ar_grabhcf_a"
-command = ~B, D, DB, a
-time = 20
+command = ~F, DF, D, DB, B, a
+time = 30
 buffer.time = 8
 
 [Command]
 name = "ar_grabhcf_a"
-command = ~B, D, DB, ~a
-time = 20
+command = ~F, DF, D, DB, B, ~a
+time = 30
 buffer.time = 8
 
 [Command]
 name = "ar_grabhcf_b"
-command = ~B, D, DB, b
-time = 20
+command = ~F, DF, D, DB, B, b
+time = 30
 buffer.time = 8
 
 [Command]
 name = "ar_grabhcf_b"
-command = ~B, D, DB, ~b
-time = 20
+command = ~F, DF, D, DB, B, ~b
+time = 30
 buffer.time = 8
 
 [Command]
 name = "ar_grabhcf_c"
-command = ~B, D, DB, c
-time = 20
+command = ~F, DF, D, DB, B, c
+time = 30
 buffer.time = 8
 
 [Command]
 name = "ar_grabhcf_c"
-command = ~B, D, DB, ~c
-time = 20
+command = ~F, DF, D, DB, B, ~c
+time = 30
 buffer.time = 8
+
+;--- Broly revamp: 41236 lariat, 63214 grip, supers on one button
+[Command]
+name = "ar_41236L"
+command = ~B, DB, D, DF, F, a
+time = 30
+
+[Command]
+name = "ar_41236M"
+command = ~B, DB, D, DF, F, b
+time = 30
+
+[Command]
+name = "ar_41236H"
+command = ~B, DB, D, DF, F, c
+time = 30
+
+[Command]
+name = "ar_s236L"
+command = ~D, DF, F, D, DF, F, a
+time = 30
+
+[Command]
+name = "ar_s236L"
+command = ~D, DF, F, D, DF, F, b
+time = 30
+
+[Command]
+name = "ar_s236H"
+command = ~D, DF, F, D, DF, F, c
+time = 30
+
+[Command]
+name = "ar_s214L"
+command = ~D, DB, B, D, DB, B, a
+time = 30
+
+[Command]
+name = "ar_s214L"
+command = ~D, DB, B, D, DB, B, b
+time = 30
+
+[Command]
+name = "ar_s214H"
+command = ~D, DB, B, D, DB, B, c
+time = 30
 
 [Statedef -1]
 
@@ -1711,7 +1757,7 @@ value = 7770
 triggerall = !AIlevel
 triggerall = roundstate = 2 && statetype = S && ctrl
 triggerall = command = "ar_grabhcf_a" || command = "ar_grabhcf_b" || command = "ar_grabhcf_c"
-triggerall = !(power >= (3000-1000*(var(53)>0)) && (command = "ar_lv3AB" || command = "ar_lv3C"))   ;Lv3 motion also contains the grab sweep: Lv3 wins when he can afford it
+triggerall = !(power >= (1000*(var(53)=0)) && (command = "ar_s214L" || command = "ar_s214H"))   ;Lv3 motion also contains the grab sweep: Lv3 wins when he can afford it
 trigger1 = 1
 
 [State -1, AR Rampage Catch]
@@ -1810,7 +1856,7 @@ type = MapSet
 triggerall = !IsHelper
 trigger1 = 1
 map = "_ar_lv3"
-value = 4100
+value = 4200
 ignorehitpause = 1
 
 [State -1, AR tag super _ar_c3]
@@ -1899,7 +1945,7 @@ type = changestate
 value = 4100
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = command = "ar_lv3AB"
+triggerall = 0
 triggerall = roundstate = 2 && power >= (3000-1000*(var(53)>0)) && var(20) <= 60
 triggerall = stateno != [4000,4999]
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
@@ -1918,7 +1964,7 @@ type = changestate
 value = 4300
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = command = "ar_lv3C" || 0
+triggerall = 0
 triggerall = roundstate = 2 && power >= (3000-1000*(var(53)>0)) && var(20) <= 60
 triggerall = statetype != A && stateno != [4000,4999]
 trigger1 = ctrl || ((stateno = [200, 699]))
@@ -1937,7 +1983,7 @@ type = changestate
 value = 4200
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = 0
+triggerall = command = "ar_lv3C"
 triggerall = roundstate = 2 && power >= (3000-1000*(var(53)>0)) && var(20) <= 60
 triggerall = statetype != A && stateno != 3000 && prevstateno != 4200 && stateno != [4000,4999]
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
@@ -1956,8 +2002,8 @@ type = changestate
 value = 4000
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = 0
-triggerall = roundstate = 2 && power >= (3000-1000*(var(53)>0)) && var(20) <= 60
+triggerall = command = "ar_lv3C"
+triggerall = statetype = A && roundstate = 2 && power >= (3000-1000*(var(53)>0)) && var(20) <= 60
 triggerall = !numhelper(4005)
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
 trigger2 = (stateno = [200, 699]) && (movecontact = [1, 8])
@@ -1977,7 +2023,7 @@ type = changestate
 value = 3900
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = command = "ar_s236BC"
+triggerall = 0
 triggerall = roundstate = 2 && statetype = A && power >= (2000-1000*(var(53)>0)) && var(20) <= 60
 triggerall = !numhelper(3905) && stateno != [4000,4999]
 trigger1 = ctrl || stateno = 1502 || stateno = 3705 || (anim = 1102 && animelemtime(5)>=0) || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
@@ -1996,7 +2042,7 @@ type = changestate
 value = 3800
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = 0
+triggerall = command = "ar_s214H"
 triggerall = roundstate = 2 && power >= (2000-1000*(var(53)>0)) && var(20) <= 60
 triggerall = stateno != [4000,4999]
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
@@ -2015,12 +2061,12 @@ type = changestate
 value = 3700
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = 0
+triggerall = command = "ar_s236H"
 triggerall = roundstate = 2 && power >= (2000-1000*(var(53)>0)) && var(20) <= 60
 triggerall = stateno != [4000,4999]
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
 trigger2 = (stateno = [200, 699]) && (movecontact = [1, 8])
-trigger3 = ((stateno = [1100, 1599]) || stateno = 3100 || stateno = 3200 || stateno = 3600) && (movecontact = [1, 24]) && prevstateno != [3700,3706]
+trigger3 = ((stateno = [1100, 1599]) || stateno = 3400) && (movecontact = [1, 24]) && prevstateno != [3700,3706]
 trigger4 = (stateno = [1000, 4999]) && numhelper(stateno + 5) && var(10) <= ifelse(var(46),6,5) && stateno != [3700,3706]
 trigger4 = helper(stateno + 5), var(3) && prevstateno != [3700,3706]
 trigger5 = var(20) && (stateno = [200, 699])
@@ -2034,7 +2080,7 @@ type = changestate
 value = 3500
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = command = "ar_s236BC"
+triggerall = 0
 triggerall = roundstate = 2 && statetype != A && power >= (2000-1000*(var(53)>0)) && var(20) <= 60
 triggerall = !numhelper(3505) && stateno != [4000,4999]
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
@@ -2053,7 +2099,7 @@ type = changestate
 value = 3600
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = command = "ar_s214BC"
+triggerall = 0
 triggerall = roundstate = 2 && statetype != A && power >= (2000-1000*(var(53)>0)) && var(20) <= 60
 triggerall = !numhelper(3605) && stateno != [4000,4999]
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
@@ -2072,7 +2118,7 @@ type = changestate
 value = 3400
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = command = "ar_s236AC" && var(20) <= 60
+triggerall = command = "ar_s214L" && var(20) <= 60
 triggerall = roundstate = 2 && power >= (1000*(var(53)=0)) && var(20) <= 60
 triggerall = stateno != [3500,4999]
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
@@ -2091,7 +2137,7 @@ type = changestate
 value = 3300
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = command = "ar_s236AB"
+triggerall = command = "ar_s236L"
 triggerall = roundstate = 2 && statetype = A && power >= (1000*(var(53)=0)) && var(20) <= 60
 triggerall = !numhelper(3305) && stateno != [3500,4999]
 trigger1 = ctrl || stateno = 1502 || (anim = 1102 && animelemtime(5)>=0) || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
@@ -2110,7 +2156,7 @@ type = changestate
 value = 3100
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = command = "ar_s214AB"
+triggerall = 0
 triggerall = roundstate = 2 && statetype != A && power >= (1000*(var(53)=0)) && var(20) <= 60
 triggerall = !numhelper(3105) && stateno != [3500,4999]
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
@@ -2129,7 +2175,7 @@ type = changestate
 value = 3200
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = command = "ar_s214AC"
+triggerall = 0
 triggerall = roundstate = 2 && power >= (1000*(var(53)=0)) && var(20) <= 60
 triggerall = !numhelper(3205) && !numhelper(3821) && stateno != [3500,4999]
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
@@ -2148,12 +2194,12 @@ type = changestate
 value = 3000
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = command = "ar_s236AB"
+triggerall = command = "ar_s236L"
 triggerall = roundstate = 2 && statetype != A && power >= (1000*(var(53)=0)) && var(20) <= 60
 triggerall = !numhelper(3005) && stateno != [3500,4999]
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
 trigger2 = (stateno = [200, 699]) && (movecontact = [1, 8])
-trigger3 = ((stateno = [1100, 1299]) || stateno = 3100 || stateno = 3200 || stateno = 3400) && (movecontact = [1, 24]) && prevstateno != 3000
+trigger3 = ((stateno = [1100, 1599]) || stateno = 3100 || stateno = 3200 || stateno = 3400) && (movecontact = [1, 24]) && prevstateno != 3000
 trigger4 = (stateno = [1000, 4999]) && numhelper(stateno + 5) && var(10) <= ifelse(var(46),5,4) && stateno != 3000
 trigger4 = helper(stateno + 5), var(3) && prevstateno != 3000
 trigger5 = var(20) && (stateno = [200, 699])
@@ -2162,12 +2208,41 @@ trigger7 = var(20) && (stateno = [1000, 2999]) && numhelper(stateno + 5)
 trigger7 = helper(stateno + 5), var(3)
 trigger8 = stateno = 52 && (prevstateno = [1000, 4999]) && (movecontact = [1, 24])
 
+[State -1, EX Lariat Express]
+type = changestate
+value = 1210
+triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
+triggerall = !AIlevel
+triggerall = command = "ar_41236H" && power >= (1250*(var(53)=0))
+triggerall = roundstate = 2 && statetype != A
+trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
+trigger2 = (stateno = [200, 699]) && (movecontact = [1, 8])
+trigger3 = var(20) && (stateno = [200, 699])
+trigger4 = var(20) && ((stateno = [1000, 2999]) || stateno = 52 && (prevstateno = [1000, 2999])) && movecontact
+trigger5 = var(20) && (stateno = [1000, 2999]) && numhelper(stateno + 5)
+trigger5 = helper(stateno + 5), var(3)
+
+[State -1, Lariat Express]
+type = changestate
+value = 1200
+triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
+triggerall = !AIlevel
+triggerall = (command = "ar_41236L" || command = "ar_41236M")
+triggerall = roundstate = 2 && statetype != A
+trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
+trigger2 = (stateno = [200, 699]) && (movecontact = [1, 8])
+trigger3 = var(20) && (stateno = [200, 699])
+trigger4 = var(20) && ((stateno = [1000, 2999]) || stateno = 52 && (prevstateno = [1000, 2999])) && movecontact
+trigger5 = var(20) && (stateno = [1000, 2999]) && numhelper(stateno + 5)
+trigger5 = helper(stateno + 5), var(3)
+
 [State -1, EX Bloody Smash]
 type = changestate
 value = 1410
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = 0 && power >= (1250*(var(53)=0))
+triggerall = command = "ar_22H" && power >= (500*(var(53)=0))
+triggerall = map(ar_exstomp) < 2   ;twice per combo, shared with the air version
 triggerall = roundstate = 2 && statetype != A
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
 trigger2 = (stateno = [200, 699]) && (movecontact = [1, 8])
@@ -2234,20 +2309,6 @@ trigger4 = var(20) && ((stateno = [1000, 2999]) || stateno = 52 && (prevstateno 
 trigger5 = var(20) && (stateno = [1000, 2999]) && numhelper(stateno + 5)
 trigger5 = helper(stateno + 5), var(3)
 
-[State -1, EX Lariat Express]
-type = changestate
-value = 1210
-triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
-triggerall = !AIlevel
-triggerall = 0 && power >= (1250*(var(53)=0))
-triggerall = roundstate = 2 && statetype != A
-trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
-trigger2 = (stateno = [200, 699]) && (movecontact = [1, 8])
-trigger3 = var(20) && (stateno = [200, 699])
-trigger4 = var(20) && ((stateno = [1000, 2999]) || stateno = 52 && (prevstateno = [1000, 2999])) && movecontact
-trigger5 = var(20) && (stateno = [1000, 2999]) && numhelper(stateno + 5)
-trigger5 = helper(stateno + 5), var(3)
-
 [State -1, EX Eraser Shot]
 type = changestate
 value = 1010
@@ -2283,7 +2344,7 @@ type = changestate
 value = 1400
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = 0 || 0 || 0
+triggerall = (command = "ar_22L" || command = "ar_22M")
 triggerall = roundstate = 2 && statetype != A
 trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
 trigger2 = (stateno = [200, 699]) && (movecontact = [1, 8])
@@ -2335,20 +2396,6 @@ trigger4 = var(20) && ((stateno = [1000, 2999]) || stateno = 52 && (prevstateno 
 trigger5 = var(20) && (stateno = [1000, 2999]) && numhelper(stateno + 5)
 trigger5 = helper(stateno + 5), var(3)
 
-[State -1, Lariat Express]
-type = changestate
-value = 1200
-triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
-triggerall = !AIlevel
-triggerall = 0 || 0 || 0
-triggerall = roundstate = 2 && statetype != A
-trigger1 = ctrl || ((stateno = [200, 699]) && time <= 2) || (stateno = 200 || stateno = 230)
-trigger2 = (stateno = [200, 699]) && (movecontact = [1, 8])
-trigger3 = var(20) && (stateno = [200, 699])
-trigger4 = var(20) && ((stateno = [1000, 2999]) || stateno = 52 && (prevstateno = [1000, 2999])) && movecontact
-trigger5 = var(20) && (stateno = [1000, 2999]) && numhelper(stateno + 5)
-trigger5 = helper(stateno + 5), var(3)
-
 [State -1, Aerial Eraser Shot]
 type = changestate
 value = 1050
@@ -2370,7 +2417,7 @@ type = changestate
 value = 1300
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = !AIlevel
-triggerall = 0 || 0 || 0
+triggerall = 0
 triggerall = roundstate = 2 && statetype != A
 ;triggerall = !numhelper(3005)
 triggerall = ifelse(!var(20), !numhelper(1305) && !numhelper(1315), 1)
@@ -2785,7 +2832,7 @@ time = 0
 type = changestate
 value = 4400
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
-triggerall = AIlevel && numpartner && numenemy && (var(22) = 0 || var(22) = 3 || var(22) = 20)
+triggerall = 0 && AIlevel && numpartner && numenemy && (var(22) = 0 || var(22) = 3 || var(22) = 20)
 triggerall = ifelse(numpartner,(partner,alive)&&(partner,selfanimexist(4400))&&((partner,name="Bardock"&&partner,authorname="DJMouF & Mr.Ansatsuken")||((partner,name="Goku"||partner,name="Vegeta")&&partner,authorname="DJMouF")),0)
 triggerall = ifelse(numpartner,((partner,ctrl)||(partner,stateno=[1000,1999])||(partner,stateno=[0,731])||(partner,StateNo=[1251109,1251114])),0)
 triggerall = roundstate = 2 && prevstateno != 4100 && anim != 3500 && anim != 3200 && anim != 3300 && anim != 1300
@@ -3083,9 +3130,9 @@ trigger1 = ctrl && random < (25 * (AIlevel ** 2 / 64.0))
 
 [State -1, AI Eraser Blow]
 type = changestate
-value = ifelse(power>=(500*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1310,1300)
+value = ifelse(power>=(1250*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1310,1300)
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
-triggerall = AIlevel && numenemy
+triggerall = 0 && AIlevel && numenemy
 triggerall = roundstate = 2 && statetype != A
 triggerall = !(enemynear, ctrl) && (enemynear, stateno != [120, 155])
 triggerall = (p2bodydist x = [0, 100]) && (p2dist y = [ -90, 0]) && p2statetype != L
@@ -3095,7 +3142,7 @@ trigger1 = (movehit = [1, 16]) && (p2bodydist x = [0, 90]) && random < (500 * (A
 
 [State -1, AI Bloody Smash]
 type = changestate
-value = ifelse(power>=(500*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1410,1400)
+value = ifelse(power>=(1250*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1410,1400)
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = AIlevel && numenemy
 triggerall = roundstate = 2 && statetype != A
@@ -3109,7 +3156,7 @@ trigger2 = (enemynear, numhelper(enemynear, stateno + 5)) || (enemynear, numhelp
 
 [State -1, AI Gigantic Strike / Gigantic Smash]
 type = changestate
-value = ifelse(power>=(500*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1110,1100)
+value = ifelse(power>=(1250*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1110,1100)
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = AIlevel && numenemy
 triggerall = roundstate = 2 ;&& statetype != A
@@ -3127,7 +3174,7 @@ trigger6 = (enemynear, stateno = 5120) && (enemynear, animtime = [ -6, -3]) && r
 
 [State -1, AI Gigantic Claw / Gigantic Spike]
 type = changestate
-value = ifelse(power>=(500*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1510,1500)
+value = ifelse(power>=(1250*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1510,1500)
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = AIlevel && numenemy
 triggerall = roundstate = 2 && ((statetype = A && enemynear, statetype = A)||(statetype != A && (enemynear, statetype != A || enemynear, movetype = H)))
@@ -3138,7 +3185,7 @@ trigger2 = (p2stateno = [120, 155]) && (p2bodydist x = [0, 40]) && (p2bodydist y
 
 [State -1, AI Lariat Express]
 type = ChangeState
-value = ifelse(power>=(500*!var(53))&&((numtarget&&movehit)||numhelper(1155))&&power<powermax&&((numtarget&&var(53)>500)||(random<125&&var(53)!=[1,500])),1210,1200)
+value = ifelse(power>=(1250*!var(53))&&((numtarget&&movehit)||numhelper(1155))&&power<powermax&&((numtarget&&var(53)>500)||(random<125&&var(53)!=[1,500])),1210,1200)
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = AIlevel && numenemy
 triggerall = roundstate = 2 && statetype != A
@@ -3153,7 +3200,7 @@ trigger3 = (enemynear, numhelper(enemynear, stateno + 5)) || (enemynear, numhelp
 
 [State -1, AI Eraser Shot]
 type = changestate
-value = ifelse(power>=(500*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1010,1000)
+value = ifelse(power>=(1250*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1010,1000)
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = AIlevel && numenemy
 triggerall = roundstate = 2 && statetype != A
@@ -3166,7 +3213,7 @@ trigger2 = (movehit = [1, 16]) && (p2bodydist x = [40, 80]) && random < (100 * (
 
 [State -1, AI Blaster Shot / Bloody Stomp]
 type = changestate
-value = ifelse((p2dist x = [-30,30]),ifelse(power>=(500*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1460,1450),ifelse(power>=(500*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||random<100),1060,1050))
+value = ifelse((p2dist x = [-30,30]),ifelse(power>=(1250*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||(random<100&&var(53)!=[1,500])),1460,1450),ifelse(power>=(1250*!var(53))&&power<powermax&&((numtarget&&var(53)>500)||random<100),1060,1050))
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = AIlevel && numenemy
 triggerall = roundstate = 2 && statetype = A ;&& var(9) != 2
@@ -3180,7 +3227,7 @@ trigger2 = (movehit = [1, 16]) && random < (333 * (AIlevel ** 2 / 64.0))
 type = changestate
 value = 4300
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
-triggerall = AIlevel && numenemy
+triggerall = 0 && AIlevel && numenemy
 triggerall = roundstate = 2 && statetype != A
 triggerall = power >= (3000-1000*(var(53)>0)) && !var(20)
 triggerall = !(enemynear, ctrl) && (p2stateno != 40) && (p2stateno != [5030, 5119])
@@ -3191,10 +3238,10 @@ trigger1 = ctrl && (p2bodydist x = [0, 60]) && (enemynear, statetype != A) && ra
 
 [State -1, AI Omega Blaster / Gigantic Omegastorm]
 type = changestate
-value = ifelse(statetype!=A&&((random<450&&(stateno!=3000))||stateno=3400),4200,4100)
+value = 4200
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = AIlevel && numenemy && (var(22) = 0 || var(22) = 3 || var(22) = 20)
-triggerall = roundstate = 2 && prevstateno != 4100 && anim != 3500 && anim != 3200 && anim != 3300 && anim != 1300
+triggerall = roundstate = 2 && statetype != A && prevstateno != 4100 && anim != 3500 && anim != 3200 && anim != 3300 && anim != 1300
 triggerall = power >= (3000-1000*(var(53)>0)) && var(20) <= 60 && ifelse(anim=1301||anim=1303,animelemtime(2)>=8,1)
 triggerall = !(enemynear, ctrl) && (enemynear, stateno != [120, 155])
 triggerall = (p2bodydist x = [ -150, 150]) && (p2dist y = [ -80, 20]) && p2statetype != L
@@ -3230,7 +3277,7 @@ trigger8 = stateno = 3706 && var(22)= 20 && (movehit = [1, 16]) && random < (900
 
 [State -1, AI Full Power Energy Wave / Gigantic Meteor]
 type = changestate
-value = ifelse(power>=(2000-1000*(var(53)>0))&&((!var(46)&&stateno=[3000,3499])||(stateno=[3500,3999])||((var(22)=2||var(22)=30)&&var(22)!=1&&(var(22)!=[31,33])&&var(22)!=[21,22])||(var(22)=0&&random<850)),3900,3300)
+value = 3300
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = AIlevel && numenemy && enemynear, stateno != 5120 && anim != 1300
 triggerall = roundstate = 2 && statetype = A && prevstateno != 3300 && prevstateno != 3900
@@ -3251,7 +3298,7 @@ trigger4 = ((anim = 1102 && animelemtime(5)>=0 && vel y >6 && p2dist x >=80)||st
 type = changestate
 value = ifelse(power>=(2000-1000*(var(53)>0))&&((!var(46)&&stateno=[3000,3499])||(stateno=[3500,3999])||((var(22)=2||var(22)=30)&&var(22)!=1&&(var(22)!=[31,33])&&var(22)!=[21,22])||(var(22)=0&&random<600)),3600,3100)
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
-triggerall = AIlevel && numenemy && var(22)!=3 && var(22) != 20 && ifelse(anim=1301||anim=1303,animelemtime(2)>=8,1)
+triggerall = 0 && AIlevel && numenemy && var(22)!=3 && var(22) != 20 && ifelse(anim=1301||anim=1303,animelemtime(2)>=8,1)
 triggerall = roundstate = 2 && statetype != A && prevstateno != 3100 && prevstateno != 3600
 triggerall = anim != 3200 && stateno != 3100 && stateno != 3600 && anim != 3500 && anim != 1300
 triggerall = power >= ifelse((stateno=[3500,3999]),2000,(1000*(var(53)=0))) && var(20) <= 60
@@ -3266,7 +3313,7 @@ trigger3 = helper(stateno + 5), var(3) && random < (300 * (AIlevel ** 2 / 64.0))
 
 [State -1, AI Eraser Cannon / Eraser Shot Volley]
 type = changestate
-value = ifelse(power>=(2000-1000*(var(53)>0))&&((!var(46)&&stateno=[3000,3499])||(stateno=[3500,3999])||((var(22)=2||var(22)=30)&&var(22)!=1&&(var(22)!=[31,33])&&var(22)!=[21,22])||(var(22)=0&&random<600)),3500,3000)
+value = 3000
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
 triggerall = AIlevel && numenemy && var(22)!=3 && var(22) != 20 && ifelse(anim=1301||anim=1303,animelemtime(2)>=8,1)
 triggerall = roundstate = 2 && statetype != A && prevstateno != 3000 && prevstateno != 3500
@@ -3283,8 +3330,9 @@ trigger3 = helper(stateno + 5), var(3) && random < (100 * (AIlevel ** 2 / 64.0))
 
 [State -1, AI Burst Eraser / Ggiantic Buster]
 type = changestate
-value = ifelse(power>=(2000-1000*(var(53)>0))&&p2statetype!=L&&p2dist y <=15&&((!var(46)&&stateno=[3000,3499])||(stateno=[3500,3999])||((var(22)=2||var(22)=30)&&var(22)!=1&&(var(22)!=[31,33])&&var(22)!=[21,22])||(var(22)=0&&random<600)),3800,3200)
+value = 3800
 triggerall = !((stateno = 1451 || stateno = 1461) && !movehit) ;Abstract Reordered: punishable stomp
+triggerall = power >= (2000-1000*(var(53)>0))
 triggerall = AIlevel && numenemy && var(22)!=3 && var(22) != 20 && enemynear, stateno != 5120 && ifelse(anim=1301||anim=1303,animelemtime(2)>=8,1)
 triggerall = roundstate = 2 && (prevstateno != 3200) && anim != 3300 && anim != 3500 && anim != 1300
 triggerall = power >= ifelse((stateno=[3500,3999]),2000,(1000*(var(53)=0))) && var(20) <= 60 && !numhelper(3205)

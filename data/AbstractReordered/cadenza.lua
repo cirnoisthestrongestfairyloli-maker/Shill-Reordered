@@ -580,7 +580,7 @@ end
 
 -- characters whose SFF keeps effect palettes in group 1 (Broly: 1,13+ are transformation/flash palettes):
 -- with Config.PaletteMax = 100 the select screen offered all of them, so only keep the real colours
-AR.palLimit = {['broly_ar'] = 12, ['giorno_ar'] = 13, ['aoko_ar'] = 14, ['shiki_ar'] = 14, ['mitsuru_ar'] = 13, ['rohan_ar'] = 10}   -- palette overhaul: v2 sffs still hold old extra palettes above the new last slot
+AR.palLimit = {['broly_ar'] = 13, ['giorno_ar'] = 13, ['aoko_ar'] = 14, ['shiki_ar'] = 14, ['mitsuru_ar'] = 13, ['rohan_ar'] = 13}   -- palette overhaul: v2 sffs still hold old extra palettes above the new last slot
 
 -- boss rush reward colour (external/mods/ar_bossrush.lua): it is each character's highest colour slot, and it
 -- stays off the colour menu until that character has cleared boss rush

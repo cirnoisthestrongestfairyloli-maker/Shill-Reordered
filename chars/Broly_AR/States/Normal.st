@@ -296,6 +296,39 @@ ctrl = 1
 
 
 ;=========< Stand Light Kick >==========
+
+[State 0, AR fx 1]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97101
+postype = p2
+pos = 0, -60
+scale = 0.32, 0.32
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 2]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97102
+postype = p2
+pos = 0, 0
+scale = 0.28, 0.28
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
 [Statedef 215]
 type = S
 movetype = A
@@ -937,6 +970,39 @@ ctrl = 1
 
 
 ;=========< Crouch Light Kick >==========
+
+[State 0, AR fx 3]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97103
+postype = p2
+pos = 0, -60
+scale = 0.32, 0.32
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 4]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97104
+postype = p2
+pos = 0, 0
+scale = 0.28, 0.28
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
 [Statedef 245]
 type = C
 movetype = A
@@ -1218,6 +1284,39 @@ value = 11
 ctrl = 1
 
 ;=========< Air Light Punch >==========
+
+[State 0, AR fx 5]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97105
+postype = p2
+pos = 0, -20
+scale = 0.32, 0.32
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 6]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97106
+postype = p2
+pos = 0, 0
+scale = 0.28, 0.28
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
 [Statedef 260]
 type = A
 movetype = A
@@ -1477,6 +1576,39 @@ envshake.time=12
 envshake.ampl=Ifelse(random<=500,-4,4)
 
 ;=========< Air Light Kick >==========
+
+[State 0, AR fx 7]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97107
+postype = p2
+pos = 0, -50
+scale = 0.32, 0.32
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 8]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97108
+postype = p2
+pos = 0, 0
+scale = 0.28, 0.28
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
 [Statedef 275]
 type = A
 movetype = A
@@ -2080,7 +2212,7 @@ channel = 1
 type = hitdef
 trigger1 = !time
 attr = S, NA 
-damage = 140, 0
+damage = 115, 0
 animtype = Medium
 air.animtype = Back
 fall.animtype = Back
@@ -2246,7 +2378,7 @@ type = hitdef
 trigger1 = !time
 priority = 4, Hit
 attr = S, NA
-damage = ceil(140 * (fvar(12))), 4
+damage = ceil(120 * (fvar(12))), 4
 animtype = diagup
 hitflag = MAF
 guardflag = M

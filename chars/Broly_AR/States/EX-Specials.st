@@ -153,6 +153,7 @@ removeongethit = 1
 
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = time <=3
 value = , NA, NP, NT
 time = 1 
@@ -250,6 +251,7 @@ ownpal = 1
 
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = time <=3
 value = , NA, NP, NT
 time = 1 
@@ -406,6 +408,7 @@ trigger1 = p2dist x < 0
 
 [State 1100, nothitby]
 type = nothitby
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = (anim = 1100 || anim = 1103) && animelemtime(4) < 0
 value = SCA
 time = 1
@@ -615,6 +618,7 @@ type = Turn
 trigger1 = time = 10
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = anim = 1100
 trigger2 = anim = 1102 && animelemtime(7)<0
 value = SCA
@@ -795,7 +799,7 @@ facep2 = 1
 [State 0, AR claw startup]
 ;Abstract Reordered: hold the wind-up 14 more frames (20 total) so a blocking opponent can jump out
 type = ChangeAnim
-trigger1 = time < 14
+trigger1 = time < 8
 value = 1200
 elem = 1
 
@@ -865,7 +869,7 @@ ownpal = 1
 [State 0, VelSet]
 type = VelSet
 trigger1 = anim = 1200;|| anim = 3203 && animelemtime(4)<0
-x = ifelse(animelemtime(2)>=0,15,0)
+x = ifelse(animelemtime(2)>=0,17,0)
 y = 0
 
 [State 740, Rushing Aura]
@@ -938,26 +942,12 @@ trigger1 = anim = 1200 && animelemtime(2)=0
 value = s5, 43
 persistent = 0
 
-[State 0, NotHitBy]
-type = NotHitBy
-trigger1 = time<=1
-value = ,NA,NP,NT
-time = 1
-[State 1600, Reversal]
-type = reversaldef
-trigger1 = !time
-reversal.attr = SA, NA, SA
-pausetime = 5, 17
-hitsound = s2, 0
-sparkNo = -1 + 0*(var(33) := 8001)
-sparkXY = -10 + 0 * (var(35) := 30), var(36) := -90
-numhits = 0
 [State 3005, Hit]
 type = hitdef
-trigger1 = time = 20
+trigger1 = time = 14
 priority = 4, Hit
-attr = S, HA
-damage = ceil(90 * (fvar(12))), 4
+attr = S, SA
+damage = ceil(70 * (fvar(12))), 4
 animtype = Hard
 hitflag = MF   ;AR: misses jumping opponents
 guardflag = M
@@ -1003,6 +993,19 @@ trigger1 = anim = 1201 && !animtime
 value = 0
 ctrl = 1
 
+[State 0, AR trail]
+type = AfterImage
+trigger1 = time = 8
+time = 24
+length = 12
+timegap = 1
+framegap = 4
+palcolor = 200
+palbright = 0, 0, 0
+palcontrast = ifelse(var(44) = 1, 200, ifelse(var(44) = 3, 210, 90)), ifelse(var(44) = 0, 210, ifelse(var(44) = 3, 160, 100)), ifelse(var(44) = [1, 2], 220, 70)
+paladd = 0, 0, 0
+palmul = 0.8, 0.8, 0.8
+trans = add1
 
 [Statedef 1211]
 type = S
@@ -1017,6 +1020,7 @@ trigger1 = 1
 value = 0
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = 1
 value = SCA
 time = 1
@@ -1101,6 +1105,19 @@ trigger2 = Time = 150
 value = ifelse(prevstateno=1212,1213,1212)
 ctrl = 0
 
+[State 0, AR trail]
+type = AfterImage
+trigger1 = !time
+time = 30
+length = 12
+timegap = 1
+framegap = 4
+palcolor = 200
+palbright = 0, 0, 0
+palcontrast = ifelse(var(44) = 1, 200, ifelse(var(44) = 3, 210, 90)), ifelse(var(44) = 0, 210, ifelse(var(44) = 3, 160, 100)), ifelse(var(44) = [1, 2], 220, 70)
+paladd = 0, 0, 0
+palmul = 0.8, 0.8, 0.8
+trans = add1
 
 [Statedef 1212]
 type = S
@@ -1117,6 +1134,7 @@ var(25) = 64
 
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = 1
 value = SCA
 time = 1
@@ -1125,7 +1143,7 @@ time = 1
 type = hitdef
 trigger1 = anim = 1202 && animelemtime(2)=0
 priority = 4, Hit
-attr = S, HA
+attr = S, SA
 damage = ceil(45 * (fvar(12))), 4
 animtype = Hard
 hitflag = MAF
@@ -1203,6 +1221,37 @@ trigger1 = anim = 1202 && !animtime
 value = 1211
 ctrl = 0
 
+[State 0, AR fx 20]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97120
+postype = p2
+pos = 0, -60
+scale = 0.32, 0.32
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 21]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97121
+postype = p2
+pos = 0, 0
+scale = 0.28, 0.28
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
 
 [Statedef 1213]
 type = S
@@ -1227,7 +1276,7 @@ channel = 0
 type = hitdef
 trigger1 = anim = 1202 && animelemtime(2)=0
 priority = 4, Hit
-attr = S, HA
+attr = S, SA
 damage = ceil(45 * (fvar(12))), 4
 animtype = Hard
 hitflag = MAF
@@ -1301,12 +1350,71 @@ pos = -10, 0
 time = 1
 [State 0, End]
 type = changestate
-trigger1 = anim = 1202 && !animtime
+trigger1 = anim = 1202 && (!animtime || (movehit && time >= 17))   ;wall bounce: time to run in and keep going
 value = 0
 ctrl = 1
 
 ;======================< EX ERASER BLOW >=============================
 ; EX Eraser Blow
+
+[State 0, AR fx 14]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97114
+postype = p2
+pos = 0, -60
+scale = 0.55, 0.55
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 15]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97115
+postype = p2
+pos = 0, 0
+scale = 0.4, 0.4
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 16]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8112
+ID = 97116
+postype = p2
+pos = 0, 0
+scale = 0.45, 0.45
+bindtime = 1
+removetime = -2
+sprpriority = 4
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx shake]
+type = EnvShake
+triggerall = numtarget
+trigger1 = movehit = 1
+time = 18
+freq = 110
+ampl = 7
+persistent = 0
+ignorehitpause = 1
+
 [Statedef 1310]
 type = S
 physics = S
@@ -1705,7 +1813,7 @@ physics = N
 movetype = I
 anim = 1400
 ctrl = 0
-poweradd = -1250 * !var(53)   ;AR: EX costs a quarter of the 5-bar meter
+poweradd = -500 * !var(53)   ;AR: same price as the air version
 velset = 0, 0
 sprpriority = 1
 facep2 = 1
@@ -1796,13 +1904,13 @@ value = 1460
 [State 0, NotHitBy]
 type = NotHitBy
 trigger1 = time < 2
-value = , NA, NT
+value = , NP, SP
 time = 1
 
 [State 0, NotHitBy]
 type = NotHitBy
 trigger1 = time >= 2
-value = , NA, NP, SP, NT
+value = , NP, SP
 time = 1
 
 
@@ -1885,12 +1993,14 @@ ownpal = 1
 
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = prevstateno = 1410 && !movecontact
 value = , NP, SP
 time = 1
 
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = prevstateno != 1410 && time <=5
 value = , NA, NP, NT
 time = 1
@@ -1978,7 +2088,7 @@ x = ifelse(prevstateno=1410, 0, ifelse((p2dist x / ifelse(pos y < -15, ceil(-pos
 type = hitdef
 trigger1 = animelem = 3
 attr = A, SA
-damage = 55, 8
+damage = 50, 8
 animtype = Hard
 guardflag = HA
 hitflag = MAF
@@ -2026,6 +2136,7 @@ value = 1461
 
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = 1
 value = , NP, SP
 time = 1
@@ -2072,7 +2183,7 @@ type = hitdef
 triggerall = map(ar_divehit) = 0
 trigger1 = animelem = 1
 attr = C, SA
-damage = ifelse(prevstateno=1463,35,ifelse(numtarget(1401),30,70)), 11
+damage = ifelse(prevstateno=1463,30,ifelse(numtarget(1401),25,60)), 11
 animtype = Hard
 guardflag = MA
 hitflag = FD
@@ -2112,7 +2223,7 @@ type = hitdef
 triggerall = map(ar_divehit) = 1
 trigger1 = animelem = 1
 attr = C, SA
-damage = ifelse(prevstateno=1463,35,ifelse(numtarget(1401),30,70)), 11
+damage = ifelse(prevstateno=1463,30,ifelse(numtarget(1401),25,60)), 11
 animtype = Hard
 guardflag = MA
 hitflag = MAFD ;Abstract Reordered: the dive hit, so the landing connects even if they stood back up
@@ -2226,6 +2337,38 @@ type = changestate
 trigger1 = !animtime
 value = ifelse((prevstateno=1460||(prevstateno=1463&&var(13)<3))&&movehit&&numtarget(1461),1462,ifelse(movehit,0,1458))
 ctrl = ifelse((prevstateno=1460||(prevstateno=1463&&var(13)<3))&&movehit&&numtarget(1461),0,movehit>0)
+
+[State 0, AR fx 26]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97126
+postype = p2
+pos = 0, -5
+scale = 0.32, 0.32
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 27]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97127
+postype = p2
+pos = 0, 0
+scale = 0.28, 0.28
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
 
 [Statedef 1462]
 type = A
@@ -2498,19 +2641,10 @@ removeongethit = 1
 
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = time>=0 && time<5
 value = , NP, NT
 time = 1
-
-[State 1600, Reversal]
-type = reversaldef
-trigger1 = time = 1
-reversal.attr = SA, NA, SA
-pausetime = 5, 17
-hitsound = s2, 0
-sparkNo = -1 + 0*(var(33) := 8001)
-sparkXY = -10 + 0 * (var(35) := 30), var(36) := -90
-numhits = 0
 
 [State 800, Hit]
 type = hitdef
@@ -2826,6 +2960,7 @@ trigger1 = anim= 1502
 y = -10
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = 1
 value = SCA
 time = 1

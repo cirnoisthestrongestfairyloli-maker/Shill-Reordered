@@ -295,6 +295,7 @@ trigger1 = p2dist x < 0
 
 [State 1100, nothitby]
 type = nothitby
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = (anim = 1100 || anim = 1103) && animelemtime(3) < 0
 value = SCA
 time = 1
@@ -506,6 +507,7 @@ type = Turn
 trigger1 = time = 10
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = anim = 1100
 trigger2 = anim = 1102 && animelemtime(7)<0
 value = SCA
@@ -672,7 +674,7 @@ facep2 = 1
 [State 0, AR claw startup]
 ;Abstract Reordered: hold the wind-up 14 more frames (20 total) so a blocking opponent can jump out
 type = ChangeAnim
-trigger1 = time < 14
+trigger1 = time < ifelse(var(10) = 2, 10, 6)   ;A hits on 12, B on 16
 value = 1200
 elem = 1
 
@@ -695,17 +697,17 @@ dest = 4050, ifelse(var(44)=1,4,11)
 [State 0, VelSet]
 type = VelSet
 trigger1 = anim = 1200;|| anim = 3203 && animelemtime(4)<0
-x = ifelse(animelemtime(2)>=0,12,0)
+x = ifelse(animelemtime(2)>=0,ifelse(var(10) = 2, 15, 13),0)
 y = 0
 
 [State 1100, Strength]
 type = varset
 trigger1 = !time && !AIlevel
-var(10) = ifelse(command = "qcfc", 3, ifelse(command = "qcfb", 2, 1))
+var(10) = ifelse(command = "ar_41236M", 2, 1)
 [State 1100, Strength AI]
 type = varset
 trigger1 = !time && AIlevel
-var(10) = ifelse(numhelper(1155)||random < 500, 3, ifelse(random < 666, 2, 1))
+var(10) = ifelse(random < 600, 2, 1)
 
 [State 740, Rushing Aura]
 type = helper
@@ -779,10 +781,10 @@ persistent = 0
 
 [State 3005, Hit]
 type = hitdef
-trigger1 = time = 20 && var(10)=1
+trigger1 = time = 12 && var(10) = 1
 priority = 4, Hit
 attr = S, SA
-damage = ceil(ifelse(var(10)=3,90,ifelse(var(10)=2,75,90)) * (fvar(12))), 4
+damage = ceil(85 * (fvar(12))), 4
 animtype = Hard
 hitflag = MF   ;AR: misses jumping opponents
 guardflag = M
@@ -815,7 +817,7 @@ forcestand = 1
 
 [State 3005, Hit]
 type = hitdef
-trigger1 = time = 20 && var(10)!=1
+trigger1 = time = 16 && var(10) != 1
 priority = 4, Hit
 attr = S, SA
 damage = ceil(90 * (fvar(12))), 4
@@ -856,7 +858,7 @@ value = 893
 ignorehitpause = 0
 [State 0, ChangeAnim]
 type = ChangeAnim
-trigger1 = anim = 1200 && time = 19 + var(10)*5 && ifelse(var(10)!=1, !(movehit && numtarget),1)
+trigger1 = anim = 1200 && time = 14 + var(10)*9 && ifelse(var(10)!=1, !(movehit && numtarget),1)
 value = 1201
 [State 0, End]
 type = changestate
@@ -864,6 +866,51 @@ trigger1 = anim = 1201 && !animtime
 value = 0
 ctrl = 1
 
+[State 0, AR fx 9]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97109
+postype = p2
+pos = 0, -60
+scale = 0.32, 0.32
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 10]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97110
+postype = p2
+pos = 0, 0
+scale = 0.28, 0.28
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR trail]
+type = AfterImage
+trigger1 = time = ifelse(var(10) = 2, 10, 6)
+time = 20
+length = 12
+timegap = 1
+framegap = 4
+palcolor = 200
+palbright = 0, 0, 0
+palcontrast = ifelse(var(44) = 1, 200, ifelse(var(44) = 3, 210, 90)), ifelse(var(44) = 0, 210, ifelse(var(44) = 3, 160, 100)), ifelse(var(44) = [1, 2], 220, 70)
+paladd = 0, 0, 0
+palmul = 0.8, 0.8, 0.8
+trans = add1
 
 [Statedef 893]
 type = S
@@ -884,6 +931,7 @@ x = ifelse(animelemtime(2)>=0,16,0)
 y = 0
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = 1
 value = SCA
 time = 1
@@ -926,6 +974,19 @@ trigger2 = Time = 150
 value = 1202
 ctrl = 0
 
+[State 0, AR trail]
+type = AfterImage
+trigger1 = !time
+time = 30
+length = 12
+timegap = 1
+framegap = 4
+palcolor = 200
+palbright = 0, 0, 0
+palcontrast = ifelse(var(44) = 1, 200, ifelse(var(44) = 3, 210, 90)), ifelse(var(44) = 0, 210, ifelse(var(44) = 3, 160, 100)), ifelse(var(44) = [1, 2], 220, 70)
+paladd = 0, 0, 0
+palmul = 0.8, 0.8, 0.8
+trans = add1
 
 [Statedef 1202]
 type = S
@@ -1024,12 +1085,71 @@ pos = -10, 0
 time = 1
 [State 0, End]
 type = changestate
-trigger1 = anim = 1202 && !animtime
+trigger1 = anim = 1202 && (!animtime || (movehit && time >= 24))   ;free early after the wall bounce
 value = 0
 ctrl = 1
 
 
 ;- Target - -
+
+[State 0, AR fx 11]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97111
+postype = p2
+pos = 0, -60
+scale = 0.55, 0.55
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 12]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97112
+postype = p2
+pos = 0, 0
+scale = 0.4, 0.4
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 13]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8112
+ID = 97113
+postype = p2
+pos = 0, 0
+scale = 0.45, 0.45
+bindtime = 1
+removetime = -2
+sprpriority = 4
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx shake]
+type = EnvShake
+triggerall = numtarget
+trigger1 = movehit = 1
+time = 18
+freq = 110
+ampl = 7
+persistent = 0
+ignorehitpause = 1
+
 [Statedef 1207]
 type = A
 movetype = H
@@ -1050,6 +1170,12 @@ value = 1207
 
 ;======================< ERASER BLOW >=============================
 ; Eraser Blow
+
+[State 1207, AR safety]
+type = SelfState
+trigger1 = Time >= 170
+value = 5050
+
 [Statedef 1300]
 type = S
 physics = S
@@ -1355,7 +1481,7 @@ trigger1 = animelemtime(1) > 1
 [State 1300, Strength]
 type = varset
 trigger1 = !time && !AIlevel
-var(10) = ifelse(command = "dfc", 3, ifelse(command = "dfb", 2, 1))
+var(10) = ifelse(command = "ar_22M", 2, 1)
 [State 1300, Strength AI]
 type = varset
 trigger1 = !time && AIlevel
@@ -1438,7 +1564,7 @@ ctrl = 0
 [State 1100, Strength]
 type = varset
 trigger1 = !time && !AIlevel
-var(10) = ifelse(prevstateno=1450,2,ifelse(command = "ar_22H", 3, ifelse(command = "ar_22M", 2, 1)))
+var(10) = ifelse(prevstateno=1400,var(10),ifelse(command = "ar_22H", 3, ifelse(command = "ar_22M", 2, 1)))
 [State 1100, Strength AI]
 type = varset
 trigger1 = !time && AIlevel
@@ -1675,6 +1801,39 @@ ctrl = ifelse(movehit, 1, 0)
 
 ;---------------------------------------------------------------------------
 ; Abstract Reordered: Bloody Stomp that whiffed or was blocked - stuck crouching, wide open
+
+[State 0, AR fx 24]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 1125
+ID = 97124
+postype = p2
+pos = 0, -5
+scale = 0.32, 0.32
+bindtime = 1
+removetime = 33
+sprpriority = 5
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
+[State 0, AR fx 25]
+type = Explod
+triggerall = numtarget
+trigger1 = movehit = 1
+anim = 8131
+ID = 97125
+postype = p2
+pos = 0, 0
+scale = 0.28, 0.28
+bindtime = 1
+removetime = -2
+sprpriority = 3
+ownpal = 1
+persistent = 0
+ignorehitpause = 1
+
 [Statedef 1458]
 type = C
 movetype = I
@@ -2162,6 +2321,7 @@ trigger1 = anim= 1502
 y = -10
 [State 0, NotHitBy]
 type = NotHitBy
+triggerall = map(br_burst) = 0   ;a burst always hits him
 trigger1 = 1
 value = SCA
 time = 1

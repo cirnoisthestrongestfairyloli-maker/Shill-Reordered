@@ -1631,7 +1631,7 @@ value = 0, 101
 persistent = 0
 [State 100, change]
 type = changeanim
-triggerall = time >= 8 && anim = 100
+triggerall = time >= 5 && anim = 100
 trigger1 = !AIlevel && command != "holdfwd"
 trigger2 = AIlevel && p2dist x < 80
 value = 101
@@ -1662,6 +1662,19 @@ ctrl = 1
 
 ;========================< BACK DASH >==========================
 ; Back Dash
+
+[State 100, AR run aura]
+type = helper
+trigger1 = anim = 100 && time >= 3 && !numhelper(6002)
+helpertype = normal
+stateno = 6002
+ID = 6002
+name = "LSSJ Aura"
+postype = p1
+size.xscale = 0.5
+size.yscale = 0.5
+ownpal = 1
+
 [Statedef 105]
 type = A
 movetype = I
@@ -4020,65 +4033,62 @@ var(6)=0
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 1
-;var(2) = 107	;CHANGE THIS LINE
-var(2) = 113	;CHANGE THIS LINE
+var(2) = 112
 [State 5900, Character Palette 2 (MK)]
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 2
-var(2) = 8	;CHANGE THIS LINE
+var(2) = 113
 [State 5900, Character Palette 3 (HK)]
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 3
-var(2) = 46	;CHANGE THIS LINE
+var(2) = 0
 [State 5900, Character Palette 4 (LP)]
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 4
-;var(2) = 1	;CHANGE THIS LINE
-var(2) = 112	;CHANGE THIS LINE
+var(2) = 0
 [State 5900, Character Palette 5 (MP)]
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 5
-var(2) = 110	;CHANGE THIS LINE
+var(2) = 0
 [State 5900, Character Palette 6 (HP)]
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 6
-var(2) = 70	;CHANGE THIS LINE
+var(2) = 0
 [State 5900, Character Palette 7 (start + LK)]
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 7
-var(2) = 111	;CHANGE THIS LINE
+var(2) = 0
 [State 5900, Character Palette 8 (start + MK)]
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 8
-var(2) = 16	;CHANGE THIS LINE
+var(2) = 0
 [State 5900, Character Palette 9 (start + HK)]
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 9
-var(2) = 9	;CHANGE THIS LINE
+var(2) = 0
 [State 5900, Character Palette 10 (start + LP)]
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 10
-var(2) = 60	;CHANGE THIS LINE
+var(2) = 0
 [State 5900, Character Palette 11 (start + MP)]
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 11
-var(2) = 52	;CHANGE THIS LINE
+var(2) = 0
 [State 5900, Character Palette 12 (start + HP)]
 type = VarSet
 triggerall = !roundsexisted && matchno = 1
 trigger1 = PalNo = 12
-var(2) = 31	;CHANGE THIS LINE
-
+var(2) = 0
 [State -2, Energy Color - Super Saiyan Rosé]
 type = varset
 trigger1 = var(2)=17||var(2)=20||var(2)=54||var(2)=9||(var(2)=[30,31])||var(2)=35||var(2)=26||var(2)=37||(var(2)=[44,46])||(var(2)=103)||(var(2)=[50,51])||(var(2)=[72,77])||(var(2)=[82,85])||(var(2)=97)||(var(2)=[100,101])||(var(2)=92)||(var(2)=109)||(var(2)=105)||(var(2)=107)
@@ -4146,6 +4156,7 @@ var(6)=1
 
 [State 5900, Palette]
 type = remappal
+triggerall = var(2) > 0
 trigger1 = !roundsexisted && roundno = 1
 source = 1, 1
 dest = 1, var(2)
@@ -4161,8 +4172,32 @@ value = 5901
 [Statedef -2]
 
 
-;Abstract Reordered: Broly hyper armor - heavies, launcher, big specials and his grabs absorb one hit
-;(costs 6% of max life, no hit reaction) until the move connects. Supers go through it, and it needs 2 seconds to come back. var(60) = armor already spent this move.
+;Abstract Reordered: Broly armor - only Lariat Express (1200, EX 1210) absorbs one hit
+;(costs 6% of max life, no hit reaction) until it connects. Supers and bursts go through it, and it needs 2 seconds to come back. var(60) = armor already spent this move.
+;br_burst = 1 while an opponent is bursting: armor and all his invincible carries switch off.
+[State -2, AR opponent bursting reset]
+type = MapSet
+trigger1 = 1
+map = "br_burst"
+value = 0
+ignorehitpause = 1
+
+[State -2, AR opponent bursting]
+type = MapSet
+triggerall = numenemy > 0
+trigger1 = (enemy(0), map(_ar_bursting)) = 1
+map = "br_burst"
+value = 1
+ignorehitpause = 1
+
+[State -2, AR opponent bursting 2]
+type = MapSet
+triggerall = numenemy > 1
+trigger1 = (enemy(1), map(_ar_bursting)) = 1
+map = "br_burst"
+value = 1
+ignorehitpause = 1
+
 [State -2, AR EX stomp uses back when the combo ends]
 type = MapSet
 triggerall = !IsHelper
@@ -4181,10 +4216,8 @@ ignorehitpause = 1
 [State -2, AR armor]
 type = HitOverride
 triggerall = RoundState = 2 && var(60) = 0 && !MoveContact
-triggerall = map(br_armcd) <= 0
-trigger1 = StateNo = 210 || StateNo = 240 || StateNo = 255 || StateNo = 270
-trigger2 = StateNo = 1100 || StateNo = 1200 || StateNo = 1300 || StateNo = 1400 || StateNo = 1450 || StateNo = 1500
-trigger3 = StateNo = 7770 || StateNo = 7771 || StateNo = 7772
+triggerall = map(br_armcd) <= 0 && map(br_burst) = 0
+trigger1 = StateNo = 1200 || StateNo = 1210
 attr = SCA, NA, SA, NP, SP
 slot = 3
 stateno = 0
@@ -4353,6 +4386,7 @@ type = remappal
 triggerall = var(2) != 31 && var(2) != 52 && var(2) != 70 && var(2) != [112,113]
 triggerall=numenemy && (var(2)=[1,118])
 trigger1=var(2)&&!numhelper(256)&&matchno=1&&roundno=1
+triggerall = var(2) > 0
 trigger1=enemy,authorname="Mr.Ansatsuken"&&enemy,name="Broly"&&enemy,var(2)=var(2)
 source = 1, 1
 dest = 1, Ifelse(teamside!=1 && enemynear,Numhelper(256)=0,enemy,var(2)+teamside,var(2))
@@ -4401,39 +4435,46 @@ trigger1 = (var(2)!=[4,8])&&(var(2)!=[32,33])&&var(2)!=16&&var(2)!=18&&(var(2)!=
 trigger1 = (var(2)!=15)&&(var(2)!=[21,23])&&var(2)!=19&&var(2)!=27&&(var(2)!=[29,30])&&(var(2)!=34)&&(var(2)!=36)&&(var(2)!=[47,48])&&(var(2)!=[52,53])&&(var(2)!=61)&&(var(2)!=65)&&(var(2)!=[78,79])&&(var(2)!=86)&&(var(2)!=95)&&(var(2)!=96)&&(var(2)!=106)&&(var(2)!=107)
 var(44)= 0
 
+;aura and energy follow the chosen colour: 0 green, 1 pink, 2 blue, 3 gold
+[State -2, AR energy colour per slot]
+type = VarSet
+trigger1 = 1
+var(44) = ifelse(PalNo = 3, 3, ifelse(PalNo = 4, 2, ifelse(PalNo = 5, 2, ifelse(PalNo = 6, 1, ifelse(PalNo = 9, 3, ifelse(PalNo = 10, 1, ifelse(PalNo = 11, 3, ifelse(PalNo = 12, 1, 0))))))))
+ignorehitpause = 1
+
 [State -3, Energy Color]
 type = remappal
-trigger1 = numhelper(256)
+trigger1 = 1
 source = 4050, 35
 dest = 4050, ifelse(var(44)=1,1,ifelse(var(44)=2,2,ifelse(var(44)=3,10,35)))
 [State -3, Energy Color]
 type = remappal
-trigger1 = numhelper(256)
+trigger1 = 1
 source = 4050, 27
 dest = 4050, ifelse(var(44)=1,4,ifelse(var(44)=2,5,ifelse(var(44)=3,11,27)))
 [State -3, Energy Color]
 type = remappal
-trigger1 = numhelper(256)
+trigger1 = 1
 source = 4050, 32
 dest = 4050, ifelse(var(44)=1,4,ifelse(var(44)=2,5,ifelse(var(44)=3,11,32)))
 [State -3, Energy Color]
 type = remappal
-trigger1 = numhelper(256)
+trigger1 = 1
 source = 4050, 59
 dest = 4050, ifelse(var(44)=1,56,ifelse(var(44)=2,58,ifelse(var(44)=3,54,59)))
 [State -3, Energy Color]
 type = remappal
-trigger1 = numhelper(256)
+trigger1 = 1
 source = 4050, 4
 dest = 4050, ifelse(var(44)=1,1,ifelse(var(44)=2,2,ifelse(var(44)=3,5,4)))
 [State -3, Energy Color]
 type = remappal
-trigger1 = numhelper(256)
+trigger1 = 1
 source = 4050, 3
 dest = 4050, ifelse(var(44)=1,10,ifelse(var(44)=2,10,ifelse(var(44)=3,7,3)))
 [State -3, Energy Color]
 type = remappal
-trigger1 = numhelper(256)
+trigger1 = 1
 source = 4050, 29
 dest = 4050, ifelse(var(44)=1,20,ifelse(var(44)=2,7,ifelse(var(44)=3,10,29)))
 
@@ -4640,7 +4681,7 @@ ignorehitpause = 1
 ;hits 1-2 full, then 10% less per hit in the combo (down to 35%)
 type = attackmulset
 trigger1 = 1
-value = fvar(12) / ifelse(stateno = [3000,3499], 0.75, ifelse(stateno = [3500,3999], 0.8, 1)) * 0.85 * ifelse(numenemy, ifelse(enemynear,movetype = H, ifelse(enemynear,gethitvar(hitcount) <= 2, 1, ifelse(1 - 0.1 * (enemynear,gethitvar(hitcount) - 2) < 0.35, 0.35, 1 - 0.1 * (enemynear,gethitvar(hitcount) - 2))), 1), 1)
+value = fvar(12) / ifelse(stateno = [3000,3499], 0.75, ifelse(stateno = [3500,3999], 0.8, 1)) * 0.85 * ifelse(numenemy, ifelse(enemynear,movetype = H, ifelse(enemynear,gethitvar(hitcount) <= 3, 1, ifelse(1 - 0.08 * (enemynear,gethitvar(hitcount) - 3) < 0.35, 0.35, 1 - 0.08 * (enemynear,gethitvar(hitcount) - 3))), 1), 1)
 ignorehitpause = 1
 
 [State -2, Free Juggling]
@@ -4738,14 +4779,14 @@ ignorehitpause = 1
 	
 [State -2, Defence Levels]
 type = lifeadd
-trigger1 = var(5) && (gethitvar(damage)<life)
+trigger1 = (var(5) = [1, 3]) && (gethitvar(damage)<life)
 trigger1 = gethitvar(hitcount) = 1 && gethitvar(damage)
 value = ceil(ifelse(var(5) = 3, 0.3, ifelse(var(5) = 2, 0.2, 0.1)) * gethitvar(damage))
 kill = 0
 ignorehitpause = 1
 [State -2, Defence Levels]
 type = defencemulset
-trigger1 = var(5)
+trigger1 = (var(5) = [1, 3])
 value = ifelse(var(5) = 3, 0.7, ifelse(var(5) = 2, 0.8, 0.9)) * (const(data.fall.defence_mul) ** gethitvar(fallcount))
 ignorehitpause = 1
 

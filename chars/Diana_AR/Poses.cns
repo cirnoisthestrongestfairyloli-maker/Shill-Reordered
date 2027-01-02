@@ -1,0 +1,280 @@
+; Diana Cavendish, programmed by Ghost Killer/Sir Ghostler, sprited by Shimmering Brony
+; Poses
+
+;=========================================================================
+; Lose Pose
+;=========================================================================
+[StateDef 170]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 170, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 170
+
+[State 170, Round Not Over]
+type = AssertSpecial
+trigger1 = time < 240
+flag = roundnotover
+
+;=========================================================================
+; Win Pose Decider
+;=========================================================================
+[StateDef 180]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 180, Round Not Over]
+type = AssertSpecial
+trigger1 = 1
+flag = roundnotover
+
+[State 180, Assist Win Pose]
+type = Helper
+trigger1 = 1
+name = "Assist Win Pose"
+id = cond((var(30) = 0), 6050, cond((var(30) = 1), 6150, 6250))
+stateno = cond((var(30) = 0), 6050, cond((var(30) = 1), 6150, 6250))
+postype = p1
+ownpal = 1
+persistent = 0
+[State 180, Assist Win Pose]
+type = Helper
+trigger1 = var(30) = [0, 1]
+name = "Assist Win Pose"
+id = cond((var(30) = 0), 6150, 6050)
+stateno = cond((var(30) = 0), 6150, 6050)
+postype = p1
+ownpal = 1
+persistent = 0
+
+[State 180, Change State]
+type = ChangeState
+trigger1 = command = "hold_x" || command = "hold_y" || command = "hold_z"
+value = 181
+[State 180, Change State]
+type = ChangeState
+trigger1 = command = "hold_a" || command = "hold_b" || command = "hold_c"
+value = 182
+[State 180, Change State]
+type = ChangeState
+trigger1 = 1
+value = 181 + random % 2
+
+;=========================================================================
+; Win Pose 1
+;=========================================================================
+[StateDef 181]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 181, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 181
+
+[State 181, Round Not Over]
+type = AssertSpecial
+trigger1 = time < 240
+flag = roundnotover
+
+;=========================================================================
+; Win Pose 2
+;=========================================================================
+[StateDef 182]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 182, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 182
+
+[State 182, Voice]
+type = PlaySnd
+trigger1 = animelem = 4
+value = 50182, 0
+volumescale = 100
+channel = 0
+
+[State 182, Round Not Over]
+type = AssertSpecial
+trigger1 = time < 240
+flag = roundnotover
+
+;=========================================================================
+; Intro Pose Decider
+;=========================================================================
+[StateDef 190]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 190, Change State]
+type = ChangeState
+trigger1 = 1
+value = 191
+
+;=========================================================================
+; Intro Pose
+;=========================================================================
+[StateDef 191]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 191, Set Variable]
+type = VarSet
+trigger1 = !time
+var(1) = ceil(pos x)
+
+[State 191, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 191
+[State 191, Change Animation Frame]
+type = ChangeAnim
+trigger1 = pos x = var(1) && (animelemtime(2) > 0 && animelemtime(22) < 0)
+value = 191
+elem = 22
+[State 191, Change Animation Frame]
+type = ChangeAnim
+trigger1 = pos y + vel y > 0 && (animelemtime(27) > 0 && animelemtime(37) < 0)
+value = 191
+elem = 37
+
+[State 191, Voice]
+type = PlaySnd
+trigger1 = animelem = 22 && random % 3
+value = 50200, 0 + random % 2
+volumescale = 100
+channel = 0
+[State 191, Sound]
+type = PlaySnd
+trigger1 = animelem = 22
+value = 40, 0
+volumescale = 100
+channel = 5
+[State 191, Sound]
+type = PlaySnd
+trigger1 = animelem = 37
+value = 52, 0
+volumescale = 100
+channel = 4
+
+[State 191, Particle Effect]
+type = Explod
+trigger1 = animelemtime(22) < 0 && timemod = 6, 1
+anim = 10000
+pos = -50, -8
+vel = -2.5, 0
+postype = p1
+sprpriority = 0
+ownpal = 1
+[State 191, Intro Pose Effect]
+type = Helper
+trigger1 = animelem = 22
+name = "Intro Pose Effect"
+id = 11000
+stateno = 11000
+pos = -2, -16
+postype = p1
+ownpal = 1
+persistent = 0
+[State 191, Particle Effect]
+type = Explod
+trigger1 = animelemtime(22) > 0 && animelemtime(25) < 0 && timemod = 4, 1
+anim = 10000
+pos = 0, 0
+postype = p1
+sprpriority = 0
+ownpal = 1
+
+[State 191, Screen Bound]
+type = ScreenBound
+trigger1 = 1
+value = 0
+movecamera = 0, 0
+[State 191, Set Position]
+type = PosSet
+trigger1 = !time
+x = -200 * facing
+y = -100
+[State 191, Set Velocity]
+type = VelSet
+trigger1 = animelem = 2 || animelem = 22
+x = cond((animelem = 2), 2.5, 0)
+y = cond((animelem = 2), 0, -8)
+[State 191, Increment Velocity]
+type = VelAdd
+trigger1 = animelemtime(22) > 0 && animelemtime(37) < 0
+y = 0.54296875
+[State 191, Set State Type]
+type = StateTypeSet
+trigger1 = animelem = 37
+statetype = S
+[State 191, Set Velocity]
+type = VelSet
+trigger1 = animelem = 37
+x = 0
+y = 0
+[State 191, Set Position]
+type = PosSet
+trigger1 = animelem = 37
+x = var(1)
+y = 0
+
+[State 191, Introduction]
+type = AssertSpecial
+trigger1 = 1
+flag = intro
+
+[State 191, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+
+;=========================================================================
+; Taunt Pose
+;=========================================================================
+[StateDef 195]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+velset = 0, 0
+sprpriority = 1
+
+[State 195, Change Animation]
+type = ChangeAnim
+trigger1 = !time
+value = 195
+
+[State 195, Change State]
+type = ChangeState
+trigger1 = !animtime
+value = 0
+ctrl = 1

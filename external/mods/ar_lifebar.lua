@@ -12,6 +12,91 @@ local ORANGE = 5                                   -- group 20 of the gauge art:
 local sff, anims = nil, {}
 local reported = false
 
+-- counter hit / Last Stand art (built by build_art.py): 1,0-2 words; 100+n red cut-outs of the bar portraits, half size.
+-- FACE: character name -> n. A character missing here gets the shape all portraits share (n = 0).
+local FX = 'data/AbstractReordered/ar_fightfx.sff'
+local FACE = {
+	["Haruhi Suzumiya"] = 1,
+	["Black Z2"] = 2,
+	["SSJ Vegeta Z2"] = 3,
+	["Broly"] = 4,
+	["Jotaro Kujo"] = 5,
+	["dio"] = 6,
+	["Giorno Giovanna"] = 7,
+	["Avdul"] = 8,
+	["johnny"] = 9,
+	["Diavolo"] = 10,
+	["Rohan Kishibe"] = 11,
+	["Ichigo Kurosaki"] = 12,
+	["Kumagawa Misogi"] = 13,
+	["kaname madoka"] = 14,
+	["Akemi-Homura"] = 15,
+	["miki sayaka"] = 16,
+	["Kamijou Touma"] = 17,
+	["Index (John's Pen)"] = 18,
+	["kuroko_s"] = 19,
+	["Shana_K"] = 20,
+	["Taiga_K"] = 21,
+	["Rentaro_K"] = 22,
+	["Kuroyukihime_K"] = 23,
+	["Emi_K"] = 24,
+	["Kirino_K"] = 25,
+	["Atsuko Kagari"] = 26,
+	["Angel"] = 27,
+	["ZSAoko"] = 28,
+	["ZSShiki"] = 29,
+	["CURE BLACK"] = 30,
+	["Alucard"] = 31,
+	["Reimu_RP"] = 32,
+	["Youmu_RP"] = 33,
+	["Mokou_RP"] = 34,
+	["Yuuka_RP"] = 35,
+	["Sumireko_THIZ"] = 36,
+	["Sanae_RP"] = 37,
+	["Remilia_RP"] = 38,
+	["Sailor Moon"] = 39,
+	["Sailor Mercury"] = 40,
+	["Panty Anarchy"] = 41,
+	["Stocking Anarchy"] = 42,
+	["Ryuko Matoi"] = 43,
+	["Satsuki Kiryuin"] = 44,
+	["Weiss Schnee"] = 45,
+	["Batman"] = 46,
+	["Shin Akuma"] = 47,
+	["Alex"] = 48,
+	["Terry Bogard"] = 49,
+	["Iori Yagami"] = 50,
+	["Akira Kazama"] = 51,
+	["sol"] = 52,
+	["Makunouchi Ippo"] = 53,
+	["Ragna"] = 54,
+	["Hazama"] = 55,
+	["Bullet"] = 56,
+	["Izayoi"] = 57,
+	["Mario"] = 58,
+	["Luigi"] = 59,
+	["Sonic"] = 60,
+	["Shadow"] = 61,
+	["Osaka"] = 62,
+	["BattlerBeatrice"] = 63,
+	["Diana Cavendish"] = 64}
+arFace = FACE      -- also read by ar_superko.lua
+local NO_TAG_FACE = {}      -- characters without 9000,26 (none now)
+local fx, fxAnims = nil, {}
+local beat = {0, 0}
+
+local function fxAnim(g, i, key)
+	local k = g .. ',' .. i .. ',' .. key
+	if fxAnims[k] == nil then
+		local a = animNew(fx, g .. ',' .. i .. ', 0,0, -1')
+		animSetLocalcoord(a, 1280, 720)
+		animSetLayerno(a, 1)
+		animUpdate(a)
+		fxAnims[k] = a
+	end
+	return fxAnims[k]
+end
+
 local function anim(g, i, key)
 	local k = g .. ',' .. i .. ',' .. key
 	if anims[k] == nil then
@@ -50,10 +135,13 @@ local function read(pn)
 			ready = (map('_ar_ready') or 0) > 0, queued = (map('_ar_queued') or 0) > 0}
 	end
 	return {
+		name = name(), alive = life() > 0,
+		cntT = map('_ar_cntt') or 0, cntBig = (map('_ar_cntbig') or 0) > 0,
+		last = (map('_ar_last') or 0) > 0, lastT = map('_ar_lastt') or 0,
 		tag = tag,
 		dbgSeen = map('ar_dbg_seen') or 0, dbgInfo = map('ar_dbg_info') or 0,
 		burst = (map('ar_bhas') or 0) > 0, cd = (map('_ar_burstused') or 0) > 0 and 4500 or 0,
-		label = math.floor(map('ar_mlabel') or 0), meter = map('ar_meter') or 0,
+		label = math.floor(map('ar_mlabel') or 0), meter = map('ar_meter') or 0, meter2 = map('ar_meter2') or 0,
 		w = screenWidth(), h = screenHeight(),
 	}
 end
@@ -88,8 +176,16 @@ local function pill(base, side, ok, left, total, x, y, s)
 	end
 end
 
+-- the words slam in, hold, then slide out
+local function slam(t, total)
+	local age = total - t
+	if age < 6 then return 1.7 - 0.7 * age / 6 end
+	return 1
+end
+
 local function tick()
 	local state = roundState()
+	fx = fx or sffNew(FX)      -- loaded with the first round intro, not in the middle of a fight
 	if state < 2 or state > 3 then return end
 	local old = id()
 	local p = {read(1), read(2)}
@@ -104,6 +200,28 @@ local function tick()
 			local function place(x, w)
 				if side == 2 then x = 1280 - x - w end
 				return left + x * s
+			end
+			-- Last Stand: the portrait pulses red, about twice a second
+			if d.last and d.alive then
+				beat[side] = beat[side] + 1
+				local n = FACE[d.name] or 0
+				if not (d.tag and NO_TAG_FACE[n]) then
+					local a = fxAnim(100 + n, (d.tag and 2 or 0) + side - 1, side)
+					local k = math.floor(20 + 150 * (0.5 - 0.5 * math.cos(beat[side] * 2 * math.pi / 32)))
+					animSetAlpha(a, k, 256 - k)
+					draw(a, side == 1 and left or left + 735 * s, 0, 2 * s)
+				end
+			else
+				beat[side] = 0
+			end
+			if d.lastT > 0 then
+				local z = slam(d.lastT, 110) * s
+				draw(fxAnim(1, 2, side), left + (side == 1 and 250 or 1030) * s, 225 * s, z)
+			end
+			-- counter hit: shown on the side of the player who landed it
+			if d.cntT > 0 then
+				local z = slam(d.cntT, 55) * (d.cntBig and 1 or 0.7) * s
+				draw(fxAnim(1, d.cntBig and 1 or 0, side), left + (side == 1 and 1030 or 250) * s, 330 * s, z)
 			end
 			if d.tag then
 				local tg = d.tag
@@ -134,7 +252,22 @@ local function tick()
 				local image = (d.label - 1) * 2 + (side - 1)
 				draw(anim(2, image, side), x, y, s)
 				local ratio = math.max(0, math.min(1, d.meter / 1000))
-				if ratio > 0 then
+				if d.label == 44 then
+					-- Battler and Beatrice: blue half (his) from the near end, red half (hers) from the middle
+					for k, part in ipairs({{0, math.min(0.5, ratio)}, {0.5, math.max(0, math.min(0.5, d.meter2 / 1000))}}) do
+						if part[2] > 0 then
+							local x1, x2
+							if side == 1 then
+								x1 = x + (BAR_X + BAR_W * part[1]) * s
+								x2 = x1 + BAR_W * part[2] * s
+							else
+								x2 = x + (TAB_W - BAR_X - BAR_W * part[1]) * s
+								x1 = x2 - BAR_W * part[2] * s
+							end
+							draw(anim(3, image, side .. 'half' .. k), x, y, s, {math.floor(x1), math.floor(y), math.ceil(x2), math.ceil(y + 31 * s)})
+						end
+					end
+				elseif ratio > 0 then
 					local x1, x2
 					if side == 1 then
 						x1 = x + BAR_X * s

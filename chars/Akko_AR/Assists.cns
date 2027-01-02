@@ -1270,13 +1270,20 @@ type = VelSet
 trigger1 = vel x < 0
 x = 0
 
+[State 6200, Opponent Was Picked Up]
+type = MapSet
+trigger1 = cond((numtarget), (target, stateno = 1215), 0)
+map = "ur_up"
+value = 1
+ignorehitpause = 1
+
 [State 6200, Hit 1]
 type = HitDef
 triggerall = cond((!var(14)), 1, cond((var(13)), 1, 0))
 trigger1 = animelem = 2
 ;--------------------------------------------
 attr =		S, NA
-hitflag =		MAF
+hitflag =		MAFD
 guardflag =		M
 id =		6200
 ;--------------------------------------------
@@ -1305,6 +1312,8 @@ guard.slidetime =	35
 ground.velocity =	-4
 guard.velocity =	-4
 air.velocity =	-2.5, -6.5
+down.velocity =	-4, 0
+down.hittime =	35
 ground.cornerpush.veloff = 0
 yaccel = 0.6
 ;--------------------------------------------
@@ -1314,6 +1323,7 @@ fall.recover = 0
 fall.recovertime = 120
 forcenofall = 0
 ;--------------------------------------------
+p2stateno = cond((p2statetype = L), 1215, -1)   ;Abstract Reordered: picks a downed opponent up
 p2facing = 1
 guard.kill = 0
 sprpriority = 11
@@ -1328,7 +1338,7 @@ triggerall = cond((!var(14)), 1, cond((var(13)), 1, 0))
 trigger1 = animelem = 11
 ;--------------------------------------------
 attr =		S, NA
-hitflag =		MAF
+hitflag =		MAFD
 guardflag =		M
 id =		6201
 ;--------------------------------------------
@@ -1357,6 +1367,8 @@ guard.slidetime =	35
 ground.velocity =	-4
 guard.velocity =	-4
 air.velocity =	-2.5, -6.5
+down.velocity =	-4, 0
+down.hittime =	35
 ground.cornerpush.veloff = 0
 yaccel = 0.6
 ;--------------------------------------------
@@ -1366,6 +1378,7 @@ fall.recover = 0
 fall.recovertime = 120
 forcenofall = 0
 ;--------------------------------------------
+p2stateno = cond((p2statetype = L), 1215, -1)   ;Abstract Reordered: picks a downed opponent up
 p2facing = 1
 guard.kill = 0
 sprpriority = 11
@@ -1377,6 +1390,7 @@ envshake.freq = 128
 [State 6200, Hit 3]
 type = HitDef
 triggerall = cond((!var(14)), 1, cond((var(13)), 1, 0)) && root, var(17) < 3
+triggerall = !map(ur_up)
 trigger1 = animelem = 17
 ;--------------------------------------------
 attr =		A, NA
@@ -1427,12 +1441,92 @@ envshake.time = 5
 envshake.ampl = 2
 envshake.freq = 128
 
+[State 6200, Hit 3 After A Pick Up]
+type = HitDef
+triggerall = cond((!var(14)), 1, cond((var(13)), 1, 0)) && root, var(17) < 3
+triggerall = map(ur_up)
+trigger1 = animelem = 17
+;--------------------------------------------
+attr =		A, NA
+hitflag =		MAF
+guardflag =		M
+id =		6202
+;--------------------------------------------
+damage =		floor(28 * root, fvar(1)), 0
+getpower =		cond((!movecontact), 100, 0), cond((!movecontact), 100, 0)
+givepower =		cond((!movecontact), 25, 0), cond((!movecontact), 25, 0)
+;--------------------------------------------
+pausetime =		0, 11
+guard.pausetime =	0, 11
+;--------------------------------------------
+hitsound =		-1 + 0 * (var(18) := 400)
+guardsound =	-1 + 0 * (var(19) := 200)
+sparkno =		-1 + 0 * (var(20) := 12002)
+guard.sparkno =	-1 + 0 * (var(21) := 12500)
+sparkxy =		0 * (var(23) := 130), 0 * (var(24) := -35)
+;--------------------------------------------
+animtype =		hard
+ground.type =	low
+;--------------------------------------------
+ground.hittime =	35
+ground.slidetime =	35
+air.hittime =		35
+guard.hittime =	35
+guard.slidetime =	35
+;--------------------------------------------
+ground.velocity =	-4
+guard.velocity =	-4
+air.velocity =	-2.5, -6.5
+ground.cornerpush.veloff = 0
+yaccel = 0.6
+;--------------------------------------------
+fall = 0
+air.fall = 1
+fall.recover = 0
+fall.recovertime = 120
+forcenofall = 0
+;--------------------------------------------
+p2facing = 1
+guard.kill = 0
+sprpriority = 11
+;--------------------------------------------
+envshake.time = 5
+envshake.ampl = 2
+envshake.freq = 128
+
 ;========================< Ursula Assist End >========================
 
 [State 6200, Change State]
 type = ChangeState
 trigger1 = (animelemtime(17) > 0 && pos y + vel y > 0) || (animelemtime(16) < 0 && root, movetype = H)
 value = 6205
+
+;=========================================================================
+; Target (1215): Abstract Reordered, Ursula picks a downed opponent up
+;=========================================================================
+[StateDef 1215]
+type = S
+movetype = H
+physics = N
+ctrl = 0
+velset = 0, 0
+
+[State 1215, On The Feet]
+type = PosSet
+trigger1 = !time
+y = 0
+[State 1215, No Fall]
+type = HitFallSet
+trigger1 = 1
+value = 0
+[State 1215, Hit Animation]
+type = ChangeAnim
+trigger1 = !time && selfanimexist(5000)
+value = 5000
+[State 1215, Own Stand Hit]
+type = SelfState
+trigger1 = hitshakeover
+value = 5001
 
 ;=========================================================================
 ; Ursula Assist Depart

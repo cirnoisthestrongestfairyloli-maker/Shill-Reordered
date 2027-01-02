@@ -434,13 +434,16 @@ value = 2100
 triggerall = roundstate = 2
 triggerall = power >= 500   ;Abstract Reordered: EX = half a bar
 triggerall = command = "ExUppercut"
-triggerall = statetype != A
 trigger1 = ctrl || ((stateno = 100 && time >= 8) || stateno = 101)
 ; Normals
 trigger2 = (stateno = [200, 499]) || (stateno = [700, 799])
 trigger2 = movecontact
 ; Specials
-trigger3 = (stateno = 1000 && animelemtime(6) > 0) || (stateno = 1100 && movecontact) || ((stateno = [1200, 1205]) && movecontact)
+trigger3 = statetype != A && ((stateno = 1000 && animelemtime(6) > 0) || (stateno = 1100 && movecontact) || ((stateno = [1200, 1205]) && movecontact))
+; Abstract Reordered: in the air too (jump, float, air dash, and out of air normals that touch)
+trigger4 = (stateno = 60 && time >= 8) || stateno = 110
+trigger5 = ((stateno = [600, 699]) || stateno = 710) && movecontact
+
 [State -1, Ex Fireball]
 type = ChangeState
 value = 2000
@@ -471,11 +474,14 @@ type = ChangeState
 value = 1100
 triggerall = roundstate = 2
 triggerall = command = "Uppercut_a" || command = "Uppercut_b" || command = "ExUppercut"
-triggerall = statetype != A
 trigger1 = ctrl || ((stateno = 100 && time >= 8) || stateno = 101)
 ; Normals
 trigger2 = (stateno = [200, 499]) || (stateno = [700, 799])
 trigger2 = movecontact
+; Abstract Reordered: in the air too (jump, float, air dash, and out of air normals that touch)
+trigger3 = (stateno = 60 && time >= 8) || stateno = 110
+trigger4 = ((stateno = [600, 699]) || stateno = 710) && movecontact
+
 [State -1, Fireball]
 type = ChangeState
 value = 1000

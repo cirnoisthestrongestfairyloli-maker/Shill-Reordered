@@ -41,11 +41,11 @@ hitflag =		MAF
 guardflag =		MA
 id =		200
 ;--------------------------------------------
-damage =		floor(30 * fvar(1)), 0
+damage =		floor(22 * fvar(1)), 0
 getpower =		40, 40
 givepower =		10, 10
 ;--------------------------------------------
-pausetime =		7, 7
+pausetime =		10, 10
 guard.pausetime =	7, 7
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 300)
@@ -142,11 +142,11 @@ hitflag =		MAF
 guardflag =		MA
 id =		210
 ;--------------------------------------------
-damage =		floor(55 * fvar(1)), 0
+damage =		floor(40 * fvar(1)), 0
 getpower =		60, 60
 givepower =		15, 15
 ;--------------------------------------------
-pausetime =		9, 9
+pausetime =		13, 13
 guard.pausetime =	9, 9
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 310)
@@ -258,11 +258,11 @@ hitflag =		MAF
 guardflag =		M
 id =		220
 ;--------------------------------------------
-damage =		floor(90 * fvar(1)), 0
+damage =		floor(60 * fvar(1)), 0
 getpower =		80, 80
 givepower =		20, 20
 ;--------------------------------------------
-pausetime =		11, 11
+pausetime =		15, 15
 guard.pausetime =	11, 11
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 320)
@@ -425,11 +425,11 @@ hitflag =		MAF
 guardflag =		LA
 id =		400
 ;--------------------------------------------
-damage =		floor(30 * fvar(1)), 0
+damage =		floor(22 * fvar(1)), 0
 getpower =		40, 40
 givepower =		10, 10
 ;--------------------------------------------
-pausetime =		7, 7
+pausetime =		10, 10
 guard.pausetime =	7, 7
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 300)
@@ -518,11 +518,11 @@ hitflag =		MAF
 guardflag =		MA
 id =		410
 ;--------------------------------------------
-damage =		floor(55 * fvar(1)), 0
+damage =		floor(40 * fvar(1)), 0
 getpower =		60, 60
 givepower =		15, 15
 ;--------------------------------------------
-pausetime =		9, 9
+pausetime =		13, 13
 guard.pausetime =	9, 9
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 210)
@@ -636,11 +636,11 @@ hitflag =		MAF
 guardflag =		M
 id =		420
 ;--------------------------------------------
-damage =		floor(90 * fvar(1)), 0
+damage =		floor(60 * fvar(1)), 0
 getpower =		80, 80
 givepower =		20, 20
 ;--------------------------------------------
-pausetime =		11, 11
+pausetime =		15, 15
 guard.pausetime =	11, 11
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 220)
@@ -803,11 +803,11 @@ hitflag =		MAF
 guardflag =		HA
 id =		600
 ;--------------------------------------------
-damage =		floor(30 * fvar(1)), 0
+damage =		floor(22 * fvar(1)), 0
 getpower =		40, 40
 givepower =		10, 10
 ;--------------------------------------------
-pausetime =		7, 7
+pausetime =		10, 10
 guard.pausetime =	7, 7
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 300)
@@ -895,11 +895,11 @@ hitflag =		MAF
 guardflag =		HA
 id =		610
 ;--------------------------------------------
-damage =		floor(55 * fvar(1)), 0
+damage =		floor(40 * fvar(1)), 0
 getpower =		60, 60
 givepower =		15, 15
 ;--------------------------------------------
-pausetime =		9, 9
+pausetime =		13, 13
 guard.pausetime =	9, 9
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 210)
@@ -980,11 +980,11 @@ hitflag =		MAF
 guardflag =		HA
 id =		620
 ;--------------------------------------------
-damage =		floor(90 * fvar(1)), 0
+damage =		floor(60 * fvar(1)), 0
 getpower =		80, 80
 givepower =		20, 20
 ;--------------------------------------------
-pausetime =		11, 11
+pausetime =		15, 15
 guard.pausetime =	11, 11
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 320)
@@ -1080,11 +1080,11 @@ hitflag =		MAFD
 guardflag =		LA
 id =		700
 ;--------------------------------------------
-damage =		floor(95 * fvar(1)), 0
+damage =		floor(60 * fvar(1)), 0
 getpower =		80, 80
 givepower =		20, 20
 ;--------------------------------------------
-pausetime =		11, 11
+pausetime =		15, 15
 guard.pausetime =	11, 11
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 220)
@@ -1173,11 +1173,11 @@ hitflag =		MAF
 guardflag =		HA
 id =		710
 ;--------------------------------------------
-damage =		floor(60 * fvar(1)), 0
+damage =		floor(38 * fvar(1)), 0
 getpower =		80, 80
 givepower =		20, 20
 ;--------------------------------------------
-pausetime =		11, 11
+pausetime =		15, 15
 guard.pausetime =	11, 11
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 220)
@@ -1247,6 +1247,21 @@ type = VelAdd
 trigger1 = hitshakeover
 y = gethitvar(yaccel)
 
+; Abstract Reordered: two ground bounces per combo (map ak_gb on the victim, cleared in ar_combo_scaling.zss), then a plain knockdown
+[State 715, No Third Bounce]
+type = HitFallSet
+trigger1 = hitshakeover && (pos y + vel y > 0) && map(ak_gb) >= 2
+value = 1
+yvel = 0
+[State 715, No Third Bounce]
+type = PosSet
+trigger1 = hitshakeover && (pos y + vel y > 0) && map(ak_gb) >= 2
+y = 0
+[State 715, No Third Bounce]
+type = SelfState
+trigger1 = hitshakeover && (pos y + vel y > 0) && map(ak_gb) >= 2
+value = 5100
+
 [State 715, Change State]
 type = ChangeState
 trigger1 = hitshakeover && (pos y + vel y > 0)
@@ -1262,6 +1277,12 @@ physics = N
 ctrl = 0
 velset = 0, 0
 sprpriority = 0
+
+[State 716, Count The Bounce]
+type = MapAdd
+trigger1 = !time
+map = "ak_gb"
+value = 1
 
 [State 716, Change Animation]
 type = ChangeAnim
@@ -1363,11 +1384,11 @@ hitflag =		MAF
 guardflag =		M
 id =		720
 ;--------------------------------------------
-damage =		floor(100 * fvar(1)), 0
+damage =		floor(65 * fvar(1)), 0
 getpower =		80, 80
 givepower =		20, 20
 ;--------------------------------------------
-pausetime =		11, 11
+pausetime =		15, 15
 guard.pausetime =	11, 11
 ;--------------------------------------------
 hitsound =		-1 + 0 * (var(18) := 320)
@@ -1452,4 +1473,4 @@ ownpal = 1
 type = ChangeState
 trigger1 = !animtime
 value = 0
-ctrl = 1
+ctrl = 1

@@ -92,6 +92,8 @@ AR.data = {
 	['emi_ar'] = {n = 77, plate_w = 192, bio_w = 1381, q = 3, vphd = true},
 	['kirino_ar'] = {n = 78, plate_w = 192, bio_w = 1473, q = 3, vphd = true},
 	['akko_ar'] = {n = 79, plate_w = 330, bio_w = 1439, q = 3, vphd = true},
+	['battlerbeatrice_ar'] = {n = 80, plate_w = 328, bio_w = 1657, q = 3, vphd = true},
+	['diana_ar'] = {n = 81, plate_w = 316, bio_w = 1713, q = 3, vphd = true},
 }
 AR.random = {n = 99, plate_w = 185, bio_w = 758}
 AR.timeW = 169
@@ -1496,7 +1498,7 @@ AR.movelistChars = {['remilia_ar'] = true, ['sanae_ar'] = true, ['sumireko_ar'] 
 	['meisaku_ar'] = true, ['stocking_ar'] = true, ['sailor_mercury_ar'] = true, ['cureblack_ar'] = true, ['aoko_ar'] = true,
 	['jotaro_ar'] = true, ['ippo_ar'] = true, ['kamijo_ar'] = true, ['gokublack_ar'] = true, ['vegeta_ar'] = true,
 	['madoka_ar'] = true, ['sayaka_ar'] = true, ['sol_ar'] = true, ['kumagawa_ar'] = true, ['shiki_ar'] = true, ['taiga_ar'] = true, ['panty_ar'] = true,
-	['saitama_ar'] = true, ['dio_ar'] = true, ['ryuko_ar'] = true, ['satsuki_ar'] = true, ['sailor_moon_ar'] = true, ['lilith_ar'] = true, ['mitsuru_ar'] = true, ['giorno_ar'] = true, ['weiss_ar'] = true, ['shana_ar'] = true, ['rentaro_ar'] = true, ['batman_ar'] = true, ['yang_ar'] = true, ['johnny_ar'] = true, ['alucard_ar'] = true, ['youmu_ar'] = true, ['iori_ar'] = true, ['rose_ar'] = true, ['kuroyukihime_ar'] = true, ['mokou_ar'] = true, ['yuuka_ar'] = true, ['eri_ar'] = true, ['avdol_ar'] = true, ['gohan_ar'] = true, ['goku_ar'] = true, ['index_ar'] = true, ['ragna_ar'] = true, ['hazama_ar'] = true, ['bullet_ar'] = true, ['izayoi_ar'] = true, ['celica_ar'] = true, ['diavolo_ar'] = true, ['rohan_ar'] = true, ['mario_ar'] = true, ['osaka_ar'] = true, ['luigi_ar'] = true, ['sonic_ar'] = true, ['shadow_ar'] = true, ['emi_ar'] = true, ['kirino_ar'] = true, ['akko_ar'] = true}
+	['saitama_ar'] = true, ['dio_ar'] = true, ['ryuko_ar'] = true, ['satsuki_ar'] = true, ['sailor_moon_ar'] = true, ['lilith_ar'] = true, ['mitsuru_ar'] = true, ['giorno_ar'] = true, ['weiss_ar'] = true, ['shana_ar'] = true, ['rentaro_ar'] = true, ['batman_ar'] = true, ['yang_ar'] = true, ['johnny_ar'] = true, ['alucard_ar'] = true, ['youmu_ar'] = true, ['iori_ar'] = true, ['rose_ar'] = true, ['kuroyukihime_ar'] = true, ['mokou_ar'] = true, ['yuuka_ar'] = true, ['eri_ar'] = true, ['avdol_ar'] = true, ['gohan_ar'] = true, ['goku_ar'] = true, ['index_ar'] = true, ['ragna_ar'] = true, ['hazama_ar'] = true, ['bullet_ar'] = true, ['izayoi_ar'] = true, ['celica_ar'] = true, ['diavolo_ar'] = true, ['rohan_ar'] = true, ['mario_ar'] = true, ['osaka_ar'] = true, ['luigi_ar'] = true, ['sonic_ar'] = true, ['shadow_ar'] = true, ['emi_ar'] = true, ['kirino_ar'] = true, ['akko_ar'] = true, ['battlerbeatrice_ar'] = true, ['diana_ar'] = true}
 AR.movelistArtX = 1040
 AR.movelistArtY = 712
 AR.movelistArtScale = 1.0

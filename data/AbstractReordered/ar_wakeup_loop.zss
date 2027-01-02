@@ -9,6 +9,12 @@
 #    Weiss's 214 (any strength) is counted per use: the third one in a combo slams the opponent
 #    down into a hard knockdown. Her launcher (4B) out of 214: from the second one in a combo they fall faster.
 # 2b. Superstar Luigi: the opponents cannot press anything from its activation to its last hit.
+# 2c. Counter hits: being hit out of your own attack. More hitstun, the counter itself does not count towards damage
+#    scaling, and the camera punches in on the player who was hit. A strong hit also plays in slow motion.
+# 2d. Last Stand: once per match, in a round that would lose you the match, from 25% life down: meter fills slowly
+#    and your supers scale less (ar_combo_scaling.zss). The words and the red portrait are drawn by ar_lifebar.lua.
+# 2e. Super KO finish: a super that wins the match darkens the stage and zooms in on the loser; ar_superko.lua draws
+#    the winner's close-up while map _ar_sko runs.
 # 3. Grab tech: pressing Y just as you are grabbed breaks the grab and pushes both players apart.
 #===============================================================================
 [StateDef -4]
@@ -201,6 +207,59 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 		notHitBy{attr: SCA; slot: 7; time: 1}
 	}
 
+	# ---------------------------------------------------------- counter hit
+	# _ar_wasAtk = this player was attacking on the frame before. Throws, bursts and hits that kill do not count
+	if map(_ar_cntT) > 0 {
+		map(_ar_cntT) := map(_ar_cntT) - 1;
+	}
+	if alive && moveType = H && map(_ar_wasAtk) = 1 && numEnemy > 0 && !inCustomState && map(_ar_burstHit) != 1 &&
+		getHitVar(guarded) = 0 && getHitVar(hitShakeTime) > 0 {
+		map(_ar_cntT) := 55;
+		# strong: a hard hit or one that launches or knocks down
+		map(_ar_cntBig) := getHitVar(animType) >= 2 || getHitVar(fall);
+		# the damage of the counter hit is left out of the combo's damage scaling
+		map(_ar_comboStartLife) := life;
+		getHitVarSet{hitTime: getHitVar(hitTime) + cond(map(_ar_cntBig) = 1, 10, 5)}
+		if map(_ar_cntBig) = 1 && stateType = A && getHitVar(yVel) < 0 {
+			getHitVarSet{yVel: getHitVar(yVel) - const240p(0.8)}
+		}
+		# supers have their own camera and timing
+		if (enemyNear, map(_ar_super)) != 1 && gameVar(superPauseTime) = 0 && gameVar(pauseTime) = 0 {
+			if map(_ar_cntBig) = 1 {
+				map(_ar_cntSlow) := 24;
+				zoom{scale: 1.35; pos: pos x, (pos y - const240p(55)) * 0.35; lag: 0.6; endLag: 0.85; time: 26; cameraBound: 1; stageBound: 1}
+			} else {
+				zoom{scale: 1.12; pos: pos x * 0.6, (pos y - const240p(55)) * 0.12; lag: 0.6; endLag: 0.8; time: 10; cameraBound: 1; stageBound: 1}
+			}
+		}
+	}
+	# slow motion: every other frame is held. Never on top of a super flash or someone's time stop
+	if map(_ar_cntSlow) > 0 {
+		map(_ar_cntSlow) := map(_ar_cntSlow) - 1;
+		if moveType != H || !alive || gameVar(superPauseTime) > 0 {
+			map(_ar_cntSlow) := 0;
+		} else if gameVar(pauseTime) = 0 {
+			pause{time: 1; moveTime: 0; pauseBG: 0}
+		}
+	}
+	map(_ar_wasAtk) := moveType = A;
+
+	# ---------------------------------------------------------- Last Stand
+	if map(_ar_lastT) > 0 {
+		map(_ar_lastT) := map(_ar_lastT) - 1;
+	}
+	if alive && map(_ar_last) = 0 && life <= lifeMax * 0.25 && numEnemy > 0 && !standby && gameMode != "training" &&
+		!(gameMode = "bossrush" && teamSide = 2) {
+		if enemyNear, decisiveRound {
+			map(_ar_last) := 1;
+			map(_ar_lastT) := 110;
+		}
+	}
+	# one bar in about 25 seconds
+	if alive && map(_ar_last) = 1 && !standby && gameTime % 3 != 0 && gameVar(superPauseTime) = 0 && gameVar(pauseTime) = 0 {
+		powerAdd{value: 1}
+	}
+
 	# ---------------------------------------------------------- tech: brief invincibility
 	# the whole ground tech and the start of an air tech, plus 6 frames; attacking ends it at once
 	if moveType = A {
@@ -253,6 +312,60 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) && roundstate = 2 
 # burst is given back at the start of each round (the block above only runs while a round is being fought)
 ignorehitpause if !ishelper && (roundState < 2 || (gameMode = "training" && moveType != H)) {
 	map(_ar_burstUsed) := 0;
+}
+ignorehitpause if !ishelper && roundState < 2 {
+	map(_ar_last) := 0;
+	map(_ar_lastT) := 0;
+	map(_ar_lastSuper) := 0;
+	map(_ar_cntT) := 0;
+	map(_ar_cntSlow) := 0;
+	map(_ar_wasAtk) := 0;
+}
+
+#===============================================================================
+# Super KO finish
+#===============================================================================
+ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
+	# attacker: remembers a super it paid for until it is free to move again (states under 2000 are EX moves and
+	# Rapid Cancel). For supers whose last hit is not marked as a super attack
+	if map(_ar_supPower) - power >= 900 && stateNo >= 2000 {
+		map(_ar_supT) := 900;
+	} else if map(_ar_supT) > 0 {
+		map(_ar_supT) := map(_ar_supT) - 1;
+		if ctrl {
+			map(_ar_supT) := 0;
+		}
+	}
+	map(_ar_supPower) := power;
+	# loser: on the first frame after dying, was that a super?
+	if alive {
+		map(_ar_deadF) := 0;
+		map(_ar_koSup) := 0;
+		map(_ar_sko) := 0;
+	} else {
+		if map(_ar_deadF) = 0 && numEnemy > 0 {
+			if (getHitVar(attr) = SCA, HA, HT, HP) {
+				map(_ar_koSup) := 1;
+			}
+			if (enemyNear, map(_ar_supT)) > 0 {
+				map(_ar_koSup) := 1;
+			}
+		}
+		map(_ar_deadF) := map(_ar_deadF) + 1;
+		# only the KO that wins the match, and not a double KO
+		if map(_ar_koSup) = 1 && map(_ar_deadF) <= 6 && roundState = 3 && map(_ar_sko) = 0 && numEnemy > 0 {
+			if (enemyNear, alive) && (enemyNear, decisiveRound) {
+				map(_ar_sko) := 150;
+			}
+		}
+	}
+	if map(_ar_sko) > 0 {
+		map(_ar_sko) := map(_ar_sko) - 1;
+		bgPalFX{time: 3; mul: cond(map(_ar_sko) > 146, 150, 50), cond(map(_ar_sko) > 146, 150, 50), cond(map(_ar_sko) > 146, 160, 65)}
+		if map(_ar_sko) > 110 {
+			zoom{scale: 1.35; pos: pos x, (pos y - const240p(45)) * 0.35; lag: 0.25; endLag: 0.85; time: 2; cameraBound: 1; stageBound: 1}
+		}
+	}
 }
 
 #===============================================================================

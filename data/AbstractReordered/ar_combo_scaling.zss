@@ -33,6 +33,8 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 		# not being comboed: remember life for the next combo
 		map(_ar_comboStartLife) := life;
 		map(_ar_comboTime) := 0;
+		map(ak_gb) := 0; # Akko's and Diana's ground bounces in this combo (their Normals.cns)
+		map(di_f1) := 0; map(di_f2) := 0; # Diana's freezes in this combo: EX shot, ice super (Diana_AR/ExSpecials.cns)
 		if numenemy {
 			if enemyNear, moveType != A {
 				map(_ar_lv3) := 0;
@@ -112,6 +114,14 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 				if (map(_ar_comboStartLife) - life) >= lifeMax * 0.15 {
 					map(_ar_scale) := map(_ar_scale) * 0.75;
+				}
+			}
+		}
+		# AKKO AND DIANA use the normal scaling; during their supers (states 3000-4999) it goes back by 30 points
+		if numenemy {
+			if (enemyNear, name = "Atsuko Kagari") || (enemyNear, name = "Diana Cavendish") {
+				if (enemyNear, stateNo) >= 3000 && (enemyNear, stateNo) <= 4999 {
+					map(_ar_scale) := cond(map(_ar_scale) + 0.3 > 1, 1, map(_ar_scale) + 0.3);
 				}
 			}
 		}
@@ -296,6 +306,27 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 				}
 			}
 		}
+		# BATTLER AND BEATRICE: harsh alone (from hit 4 each hit loses 8%, floor 45%, and a combo that took 15% of life is
+		# cut to 80%). A swap in the combo (bb_sw) eases it: 75% of the shared scaling and only 4% a hit from hit 7 (floor 70%)
+		if numenemy {
+			if enemyNear, name = "BattlerBeatrice" {
+				if map(_ar_lv3) != 1 {
+					if (enemyNear, map(bb_sw)) > 0 {
+						map(_ar_scale) := 1 - (1 - map(_ar_scale)) * 0.75;
+						if getHitVar(hitcount) > 6 {
+							map(_ar_scale) := map(_ar_scale) * cond(1 - 0.04 * (getHitVar(hitcount) - 6) < 0.7, 0.7, 1 - 0.04 * (getHitVar(hitcount) - 6));
+						}
+					} else {
+						if getHitVar(hitcount) > 3 {
+							map(_ar_scale) := map(_ar_scale) * cond(1 - 0.08 * (getHitVar(hitcount) - 3) < 0.45, 0.45, 1 - 0.08 * (getHitVar(hitcount) - 3));
+						}
+						if (map(_ar_comboStartLife) - life) >= lifeMax * 0.15 {
+							map(_ar_scale) := map(_ar_scale) * 0.8;
+						}
+					}
+				}
+			}
+		}
 		if (map(_ar_lv3) = 1 || map(_ar_dhcHit) > 0) && map(_ar_scale) < 0.8 {
 			map(_ar_scale) := 0.8;
 		}
@@ -310,6 +341,15 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 		if numenemy {
 			if (enemyNear, map(ar_sfloor)) > map(_ar_scale) {
 				map(_ar_scale) := (enemyNear, map(ar_sfloor));
+			}
+		}
+		# LAST STAND: supers used in it lose 30% less to scaling and never drop below 45%
+		if numenemy {
+			if (enemyNear, map(_ar_lastSuper)) > 0 {
+				map(_ar_scale) := 1 - (1 - map(_ar_scale)) * 0.7;
+				if map(_ar_scale) < 0.45 {
+					map(_ar_scale) := 0.45;
+				}
 			}
 		}
 		map(_ar_prevLife) := life;
@@ -425,6 +465,13 @@ ignorehitpause if !ishelper && (teamside = 1 || teamside = 2) {
 	# ---------------------------------------------------------- whiffed normals / blocked supers are minus
 	if map(_ar_myPower) - power >= 900 && moveType = A {
 		map(_ar_super) := 1;
+		# a super in Last Stand (states under 2000 are EX moves and Rapid Cancel)
+		if map(_ar_last) = 1 && stateNo >= 2000 {
+			map(_ar_lastSuper) := 240;
+		}
+	}
+	if map(_ar_lastSuper) > 0 {
+		map(_ar_lastSuper) := map(_ar_lastSuper) - 1;
 	}
 	map(_ar_myPower) := power;
 	if moveType = A && roundstate = 2 {
